@@ -1,0 +1,97 @@
+import { type Mesh, MeshLambertMaterial } from 'three';
+import { clamp } from '../../sim/math';
+import type { VehicleClass, VehicleSpec } from '../../sim/types';
+import { placeInScene } from '../coords';
+import { createBlobShadow } from './blobShadow';
+import type { VehicleModel } from './vehicleModel';
+
+export interface VehicleMotion {
+  x: number;
+  y: number;
+  yaw: number;
+  speed: number;
+  steerAngle: number;
+  lean: number;
+  forwardAccel: number;
+  lateralAccel: number;
+}
+
+interface Sway {
+  pitchPerAccel: number;
+  rollPerAccel: number;
+  stiffness: number;
+  damping: number;
+}
+
+const SWAY: Record<VehicleClass, Sway> = {
+  bike: { pitchPerAccel: 0.009, rollPerAccel: 0, stiffness: 150, damping: 15 },
+  car: { pitchPerAccel: 0.0062, rollPerAccel: 0.0085, stiffness: 95, damping: 11 },
+};
+const MAX_SWAY_RAD = 0.09;
+const SPRING_STEP_S = 1 / 120;
+const STEERING_WHEEL_RATIO = 6;
+const BRAKE_GLOW = { off: 0.25, on: 2.4 } as const;
+
+/** Pegas teredam untuk ayunan bodi. Hanya tampilan, tidak memengaruhi sim. */
+class Spring {
+  value = 0;
+  private velocity = 0;
+
+  update(target: number, { stiffness, damping }: Sway, dt: number): void {
+    for (let left = dt; left > 0; left -= SPRING_STEP_S) {
+      const step = Math.min(left, SPRING_STEP_S);
+      this.velocity += (stiffness * (target - this.value) - damping * this.velocity) * step;
+      this.value += this.velocity * step;
+    }
+  }
+}
+
+export class VehicleView {
+  private readonly pitch = new Spring();
+  private readonly roll = new Spring();
+  readonly model: VehicleModel;
+  private readonly spec: VehicleSpec;
+  private readonly shadow: Mesh;
+  private readonly restHeight: number;
+  private spin = 0;
+
+  constructor(model: VehicleModel, spec: VehicleSpec) {
+    this.model = model;
+    this.spec = spec;
+    this.shadow = createBlobShadow(spec.cls);
+    this.restHeight = model.body.position.y;
+    model.root.rotation.order = 'YXZ';
+    for (const { node } of model.wheels) node.rotation.order = 'YXZ';
+    model.root.add(this.shadow);
+  }
+
+  update(motion: VehicleMotion, braking: boolean, dt: number): void {
+    const { root, wheels, body, steering, fork, brakeLights } = this.model;
+    const isBike = this.spec.cls === 'bike';
+    placeInScene(root, motion.x, motion.y, motion.yaw);
+    root.rotation.x = -motion.lean;
+    this.shadow.rotation.x = motion.lean;
+    this.spin = (this.spin + (motion.speed / this.spec.wheelRadiusM) * dt) % (2 * Math.PI);
+    for (const { node, steers } of wheels) {
+      node.rotation.y = steers ? motion.steerAngle : 0;
+      node.rotation.z = -this.spin;
+    }
+    if (fork) fork.rotation.y = motion.steerAngle;
+    if (isBike) steering.rotation.y = motion.steerAngle;
+    else steering.rotation.x = -motion.steerAngle * STEERING_WHEEL_RATIO;
+    const sway = SWAY[this.spec.cls];
+    this.pitch.update(clamp(motion.forwardAccel * sway.pitchPerAccel, -MAX_SWAY_RAD, MAX_SWAY_RAD), sway, dt);
+    this.roll.update(clamp(motion.lateralAccel * sway.rollPerAccel, -MAX_SWAY_RAD, MAX_SWAY_RAD), sway, dt);
+    body.rotation.z = this.pitch.value;
+    body.rotation.x = this.roll.value;
+    body.position.y = this.restHeight - Math.abs(this.pitch.value) * 0.25;
+    if (brakeLights.material instanceof MeshLambertMaterial) {
+      brakeLights.material.emissiveIntensity = braking ? BRAKE_GLOW.on : BRAKE_GLOW.off;
+    }
+  }
+
+  dispose(): void {
+    this.model.root.removeFromParent();
+    this.model.dispose();
+  }
+}

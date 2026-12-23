@@ -1,0 +1,143 @@
+import { type Bone, type BufferGeometry, MeshLambertMaterial, Shape } from 'three';
+import { attach, disposeTree, lampMaterial, RigBuilder } from './rig';
+import { addCabin, cabinGlass } from './sedulurCabin';
+import { box, slab, type Vec3, warp } from './shapes';
+import type { VehicleModel } from './vehicleModel';
+import { addWheel, type WheelSize } from './wheel';
+
+const AXLE_X = 1.25;
+const TRACK_Z = 0.74;
+const WHEEL: WheelSize = { radius: 0.3, width: 0.2, rimRadius: 0.2, spokes: 5 };
+const ARCH_RADIUS = 0.36;
+const WIDTH = 1.7;
+const DARK = '#1f2226';
+const TRIM = '#3a3f45';
+const PLATE = '#f4f7f6';
+
+const UPPER_OUTLINE = [
+  [2.02, 0.66],
+  [1.96, 0.78],
+  [1.4, 0.92],
+  [0.92, 0.97],
+  [-1.72, 1.0],
+  [-1.86, 0.92],
+  [-1.9, 0.66],
+] as const;
+const GRILLE_OUTLINE = [
+  [1.9, 0.32],
+  [2.062, 0.32],
+  [2.056, 0.47],
+  [1.9, 0.47],
+] as const;
+const REAR_BUMPER_OUTLINE = [
+  [-1.7, 0.25],
+  [-1.84, 0.23],
+  [-1.895, 0.31],
+  [-1.9, 0.42],
+  [-1.7, 0.42],
+] as const;
+const MIRROR_OUTLINE = [
+  [0.66, 0.98],
+  [0.82, 0.98],
+  [0.8, 1.09],
+  [0.68, 1.1],
+] as const;
+const HEADLIGHT_OUTLINE = [
+  [2.026, 0.665],
+  [1.972, 0.775],
+  [1.72, 0.832],
+  [1.76, 0.7],
+] as const;
+
+/** Hidung dan buntut menyempit dilihat dari atas. */
+const taper = (geometry: BufferGeometry) =>
+  warp(geometry, (p) => {
+    const beyond = Math.max(0, Math.abs(p.x) - 1.25) / 0.8;
+    p.z *= 1 - 0.14 * beyond * beyond;
+  });
+
+function lowerOutline(): Shape {
+  const shape = new Shape();
+  shape.moveTo(-1.86, 0.3);
+  shape.lineTo(-1.8, 0.22);
+  shape.lineTo(-AXLE_X - ARCH_RADIUS, 0.2);
+  shape.absarc(-AXLE_X, 0.27, ARCH_RADIUS, Math.PI, 0, true);
+  shape.lineTo(AXLE_X - ARCH_RADIUS, 0.2);
+  shape.absarc(AXLE_X, 0.27, ARCH_RADIUS, Math.PI, 0, true);
+  shape.lineTo(1.95, 0.21);
+  shape.lineTo(2.05, 0.32);
+  shape.lineTo(2.03, 0.7);
+  shape.lineTo(-1.9, 0.72);
+  shape.closePath();
+  return shape;
+}
+
+function addBody(rig: RigBuilder, body: Bone): void {
+  const upper = slab(UPPER_OUTLINE, WIDTH - 0.1, 0.06);
+  rig.add(body, { paint: 1 }, taper(slab(lowerOutline(), WIDTH, 0.05)));
+  rig.add(body, { paint: 1.06 }, taper(upper));
+  rig.add(body, DARK, box([3.5, 0.42, 1.24], [0.05, 0.45, 0]));
+  rig.add(body, DARK, taper(slab(GRILLE_OUTLINE, 1.16, 0.02)));
+  rig.add(body, DARK, box([0.03, 0.04, 0.66], [2.022, 0.69, 0]));
+  rig.add(body, TRIM, taper(slab(REAR_BUMPER_OUTLINE, 1.5, 0.02)));
+  rig.add(body, PLATE, box([0.02, 0.12, 0.4], [2.068, 0.4, 0]));
+  rig.add(body, PLATE, box([0.02, 0.12, 0.4], [-1.9, 0.62, 0]));
+}
+
+function addSideDetails(rig: RigBuilder, body: Bone, side: number): void {
+  const seam = (x: number) => box([0.012, 0.62, 0.012], [x, 0.62, 0.846 * side]);
+  const handle = (x: number, y: number) => box([0.16, 0.025, 0.03], [x, y, 0.81 * side]);
+  rig.add(body, TRIM, box([1.72, 0.09, 0.05], [0, 0.24, 0.835 * side]));
+  rig.add(body, DARK, seam(0.78)).add(body, DARK, seam(-0.22));
+  rig.add(body, TRIM, handle(0, 0.84)).add(body, TRIM, handle(-0.92, 0.85));
+  rig.add(body, { paint: 0.95 }, slab(MIRROR_OUTLINE, 0.16, 0.02).translate(0, 0, 0.86 * side));
+}
+
+function lamps(): { front: BufferGeometry[]; rear: BufferGeometry[] } {
+  const front = [1, -1].map((s) => taper(slab(HEADLIGHT_OUTLINE, 0.34, 0.012).translate(0, 0, 0.642 * s)));
+  const rearOutline = [
+    [-1.76, 0.68],
+    [-1.915, 0.68],
+    [-1.88, 0.99],
+    [-1.76, 1.012],
+  ] as const;
+  const rear = [1, -1].map((s) => slab(rearOutline, 0.13, 0.015).translate(0, 0, 0.655 * s));
+  return { front, rear };
+}
+
+export function buildSedulur15(paint: string): VehicleModel {
+  const rig = new RigBuilder();
+  const body = rig.addBone([0, 0.4, 0]);
+  const steering = rig.addBone([0.45, 0.95, 0.36], body);
+  const wheels = [AXLE_X, -AXLE_X].flatMap((x) =>
+    [TRACK_Z, -TRACK_Z].map((z) => {
+      const at: Vec3 = [x, WHEEL.radius, z];
+      const node = rig.addBone(at);
+      addWheel(rig, node, at, WHEEL);
+      return { node, steers: x > 0 };
+    }),
+  );
+  addBody(rig, body);
+  for (const side of [1, -1]) addSideDetails(rig, body, side);
+  addCabin(rig, body);
+  const { setPaint, setCondition } = rig.build();
+  setPaint(paint);
+  attach(
+    body,
+    [cabinGlass()],
+    new MeshLambertMaterial({ color: '#26333d', emissive: '#26333d', emissiveIntensity: 0.25 }),
+  );
+  const { front, rear } = lamps();
+  return {
+    root: rig.root,
+    wheels,
+    body,
+    steering,
+    fork: null,
+    headlights: attach(body, front, lampMaterial('#fff4d6', 0.5)),
+    brakeLights: attach(body, rear, lampMaterial('#c8372d', 0.25)),
+    setPaint,
+    setCondition,
+    dispose: () => disposeTree(rig.root),
+  };
+}

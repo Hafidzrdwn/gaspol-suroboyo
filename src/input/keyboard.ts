@@ -1,0 +1,59 @@
+import { createSource, easeSteer, type InputSource } from './inputSource';
+
+const KEYS = {
+  throttle: ['KeyW', 'ArrowUp'],
+  brake: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  handbrake: ['Space'],
+} as const;
+const HELD: ReadonlySet<string> = new Set(Object.values(KEYS).flat());
+
+export interface KeyboardInput {
+  source: InputSource;
+  update(dt: number): void;
+  dispose(): void;
+}
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLTextAreaElement ||
+  target instanceof HTMLSelectElement;
+
+export function createKeyboard(): KeyboardInput {
+  const source = createSource('keyboard');
+  const down = new Set<string>();
+  const isDown = (codes: readonly string[]) => codes.some((code) => down.has(code));
+  const onDown = (event: KeyboardEvent) => {
+    if (isTyping(event.target) || event.ctrlKey || event.metaKey) return;
+    if (HELD.has(event.code)) {
+      down.add(event.code);
+      event.preventDefault();
+    }
+    if (event.repeat) return;
+    if (event.code === 'KeyE') source.shift = 1;
+    if (event.code === 'KeyQ') source.shift = -1;
+    if (event.code === 'KeyR') source.reset = true;
+  };
+  const onUp = (event: KeyboardEvent) => down.delete(event.code);
+  const release = () => down.clear();
+  addEventListener('keydown', onDown);
+  addEventListener('keyup', onUp);
+  addEventListener('blur', release);
+  return {
+    source,
+    update(dt) {
+      const direction = Number(isDown(KEYS.right)) - Number(isDown(KEYS.left));
+      source.steer = easeSteer(source.steer, direction, dt);
+      source.throttle = Number(isDown(KEYS.throttle));
+      source.brake = Number(isDown(KEYS.brake));
+      source.handbrake = isDown(KEYS.handbrake);
+      source.active = down.size > 0;
+    },
+    dispose() {
+      removeEventListener('keydown', onDown);
+      removeEventListener('keyup', onUp);
+      removeEventListener('blur', release);
+    },
+  };
+}

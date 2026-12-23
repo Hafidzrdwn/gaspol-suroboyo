@@ -1,0 +1,37 @@
+export const STEP_S = 1 / 120;
+const MAX_FRAME_S = 0.1;
+
+export interface LoopHooks {
+  /** Dipanggil sekali per frame sebelum langkah sim. */
+  beforeSteps(frameSeconds: number): void;
+  step(): void;
+  /** `alpha` 0 sampai 1 di antara dua langkah sim terakhir. */
+  render(alpha: number, frameSeconds: number): void;
+}
+
+/** Menjalankan sim dengan langkah tetap. Tab tersembunyi berarti jeda. */
+export function startLoop({ beforeSteps, step, render }: LoopHooks): () => void {
+  let last = performance.now();
+  let pending = 0;
+  let request = 0;
+  const frame = (now: number) => {
+    request = requestAnimationFrame(frame);
+    const seconds = Math.min(MAX_FRAME_S, Math.max(0, (now - last) / 1000));
+    last = now;
+    beforeSteps(seconds);
+    for (pending += seconds; pending >= STEP_S; pending -= STEP_S) step();
+    render(pending / STEP_S, seconds);
+  };
+  const onVisibility = () => {
+    cancelAnimationFrame(request);
+    if (document.hidden) return;
+    last = performance.now();
+    request = requestAnimationFrame(frame);
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+  onVisibility();
+  return () => {
+    cancelAnimationFrame(request);
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
+}
