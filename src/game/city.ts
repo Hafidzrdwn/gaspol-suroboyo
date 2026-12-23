@@ -16,6 +16,8 @@ export interface City {
   world: DriveWorld;
   scene: CityScene;
   streamer: ChunkStreamer;
+  /** Titik mulai bawaan, selalu di jaringan jalan utama. */
+  start: Pose;
 }
 
 function nearWall(grid: SegmentGrid, x: number, y: number): boolean {
@@ -38,9 +40,13 @@ export function poseOnRoad({ road, x, y, yaw }: RoadHit, facing: number, grid: S
   return nearWall(grid, left, up) ? { x, y, yaw: heading } : { x: left, y: up, yaw: heading };
 }
 
-function driveWorld(map: CityMap, streamer: ChunkStreamer): DriveWorld {
-  const start = map.manifests.find((manifest) => manifest.start)?.start;
+function startOf({ manifests }: CityMap): Pose {
+  const start = manifests.find((manifest) => manifest.start)?.start;
   if (!start) throw new Error('Titik mulai tidak ada di manifest peta');
+  return start;
+}
+
+function driveWorld(map: CityMap, streamer: ChunkStreamer, start: Pose): DriveWorld {
   return {
     grid: map.walls,
     start,
@@ -56,13 +62,18 @@ function driveWorld(map: CityMap, streamer: ChunkStreamer): DriveWorld {
   };
 }
 
-/** Dinding, jalan, dan pemandangan pertama siap sebelum fungsi ini selesai. */
-export async function loadCity(onProgress: (share: number) => void): Promise<City> {
+/**
+ * Dinding, jalan, dan pemandangan pertama siap sebelum fungsi ini selesai.
+ * `last` adalah posisi terakhir pemain, digeser ke lajur jalan terdekat.
+ */
+export async function loadCity(onProgress: (share: number) => void, last: Pose | null): Promise<City> {
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
   const scene = new CityScene(() => worldClock.hours());
   const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
-  const world = driveWorld(map, streamer);
+  const start = startOf(map);
+  const hit = last && map.roads.nearest(last.x, last.y);
+  const world = driveWorld(map, streamer, hit ? poseOnRoad(hit, last.yaw, map.walls) : start);
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
   onProgress(1);
-  return { map, world, scene, streamer };
+  return { map, world, scene, streamer, start };
 }

@@ -6,6 +6,8 @@ import { createKeyboard } from './keyboard';
 import { createLook, type LookState } from './lookInput';
 import { createTouch, type TouchInput } from './touch/touchInput';
 
+export type DriverRequest = 'reset' | 'camera' | 'menu' | 'map';
+
 export interface DriverInput {
   control: ControlInput;
   touch: TouchInput;
@@ -15,7 +17,9 @@ export interface DriverInput {
   /** Dipanggil setelah satu langkah sim memakai permintaan pindah gigi. */
   shiftUsed(): void;
   /** Mengambil permintaan sekali tekan, lalu menghapusnya. */
-  take(request: 'reset' | 'camera'): boolean;
+  take(request: DriverRequest): boolean;
+  /** Selama menu terbuka, hanya permintaan menu yang dibaca. */
+  setDriving(on: boolean): void;
   dispose(): void;
 }
 
@@ -44,6 +48,10 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
   const touch = createTouch();
   const devices = [keyboard, gamepad, touch];
   const sources = devices.map(({ source }) => source);
+  const onTouch = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') lastDevice.value = 'touch';
+  };
+  addEventListener('pointerdown', onTouch);
   const control: ControlInput = { ...IDLE, clutch: 0, shift: 0 };
   return {
     control,
@@ -68,7 +76,13 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
       for (const source of sources) source[request] = false;
       return wanted;
     },
+    setDriving(on) {
+      keyboard.enabled = on;
+      Object.assign(touch.pads, { steer: 0, throttle: false, brake: false, handbrake: false, behind: false });
+    },
     dispose() {
+      removeEventListener('pointerdown', onTouch);
+      touch.tilt.dispose();
       keyboard.dispose();
       look.dispose();
     },

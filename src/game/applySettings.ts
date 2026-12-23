@@ -1,0 +1,16 @@
+import { effect } from '@preact/signals';
+import { lastDevice } from '../input/driverInput';
+import type { Drive } from './drive';
+import { settings } from './saveGame';
+
+/** Menerapkan pengaturan ke permainan setiap kali ada yang berubah. */
+export function applySettings({ graphics, stage, session, input }: Drive): () => void {
+  return effect(() => {
+    const { quality, cameraShake, camera, shifting, touchLayout } = settings.value;
+    if (graphics.mode !== quality) graphics.choose(quality);
+    stage.feel.shake = Number(cameraShake);
+    stage.useModes(camera, session.visual);
+    session.manualShift = shifting[session.spec.cls][lastDevice.value] === 'manual';
+    input.touch.layout = touchLayout;
+  });
+}

@@ -1,0 +1,72 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.stack button {
+  text-align: left;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.group h3 {
+  margin: 0;
+  font: var(--text-sign);
+}
+
+.group p {
+  margin: 0;
+}
+
+.note {
+  color: var(--ink-soft);
+  font: var(--text-caption);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--target-menu);
+}
+
+.range input {
+  flex: 1;
+  min-width: 0;
+  height: var(--target-menu);
+  margin: 0;
+  accent-color: var(--sign);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.keys dt {
+  font-weight: 650;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.group a {
+  color: var(--sign);
+}

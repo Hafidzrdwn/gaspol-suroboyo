@@ -10,15 +10,19 @@ export const TIME_PRESETS = {
   sore: 17.25,
   malam: 20,
 } as const;
+export type TimeChoice = keyof typeof TIME_PRESETS;
 
 /** Jam di dalam permainan: mengikuti WIB, atau berhenti di jam pilihan. */
 class WorldClock {
+  /** Jam dari alamat atau panel debug, menang atas pilihan pemain. */
   fixed: number | null = readLaunchOptions().time;
+  choice: TimeChoice = 'auto';
   private live = 0;
   private readAt = Number.NEGATIVE_INFINITY;
 
   hours(): number {
-    if (this.fixed !== null) return this.fixed;
+    const chosen = this.fixed ?? TIME_PRESETS[this.choice];
+    if (chosen !== null) return chosen;
     const now = performance.now();
     if (now - this.readAt > REFRESH_MS) {
       this.live = wibHours(new Date());

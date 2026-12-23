@@ -1,16 +1,24 @@
 import { signal } from '@preact/signals';
+import { formatHours } from '../platform/clockWib';
 import type { CameraMode } from '../render/camera/cameraModes';
 import type { Reading } from '../render/cockpit/instrumentPanel';
 import type { DriveSession } from './driveSession';
+import { worldClock } from './worldClock';
 
 const REFRESH_S = 1 / 15;
 const REVERSING_MS = -0.3;
+/** Kondisi baru ditampilkan kalau ada yang di bawah ini. */
+const WORN = 0.7;
 
 export const speedKmh = signal(0);
 export const gearLabel = signal('D');
 export const engineRpm = signal(0);
 export const manualShift = signal(false);
 export const cameraMode = signal<CameraMode>('chase');
+export const energyShare = signal(1);
+export const clockText = signal('');
+/** Misalnya "Mesin 62%, ban 50%". Kosong kalau semua masih baik. */
+export const wear = signal('');
 
 let waited = 0;
 
@@ -30,6 +38,12 @@ export function readInstruments(session: DriveSession, out: Reading): void {
   out.rpmShare = state.rpm / spec.redlineRpm;
 }
 
+function describeWear({ engine, tires, body }: DriveSession['state']['condition']): string {
+  if (Math.min(engine, tires, body) >= WORN) return '';
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  return `Mesin ${percent(engine)}, ban ${percent(tires)}, bodi ${percent(body)}`;
+}
+
 /** Menyalin keadaan ke HUD 15 kali per detik. */
 export function publishTelemetry(
   session: DriveSession,
@@ -45,4 +59,7 @@ export function publishTelemetry(
   engineRpm.value = Math.round(session.state.rpm / 50) * 50;
   manualShift.value = session.manualShift && session.canShift;
   cameraMode.value = mode;
+  energyShare.value = Math.round(reading.energy * 100) / 100;
+  clockText.value = formatHours(worldClock.hours());
+  wear.value = describeWear(session.state.condition);
 }

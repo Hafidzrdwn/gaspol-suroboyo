@@ -1,0 +1,36 @@
+.primary,
+.plain,
+.danger {
+  min-height: var(--target-menu);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-panel);
+  font-weight: 650;
+}
+
+.primary {
+  background: var(--sign);
+  color: var(--sign-text);
+}
+
+.plain {
+  padding: 0 var(--space-3);
+  background: none;
+  font-weight: 550;
+}
+
+.plain:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.danger {
+  background: var(--stop);
+  color: var(--sign-text);
+}
+
+.primary:disabled,
+.plain:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

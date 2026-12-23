@@ -8,7 +8,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import type { VehicleMotion } from '../motion';
+import type { GroundFocus } from '../motion';
 import { allEffects, QUALITY, type Quality } from '../quality';
 import { atmosphereAt, type Rgb } from './atmosphere';
 import { placeCelestials } from './celestialPath';
@@ -63,7 +63,7 @@ export class Daylight {
   }
 
   /** Dipanggil tepat sebelum dunia digambar. */
-  update(camera: PerspectiveCamera, focus: VehicleMotion, _dt: number): void {
+  update(camera: PerspectiveCamera, focus: GroundFocus, _dt: number): void {
     const hours = this.clock();
     if (!(Math.abs(hours - this.shownHours) < REFRESH_H)) this.refresh(hours);
     if (this.effects.light) this.sun.color.copy(this.colors.light);

@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, Mesh, type PerspectiveCamera } from 't
 import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
 import { chunkMatrix } from '../coords';
-import type { VehicleMotion } from '../motion';
+import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { Daylight } from '../sky/daylight';
 import { type CityUniforms, createCityMaterial } from './cityMaterial';
@@ -62,7 +62,7 @@ export class CityScene extends Daylight {
     this.props.remove(key);
   }
 
-  override update(camera: PerspectiveCamera, focus: VehicleMotion, dt: number): void {
+  override update(camera: PerspectiveCamera, focus: GroundFocus, dt: number): void {
     super.update(camera, focus, dt);
     const { uniforms, effects, quality } = this;
     uniforms.uGrounding.value = Number(effects.grounding);

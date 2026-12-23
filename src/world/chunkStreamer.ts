@@ -24,6 +24,8 @@ export class ChunkStreamer {
   private readonly ready = new Map<string, DecodedChunk>();
   private readonly retryAt = new Map<string, number>();
   private closed = false;
+  /** Selama tempat baru disiapkan, posisi lama tidak boleh melepasnya lagi. */
+  private filling = false;
 
   constructor(chunks: readonly ChunkRef[], sink: ChunkSink, radius: number) {
     this.chunks = chunks;
@@ -37,6 +39,7 @@ export class ChunkStreamer {
 
   /** Dipanggil tiap frame dengan posisi pemain. */
   update(x: number, y: number): void {
+    if (this.filling) return;
     const [px, py] = [chunkCoord(x), chunkCoord(y)];
     let added = 0;
     let next: ChunkRef | null = null;
@@ -54,16 +57,21 @@ export class ChunkStreamer {
     if (next && this.loading.size < MAX_DOWNLOADS) void this.load(next);
   }
 
-  /** Memuat dan menampilkan sekitar titik mulai sebelum permainan dibuka. */
+  /** Memuat dan menampilkan sekitar satu titik sebelum pemain ditaruh di sana. */
   async fill(x: number, y: number, radius: number): Promise<void> {
     const [px, py] = [chunkCoord(x), chunkCoord(y)];
-    const near = this.chunks.filter((chunk) => ringOf(chunk, px, py) <= radius);
-    await Promise.all(
-      near.map(async ({ key, url }) => {
-        const data = await decodeChunk(await fetchBytes(url));
-        if (!this.closed) this.show(key, data);
-      }),
-    );
+    const near = this.chunks.filter((chunk) => ringOf(chunk, px, py) <= radius && !this.shown.has(chunk.key));
+    this.filling = true;
+    try {
+      await Promise.all(
+        near.map(async ({ key, url }) => {
+          const data = this.ready.get(key) ?? (await decodeChunk(await fetchBytes(url)));
+          if (!this.closed) this.show(key, data);
+        }),
+      );
+    } finally {
+      this.filling = false;
+    }
   }
 
   close(): void {

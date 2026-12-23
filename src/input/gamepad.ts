@@ -9,6 +9,8 @@ const BUTTON = {
   rightBumper: 5,
   leftTrigger: 6,
   rightTrigger: 7,
+  view: 8,
+  menu: 9,
   rightStick: 11,
 } as const;
 const STICK_DEADZONE = 0.12;
@@ -16,10 +18,31 @@ const STICK_CURVE = 1.6;
 const TRIGGER_DEADZONE = 0.05;
 const RESET_HOLD_S = 0.6;
 const IDLE = createSource('gamepad');
+const CENTERED = { x: 0, y: 0 } as const;
+/** Tombol yang bekerja sekali saat mulai ditekan. */
+const PRESSES = {
+  up: BUTTON.rightBumper,
+  down: BUTTON.leftBumper,
+  camera: BUTTON.y,
+  menu: BUTTON.menu,
+  map: BUTTON.view,
+} as const;
+type Presses = Record<keyof typeof PRESSES, boolean>;
 
 function shapeStick(raw: number): number {
   const amount = Math.max(0, Math.abs(raw) - STICK_DEADZONE) / (1 - STICK_DEADZONE);
   return Math.sign(raw) * Math.min(1, amount) ** STICK_CURVE;
+}
+
+function readPresses(pressed: (button: number) => boolean, held: Presses, source: InputSource): void {
+  for (const name of Object.keys(PRESSES) as Array<keyof Presses>) {
+    const isDown = pressed(PRESSES[name]);
+    const isNew = isDown && !held[name];
+    held[name] = isDown;
+    if (!isNew) continue;
+    if (name === 'up' || name === 'down') source.shift = name === 'up' ? 1 : -1;
+    else source[name] = true;
+  }
 }
 
 export interface GamepadInput {
@@ -32,7 +55,7 @@ export interface GamepadInput {
 export function createGamepad(): GamepadInput {
   const source = createSource('gamepad');
   const lookStick = { x: 0, y: 0 };
-  const held = { up: false, down: false, camera: false };
+  const held: Presses = { up: false, down: false, camera: false, menu: false, map: false };
   let resetHeld = 0;
   return {
     source,
@@ -41,8 +64,7 @@ export function createGamepad(): GamepadInput {
       const pad = navigator.getGamepads?.().find((candidate) => candidate?.connected);
       if (!pad) {
         Object.assign(source, IDLE);
-        lookStick.x = 0;
-        lookStick.y = 0;
+        Object.assign(lookStick, CENTERED);
         return;
       }
       const pressed = (button: number) => pad.buttons[button]?.pressed ?? false;
@@ -57,13 +79,7 @@ export function createGamepad(): GamepadInput {
       source.behind = pressed(BUTTON.rightStick);
       lookStick.x = shapeStick(pad.axes[2] ?? 0);
       lookStick.y = shapeStick(pad.axes[3] ?? 0);
-      const up = pressed(BUTTON.rightBumper);
-      const down = pressed(BUTTON.leftBumper);
-      if (up && !held.up) source.shift = 1;
-      if (down && !held.down) source.shift = -1;
-      const camera = pressed(BUTTON.y);
-      if (camera && !held.camera) source.camera = true;
-      Object.assign(held, { up, down, camera });
+      readPresses(pressed, held, source);
       const before = resetHeld;
       resetHeld = pressed(BUTTON.b) ? resetHeld + dt : 0;
       if (before < RESET_HOLD_S && resetHeld >= RESET_HOLD_S) source.reset = true;

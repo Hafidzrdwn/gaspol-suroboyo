@@ -25,6 +25,7 @@ export interface ChunkRef {
 export interface CityMap {
   manifests: MapManifest[];
   chunks: ChunkRef[];
+  allRoads: Road[];
   roads: RoadIndex;
   walls: SegmentGrid;
 }
@@ -58,12 +59,14 @@ function segmentsOf(file: Gspl<ColliderHeader>, loaded: ReadonlySet<string>): Se
 }
 
 const roadsOf = (file: Gspl<GraphHeader>): Road[] =>
-  file.header.edges.map(({ name, cls, width, lanes, oneway, points }) => ({
+  file.header.edges.map(({ name, cls, width, lanes, oneway, from, to, points }) => ({
     name,
     cls,
     width,
     lanes,
     oneway,
+    from: file.header.nodeIds[from]!,
+    to: file.header.nodeIds[to]!,
     points: readFloats(file, points),
   }));
 
@@ -92,10 +95,12 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     }),
   );
   const loaded = new Set<string>(AREA_IDS);
+  const allRoads = areas.flatMap(({ graph }) => roadsOf(graph));
   return {
+    allRoads,
     manifests: areas.map(({ manifest }) => manifest),
     chunks: areas.flatMap(({ chunks }) => chunks),
-    roads: new RoadIndex(areas.flatMap(({ graph }) => roadsOf(graph))),
+    roads: new RoadIndex(allRoads),
     walls: new SegmentGrid(areas.flatMap(({ colliders }) => segmentsOf(colliders, loaded))),
   };
 }

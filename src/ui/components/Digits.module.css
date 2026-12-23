@@ -1,0 +1,8 @@
+.digits {
+  display: inline-flex;
+}
+
+.digit {
+  width: 0.62em;
+  text-align: center;
+}

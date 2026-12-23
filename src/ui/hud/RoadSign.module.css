@@ -1,0 +1,35 @@
+.place {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  left: 50%;
+  max-width: 40vw;
+  transform: translateX(-50%);
+  perspective: 500px;
+}
+
+.sign {
+  overflow: hidden;
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  border-radius: var(--radius-sign);
+  outline: 1.5px solid var(--sign-text);
+  outline-offset: -5px;
+  background: var(--sign);
+  color: var(--sign-text);
+  font: var(--text-sign);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: flip 220ms ease-out;
+}
+
+@keyframes flip {
+  from {
+    transform: rotateX(-90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign {
+    animation: none;
+  }
+}

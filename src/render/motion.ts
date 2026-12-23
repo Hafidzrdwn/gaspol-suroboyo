@@ -10,3 +10,6 @@ export interface VehicleMotion {
   forwardAccel: number;
   lateralAccel: number;
 }
+
+/** Titik di tanah dan arah hadapnya, cukup untuk memusatkan bayangan. */
+export type GroundFocus = Pick<VehicleMotion, 'x' | 'y' | 'yaw'>;

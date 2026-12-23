@@ -12,6 +12,8 @@ const HELD: ReadonlySet<string> = new Set(Object.values(KEYS).flat());
 
 export interface KeyboardInput {
   source: InputSource;
+  /** Dimatikan selama menu terbuka, supaya panah dan spasi dipakai menu. */
+  enabled: boolean;
   update(dt: number): void;
   dispose(): void;
 }
@@ -26,7 +28,7 @@ export function createKeyboard(): KeyboardInput {
   const down = new Set<string>();
   const isDown = (codes: readonly string[]) => codes.some((code) => down.has(code));
   const onDown = (event: KeyboardEvent) => {
-    if (isTyping(event.target) || event.ctrlKey || event.metaKey) return;
+    if (!input.enabled || isTyping(event.target) || event.ctrlKey || event.metaKey) return;
     if (HELD.has(event.code)) {
       down.add(event.code);
       event.preventDefault();
@@ -36,15 +38,19 @@ export function createKeyboard(): KeyboardInput {
     if (event.code === 'KeyQ') source.shift = -1;
     if (event.code === 'KeyR') source.reset = true;
     if (event.code === 'KeyC') source.camera = true;
+    if (event.code === 'Escape') source.menu = true;
+    if (event.code === 'KeyM') source.map = true;
   };
   const onUp = (event: KeyboardEvent) => down.delete(event.code);
   const release = () => down.clear();
   addEventListener('keydown', onDown);
   addEventListener('keyup', onUp);
   addEventListener('blur', release);
-  return {
+  const input: KeyboardInput = {
     source,
+    enabled: true,
     update(dt) {
+      if (!input.enabled) release();
       const direction = Number(isDown(KEYS.right)) - Number(isDown(KEYS.left));
       source.steer = easeSteer(source.steer, direction, dt);
       source.throttle = Number(isDown(KEYS.throttle));
@@ -59,4 +65,5 @@ export function createKeyboard(): KeyboardInput {
       removeEventListener('blur', release);
     },
   };
+  return input;
 }

@@ -1,14 +1,19 @@
 import { createDriverInput, type DriverInput } from '../input/driverInput';
+import type { CameraMode } from '../render/camera/cameraModes';
 import { createView, type View } from '../render/renderer';
 import type { Daylight } from '../render/sky/daylight';
 import { type StageFrame, VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
 import type { VehicleSpec } from '../sim/types';
+import { CityTour } from './cityTour';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
 import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
+
+/** `title` memutar kamera layar judul, `pause` menahan sim tapi dunia tetap digambar. */
+export type Phase = 'title' | 'drive' | 'pause';
 
 /** Menyatukan sim, masukan, dan gambar untuk satu dunia. */
 export class Drive implements LoopHooks {
@@ -21,6 +26,16 @@ export class Drive implements LoopHooks {
   stepMs = 0;
   readonly scene: Daylight;
   readonly graphics: Graphics;
+  phase: Phase = 'drive';
+  /** Benar setelah pemain pernah memegang kendali, jadi posisinya layak disimpan. */
+  hasDriven = false;
+  /** Layar tertutup peta penuh, jadi dunia tidak perlu digambar. */
+  covered = false;
+  onTick: (frameSeconds: number) => void = () => {};
+  onPause: () => void = () => {};
+  onCamera: (mode: CameraMode) => void = () => {};
+  onRequest: (request: 'menu' | 'map') => void = () => {};
+  private readonly tour: CityTour;
   private readonly frame: StageFrame;
   private readonly stopLoop: () => void;
   private stepsStartedMs = 0;
@@ -28,6 +43,7 @@ export class Drive implements LoopHooks {
 
   constructor(canvas: HTMLCanvasElement, scene: Daylight, world: DriveWorld) {
     this.scene = scene;
+    this.tour = new CityTour(world);
     this.view = createView(canvas);
     this.input = createDriverInput(canvas);
     this.session = new DriveSession(world, this.vehicle.spec);
@@ -52,10 +68,26 @@ export class Drive implements LoopHooks {
     this.stopLoop = startLoop(this);
   }
 
+  setPhase(phase: Phase): void {
+    if (phase === this.phase) return;
+    const { visual } = this.session;
+    if (this.phase === 'drive') this.onPause();
+    if (this.phase === 'title') this.stage.snap(visual);
+    if (phase === 'title') this.tour.start(visual);
+    this.phase = phase;
+    this.hasDriven ||= phase === 'drive';
+    this.input.setDriving(phase === 'drive');
+  }
+
   /** `spec` boleh berupa salinan yang angkanya sedang disetel. */
   moveTo(pose: Pose, spec: VehicleSpec = this.session.spec): void {
     this.session.respawn(pose, spec);
     this.stage.snap(this.session.visual);
+  }
+
+  /** Kembali ke jalan terdekat. */
+  recover(): void {
+    this.moveTo(this.session.world.recover(this.session.visual));
   }
 
   chooseVehicle(entry: VehicleEntry, spec: VehicleSpec = entry.spec): void {
@@ -65,16 +97,16 @@ export class Drive implements LoopHooks {
   }
 
   beforeSteps(frameSeconds: number): void {
-    this.graphics.watch(frameSeconds);
+    if (!this.covered) this.graphics.watch(frameSeconds);
     this.input.update(frameSeconds);
-    if (this.input.take('reset')) this.moveTo(this.session.world.recover(this.session.visual));
-    if (this.input.take('camera')) this.stage.cycleMode(this.session.visual);
+    this.answerRequests();
     this.frame.hit = 0;
     this.stepsStartedMs = performance.now();
     this.steps = 0;
   }
 
   step(): void {
+    if (this.phase !== 'drive') return;
     this.session.step(this.input.control);
     this.input.shiftUsed();
     const { impact } = this.session;
@@ -86,14 +118,22 @@ export class Drive implements LoopHooks {
   }
 
   render(alpha: number, frameSeconds: number): void {
+    if (this.covered) return;
+    if (this.phase === 'title') {
+      this.renderTitle(frameSeconds);
+      return;
+    }
     const { session, frame, stage } = this;
+    const isRunning = this.phase === 'drive';
+    const shownSeconds = isRunning ? frameSeconds : 0;
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
-    const { x, y } = session.interpolate(alpha);
+    const { x, y } = session.interpolate(isRunning ? alpha : 1);
     session.world.visit?.(x, y);
     frame.surface = session.surface;
     readInstruments(session, frame.reading);
     publishTelemetry(session, frame.reading, stage.mode, frameSeconds);
-    stage.render(frame, frameSeconds);
+    if (isRunning) this.onTick(frameSeconds);
+    stage.render(frame, shownSeconds);
   }
 
   dispose(): void {
@@ -102,5 +142,25 @@ export class Drive implements LoopHooks {
     this.stage.dispose();
     disposeTree(this.scene.scene);
     this.view.dispose();
+  }
+
+  private renderTitle(frameSeconds: number): void {
+    const { tour, session, stage } = this;
+    tour.update(frameSeconds);
+    session.world.visit?.(tour.camera.x, tour.camera.y);
+    stage.renderTour(tour.camera, session.visual, frameSeconds);
+  }
+
+  private answerRequests(): void {
+    const { input, session, stage } = this;
+    const [reset, camera] = [input.take('reset'), input.take('camera')];
+    if (this.phase === 'drive') {
+      if (reset) this.recover();
+      if (camera) {
+        stage.cycleMode(session.visual);
+        this.onCamera(stage.mode);
+      }
+    } else input.shiftUsed();
+    for (const request of ['menu', 'map'] as const) if (input.take(request)) this.onRequest(request);
   }
 }

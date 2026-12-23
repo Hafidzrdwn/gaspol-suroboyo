@@ -19,7 +19,7 @@ function addTimeControls(gui: GUI): void {
     worldClock.fixed = hours;
   });
   folder
-    .add(time, 'suasana', TIME_PRESETS)
+    .add(time, 'suasana', { ...TIME_PRESETS })
     .name('Suasana')
     .onChange((hours: number | null) => {
       worldClock.fixed = hours;

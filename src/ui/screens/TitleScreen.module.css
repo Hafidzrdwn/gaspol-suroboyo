@@ -1,11 +1,26 @@
 .screen {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-5);
-  min-height: 100dvh;
   padding: max(var(--space-5), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right))
     max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
+  color: var(--sign-text);
+}
+
+/* Bagian bawah digelapkan supaya teks terbaca di atas kota siang maupun malam. */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, rgb(27 34 41 / 82%) 75%);
+}
+
+.screen {
+  isolation: isolate;
 }
 
 .title {
@@ -29,32 +44,27 @@
   gap: var(--space-2) var(--space-3);
 }
 
-.start,
-.link {
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
   min-height: var(--target-menu);
-  border: 0;
-  border-radius: var(--radius-panel);
 }
 
-.start {
-  padding: 0 var(--space-5);
-  background: var(--sign);
-  color: var(--sign-text);
-  font-weight: 650;
+.waiting p {
+  margin: 0;
 }
 
-.link {
-  padding: 0 var(--space-3);
-  background: none;
-  font-weight: 550;
+.waiting progress {
+  width: 160px;
+  height: 8px;
+  accent-color: var(--lamp);
 }
 
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.clock {
+.place {
+  display: flex;
+  gap: var(--space-4);
   margin-left: auto;
   font-weight: 650;
 }

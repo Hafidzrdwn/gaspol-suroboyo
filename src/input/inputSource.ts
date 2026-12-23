@@ -12,6 +12,9 @@ export interface InputSource {
   reset: boolean;
   /** Permintaan ganti kamera. */
   camera: boolean;
+  /** Permintaan membuka menu jeda dan peta. */
+  menu: boolean;
+  map: boolean;
   behind: boolean;
   /** Benar kalau alat ini sedang disentuh pada frame ini. */
   active: boolean;
@@ -26,6 +29,8 @@ export const createSource = (device: InputDevice): InputSource => ({
   shift: 0,
   reset: false,
   camera: false,
+  menu: false,
+  map: false,
   behind: false,
   active: false,
 });

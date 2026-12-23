@@ -1,6 +1,7 @@
 import type { ControlInput, VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
 import { type CameraRide, CameraRig } from './camera/cameraRig';
+import { placeTourCamera } from './camera/tourCamera';
 import type { Cockpit } from './cockpit/cockpit';
 import { CockpitStage, type Grip } from './cockpit/cockpitStage';
 import type { Reading } from './cockpit/instrumentPanel';
@@ -70,6 +71,13 @@ export class VehicleStage {
     if (mode === 'rider') this.cockpit ??= new CockpitStage(this.look.buildCockpit(this.look.paint));
   }
 
+  /** Memakai pilihan kamera yang tersimpan untuk tiap kelas kendaraan. */
+  useModes(modes: Record<VehicleClass, CameraMode>, motion: CameraRide['motion']): void {
+    const before = this.mode;
+    Object.assign(this.modes, modes);
+    if (this.mode !== before) this.setMode(this.mode, motion);
+  }
+
   setQuality({ shadow, particles }: Quality): void {
     this.hasSunShadow = shadow !== 'none' && this.world.effects.shadow;
     this.body.setSunShadow(this.hasSunShadow);
@@ -116,6 +124,17 @@ export class VehicleStage {
       cockpit.follow(this.rig.head, motion, world, this.view.camera.aspect);
     }
     this.view.render(world.scene, cockpit);
+  }
+
+  /** Kamera lepas untuk layar judul, sementara kendaraan diam di tempatnya. */
+  renderTour(from: { x: number; y: number; yaw: number }, parked: CameraRide['motion'], dt: number): void {
+    const { world, view } = this;
+    this.body.model.root.visible = true;
+    this.body.update(parked, false, world.lamps, dt);
+    this.headlight.update(parked, this.cls, world.lamps);
+    placeTourCamera(view.camera, from);
+    world.update(view.camera, from, dt);
+    view.render(world.scene, null);
   }
 
   dispose(): void {

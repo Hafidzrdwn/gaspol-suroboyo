@@ -75,11 +75,3 @@ export function atmosphereAt(hours: number): Atmosphere {
 }
 
 export const toCssColor = (color: Rgb) => `rgb(${color.map(Math.round).join(' ')})`;
-
-export function luminance(color: Rgb): number {
-  const [red, green, blue] = color.map((channel) => {
-    const value = channel / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}

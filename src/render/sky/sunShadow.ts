@@ -1,6 +1,6 @@
 import { type DirectionalLight, Matrix4, Vector3 } from 'three';
 import { toScene } from '../coords';
-import type { VehicleMotion } from '../motion';
+import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 
 interface Range {
@@ -55,7 +55,7 @@ export class SunShadow {
   }
 
   /** Pusat bayangan dikunci ke kelipatan texel, supaya tepinya tidak bergetar saat pemain bergerak. */
-  follow({ x, y, yaw }: VehicleMotion, toLight: Vector3): void {
+  follow({ x, y, yaw }: GroundFocus, toLight: Vector3): void {
     const { sun, focus, right, up } = this;
     const { halfSizeM, mapSize, aheadM } = this.range ?? RANGES.vehicle;
     toScene(focus, x + Math.cos(yaw) * aheadM, y + Math.sin(yaw) * aheadM, 0);

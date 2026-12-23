@@ -1,0 +1,67 @@
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--hud-panel);
+  color: var(--sign-text);
+  font: var(--text-caption);
+}
+
+.reading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.speed {
+  font: var(--text-speed);
+  white-space: pre;
+}
+
+.gear {
+  min-width: 1.2ch;
+  font: var(--text-sign);
+}
+
+.rpm {
+  min-width: 8ch;
+}
+
+.fuel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.track {
+  flex: 1;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 25%);
+}
+
+.level {
+  display: block;
+  height: 100%;
+  background: var(--sign-text);
+}
+
+.low {
+  background: var(--lamp);
+}
+
+:global([data-device="touch"]) .meter {
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+:global([data-device="touch"]) .speed {
+  font-size: 30px;
+}
+
+:global([data-device="touch"]) .fuelName {
+  display: none;
+}

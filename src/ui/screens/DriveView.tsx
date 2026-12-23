@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Drive } from '../../game/drive';
 import { TouchControls } from '../controls/TouchControls';
-import { DriveHud } from '../hud/DriveHud';
+import { Hud } from '../hud/Hud';
 import styles from './DriveView.module.css';
 
 interface DriveViewProps {
@@ -25,7 +25,7 @@ export function DriveView({ open }: DriveViewProps) {
   return (
     <div class={styles.screen}>
       <canvas ref={canvas} class={styles.canvas} />
-      <DriveHud />
+      <Hud />
       {drive && <TouchControls touch={drive.input.touch} />}
     </div>
   );

@@ -8,6 +8,9 @@ export interface Road {
   lanes: number;
   /** Satu arah selalu berjalan searah urutan titik. */
   oneway: boolean;
+  /** Simpul di ujung awal dan akhir. Nomor yang sama berarti persimpangan yang sama. */
+  from: number;
+  to: number;
   /** x, y berselang-seling dalam meter. */
   points: ArrayLike<number>;
 }
