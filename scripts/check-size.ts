@@ -1,6 +1,7 @@
 import { globSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { chunkCoord, type MapManifest } from '../src/world/mapFormat';
 
 const DIST = 'dist';
 const KB = 1024;
@@ -19,7 +20,20 @@ if (initialJs.length === 0) throw new Error('Skrip awal tidak ditemukan di dist/
 
 const files = globSync(`${DIST}/**/*.*`).filter((path) => statSync(path).isFile());
 const mapFiles = files.filter((path) => path.startsWith(join(DIST, 'map')));
-const beforeDriving = files.filter((path) => !/^c_.*\.gspl$/.test(basename(path)));
+
+/** Chunk yang dimuat sebelum permainan dibuka: satu cincin di sekitar titik mulai. */
+function isNearStart(path: string): boolean {
+  const match = /^c_(-?\d+)_(-?\d+)\.gspl$/.exec(basename(path));
+  if (!match) return true;
+  return [match[1], match[2]].every((coord, axis) => Math.abs(Number(coord) - startChunk[axis]!) <= 1);
+}
+const manifests = files.filter((path) => basename(path) === 'manifest.json' && path.includes('map'));
+const start = manifests
+  .map((path) => (JSON.parse(readFileSync(path, 'utf8')) as MapManifest).start)
+  .find((pose) => pose !== null);
+if (!start) throw new Error('Titik mulai tidak ditemukan di manifest peta');
+const startChunk = [chunkCoord(start.x), chunkCoord(start.y)];
+const beforeDriving = files.filter(isNearStart);
 
 const budgets = [
   { label: 'JavaScript awal', bytes: total(initialJs), limit: 450 * KB },

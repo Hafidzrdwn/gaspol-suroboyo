@@ -1,0 +1,125 @@
+import type { Surface } from '../sim/types';
+import type { RoadClass } from './mapFormat';
+
+export interface Road {
+  name: string;
+  cls: RoadClass;
+  width: number;
+  lanes: number;
+  /** Satu arah selalu berjalan searah urutan titik. */
+  oneway: boolean;
+  /** x, y berselang-seling dalam meter. */
+  points: ArrayLike<number>;
+}
+
+export interface RoadHit {
+  road: Road;
+  /** Jarak ke sumbu jalan. */
+  distance: number;
+  /** Jarak ke tepi jalan, negatif kalau berada di atas aspal. */
+  clearance: number;
+  /** Titik terdekat di sumbu jalan, arahnya, dan jaraknya dari awal jalan. */
+  x: number;
+  y: number;
+  yaw: number;
+  along: number;
+}
+
+interface Piece {
+  road: Road;
+  ax: number;
+  ay: number;
+  dx: number;
+  dy: number;
+  length: number;
+  start: number;
+}
+
+const CELL_M = 32;
+const MAX_RINGS = 64;
+const MAX_HALF_WIDTH_M = 20;
+const PAVING_M = 2.5;
+const cellOf = (metres: number) => Math.floor(metres / CELL_M);
+const key = (cx: number, cy: number) => cx * 100003 + cy;
+
+function piecesOf(road: Road): Piece[] {
+  const { points } = road;
+  const pieces: Piece[] = [];
+  let start = 0;
+  for (let i = 2; i < points.length; i += 2) {
+    const [ax, ay] = [points[i - 2]!, points[i - 1]!];
+    const [dx, dy] = [points[i]! - ax, points[i + 1]! - ay];
+    const length = Math.hypot(dx, dy);
+    if (length > 0) pieces.push({ road, ax, ay, dx, dy, length, start });
+    start += length;
+  }
+  return pieces;
+}
+
+/** Mencari jalan terdekat. Hasilnya satu objek yang dipakai ulang, berlaku sampai pencarian berikutnya. */
+export class RoadIndex {
+  private readonly cells = new Map<number, Piece[]>();
+  private readonly hit: RoadHit | null;
+
+  constructor(roads: readonly Road[]) {
+    const first = roads[0];
+    this.hit = first ? { road: first, distance: 0, clearance: 0, x: 0, y: 0, yaw: 0, along: 0 } : null;
+    for (const piece of roads.flatMap(piecesOf)) this.insert(piece);
+  }
+
+  /** `null` hanya kalau peta tidak punya jalan di sekitar titik itu. */
+  nearest(x: number, y: number): RoadHit | null {
+    if (!this.hit) return null;
+    this.hit.clearance = Number.POSITIVE_INFINITY;
+    const [cx, cy] = [cellOf(x), cellOf(y)];
+    for (let ring = 0; ring <= MAX_RINGS; ring++) {
+      this.scanRing(cx, cy, ring, x, y);
+      // Jalan di luar cincin ini pasti lebih jauh dari yang sudah ketemu.
+      if (this.hit.clearance < ring * CELL_M - MAX_HALF_WIDTH_M) return this.hit;
+    }
+    return Number.isFinite(this.hit.clearance) ? this.hit : null;
+  }
+
+  surfaceAt(x: number, y: number): Surface {
+    const clearance = this.nearest(x, y)?.clearance ?? Number.POSITIVE_INFINITY;
+    if (clearance <= 0) return 'asphalt';
+    return clearance <= PAVING_M ? 'paving' : 'dirt';
+  }
+
+  private insert(piece: Piece): void {
+    const { ax, ay, dx, dy } = piece;
+    for (let cx = cellOf(Math.min(ax, ax + dx)); cx <= cellOf(Math.max(ax, ax + dx)); cx++) {
+      for (let cy = cellOf(Math.min(ay, ay + dy)); cy <= cellOf(Math.max(ay, ay + dy)); cy++) {
+        const cell = this.cells.get(key(cx, cy));
+        if (cell) cell.push(piece);
+        else this.cells.set(key(cx, cy), [piece]);
+      }
+    }
+  }
+
+  private scanRing(cx: number, cy: number, ring: number, x: number, y: number): void {
+    for (let i = -ring; i <= ring; i++) {
+      const step = Math.abs(i) === ring ? 1 : 2 * ring;
+      for (let j = -ring; j <= ring; j += step) {
+        const cell = this.cells.get(key(cx + i, cy + j));
+        if (cell) for (const piece of cell) this.consider(piece, x, y);
+      }
+    }
+  }
+
+  private consider({ road, ax, ay, dx, dy, length, start }: Piece, x: number, y: number): void {
+    const hit = this.hit!;
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (length * length)));
+    const [px, py] = [ax + dx * t, ay + dy * t];
+    const distance = Math.hypot(x - px, y - py);
+    const clearance = distance - road.width / 2;
+    if (clearance >= hit.clearance) return;
+    hit.road = road;
+    hit.distance = distance;
+    hit.clearance = clearance;
+    hit.x = px;
+    hit.y = py;
+    hit.yaw = Math.atan2(dy, dx);
+    hit.along = start + length * t;
+  }
+}

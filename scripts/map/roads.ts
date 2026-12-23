@@ -43,7 +43,23 @@ const DEFAULT_WIDTH_M: Record<RoadClass, number> = {
   living_street: 4,
   service: 4,
 };
+const MAJOR_ROADS: ReadonlySet<RoadClass> = new Set([
+  'motorway',
+  'trunk',
+  'primary',
+  'secondary',
+  'tertiary',
+]);
+const MIN_TWO_LANE_M = 5;
 const INDOOR_SERVICE = new Set(['parking_aisle', 'drive-through']);
+
+/** Di jalan besar Surabaya, tag `width` sering berisi lebar satu lajur saja. */
+function readWidth(tags: Record<string, string>, cls: RoadClass, lanes: number): number {
+  const tagged = Number.parseFloat(tags.width ?? '') || 0;
+  const isLaneWidth = MAJOR_ROADS.has(cls) && lanes > 1 && tagged < MIN_TWO_LANE_M;
+  const fallback = tags.highway?.endsWith('_link') ? LINK_WIDTH_M : DEFAULT_WIDTH_M[cls];
+  return Math.max(MIN_WIDTH_M, (isLaneWidth ? 0 : tagged) || lanes * LANE_M || fallback);
+}
 
 type RoadTraits = Omit<RoadEdge, 'from' | 'to' | 'points'>;
 
@@ -52,9 +68,7 @@ function readTraits(way: OsmWay): RoadTraits | null {
   const cls = (tags.highway ?? '').replace('_link', '') as RoadClass;
   if (!(cls in DEFAULT_WIDTH_M) || tags.area === 'yes' || INDOOR_SERVICE.has(tags.service ?? '')) return null;
   const taggedLanes = Number.parseInt(tags.lanes ?? '', 10) || 0;
-  const taggedWidth = Number.parseFloat(tags.width ?? '') || taggedLanes * LANE_M;
-  const fallback = tags.highway?.endsWith('_link') ? LINK_WIDTH_M : DEFAULT_WIDTH_M[cls];
-  const width = Math.max(MIN_WIDTH_M, taggedWidth || fallback);
+  const width = readWidth(tags, cls, taggedLanes);
   return {
     wayId: way.id,
     name: tags.name ?? '',

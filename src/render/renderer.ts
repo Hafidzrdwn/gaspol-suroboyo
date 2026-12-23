@@ -1,8 +1,8 @@
 import { ACESFilmicToneMapping, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import { QUALITY, startingTier } from './quality';
 
 const NEAR_M = 0.3;
 const FAR_M = 1500;
-const MAX_PIXEL_RATIO = { phone: 1.5, laptop: 2 } as const;
 
 export interface View {
   renderer: WebGLRenderer;
@@ -15,14 +15,14 @@ export interface View {
 export function createView(canvas: HTMLCanvasElement): View {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const camera = new PerspectiveCamera(60, 1, NEAR_M, FAR_M);
-  const isPhone = matchMedia('(pointer: coarse)').matches;
+  const { maxPixelRatio } = QUALITY[startingTier()];
   renderer.toneMapping = ACESFilmicToneMapping;
   // Statistik dijumlahkan dari dunia dan kokpit.
   renderer.info.autoReset = false;
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO[isPhone ? 'phone' : 'laptop']));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();

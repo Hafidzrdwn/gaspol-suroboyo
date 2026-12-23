@@ -95,6 +95,7 @@ export class VehicleStage {
       cockpit.update(motion, this.grip, frame.reading, dt);
       cockpit.follow(this.rig.head, motion, this.world, this.view.camera.aspect);
     }
+    this.world.update?.(this.view.camera);
     this.view.render(this.world.scene, cockpit);
   }
 

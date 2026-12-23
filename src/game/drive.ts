@@ -4,7 +4,7 @@ import { type StageFrame, VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
 import type { WorldScene } from '../render/worldScene';
 import type { VehicleSpec } from '../sim/types';
-import { DriveSession, type DriveWorld } from './driveSession';
+import { DriveSession, type DriveWorld, type Pose } from './driveSession';
 import { type LoopHooks, startLoop } from './loop';
 import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
@@ -39,25 +39,25 @@ export class Drive implements LoopHooks {
       surface: 'asphalt',
       hit: 0,
     };
-    this.restart();
+    this.stage.snap(this.session.visual);
     this.stopLoop = startLoop(this);
   }
 
-  /** Kembali ke titik mulai. `spec` boleh berupa salinan yang angkanya sedang disetel. */
-  restart(spec: VehicleSpec = this.session.spec): void {
-    this.session.respawn(this.session.world.start, spec);
+  /** `spec` boleh berupa salinan yang angkanya sedang disetel. */
+  moveTo(pose: Pose, spec: VehicleSpec = this.session.spec): void {
+    this.session.respawn(pose, spec);
     this.stage.snap(this.session.visual);
   }
 
   chooseVehicle(entry: VehicleEntry, spec: VehicleSpec = entry.spec): void {
     this.vehicle = entry;
     this.stage.swap(entry, spec);
-    this.restart(spec);
+    this.moveTo({ ...this.session.visual }, spec);
   }
 
   beforeSteps(frameSeconds: number): void {
     this.input.update(frameSeconds);
-    if (this.input.take('reset')) this.restart();
+    if (this.input.take('reset')) this.moveTo(this.session.world.recover(this.session.visual));
     if (this.input.take('camera')) this.stage.cycleMode(this.session.visual);
     this.frame.hit = 0;
     this.stepsStartedMs = performance.now();
@@ -74,7 +74,8 @@ export class Drive implements LoopHooks {
   render(alpha: number, frameSeconds: number): void {
     const { session, frame, stage } = this;
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
-    session.interpolate(alpha);
+    const { x, y } = session.interpolate(alpha);
+    session.world.visit?.(x, y);
     frame.surface = session.surface;
     readInstruments(session, frame.reading);
     publishTelemetry(session, frame.reading, stage.mode, frameSeconds);

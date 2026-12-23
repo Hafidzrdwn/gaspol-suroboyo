@@ -17,7 +17,7 @@ function useWibHours(): number {
   return hours;
 }
 
-export function TitleScreen() {
+export function TitleScreen({ onStart }: { onStart(): void }) {
   const hours = useWibHours();
   const { skyTop, skyBottom } = atmosphereAt(hours);
   const screenStyle = {
@@ -37,7 +37,7 @@ export function TitleScreen() {
         </span>
       </h1>
       <div class={styles.actions}>
-        <button type="button" class={styles.start}>
+        <button type="button" class={styles.start} onClick={onStart}>
           Mulai jalan
         </button>
         <button type="button" class={styles.link}>

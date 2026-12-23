@@ -1,0 +1,40 @@
+.loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--sign);
+  color: var(--sign-text);
+  font: var(--text-screen-title);
+  text-align: center;
+}
+
+.loading p {
+  margin: 0;
+}
+
+.bar {
+  width: min(320px, 70vw);
+  height: 8px;
+  accent-color: var(--lamp);
+}
+
+.retry {
+  min-height: var(--target-menu);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-sign);
+  background: var(--lamp);
+  color: var(--ink);
+  font: var(--text-sign);
+}
+
+.credit {
+  position: absolute;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  font: var(--text-caption);
+}

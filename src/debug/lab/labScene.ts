@@ -2,17 +2,14 @@ import {
   type BufferGeometry,
   Color,
   ConeGeometry,
-  DirectionalLight,
   Float32BufferAttribute,
-  Fog,
-  HemisphereLight,
   Mesh,
   MeshLambertMaterial,
   PlaneGeometry,
   RingGeometry,
-  Scene,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createAfternoon } from '../../render/sky/afternoon';
 import { box } from '../../render/vehicles/shapes';
 import type { WorldScene } from '../../render/worldScene';
 import {
@@ -35,7 +32,6 @@ const COLORS = {
   mark: '#f3efe4',
   paving: '#b9b2a6',
 } as const;
-const SKY = { top: '#4B78A8', bottom: '#FFC48A', sun: '#FFB765' } as const;
 const GRID_EVERY_M = 10;
 const LEVEL_M = { zone: 0.004, line: 0.008, road: 0.012, mark: 0.016 } as const;
 const BUILDING_HEIGHT_M = 6;
@@ -130,14 +126,8 @@ function solidParts(): BufferGeometry[] {
 
 /** Lapangan uji dengan cahaya sore, seluruhnya satu mesh. */
 export function buildLabScene(): WorldScene {
-  const scene = new Scene();
-  scene.background = new Color(SKY.bottom);
-  scene.fog = new Fog(SKY.bottom, 120, 520);
-  const sun = new DirectionalLight(SKY.sun, 2.6);
-  sun.position.set(-60, 45, 40);
-  const sky = new HemisphereLight(SKY.top, '#8a7a68', 1.1);
-  scene.add(sun, sky);
+  const world = createAfternoon(120, 520);
   const geometry = mergeGeometries([...groundParts(), ...roadParts(), ...solidParts()]);
-  scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
-  return { scene, sun, sky };
+  world.scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
+  return world;
 }

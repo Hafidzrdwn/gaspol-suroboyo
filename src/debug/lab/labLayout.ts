@@ -36,9 +36,12 @@ const wallsOf = ({ minX, minY, maxX, maxY }: Zone): Segment[] => [
 const contains = (zone: Zone, x: number, y: number) =>
   x > zone.minX && x < zone.maxX && y > zone.minY && y < zone.maxY;
 
+const START = { x: STRAIGHT.fromX + 8, y: STRAIGHT.y + ROAD_WIDTH_M / 4, yaw: 0 };
+
 export const labWorld: DriveWorld = {
   grid: new SegmentGrid([FENCE, ...BUILDINGS].flatMap(wallsOf)),
-  start: { x: STRAIGHT.fromX + 8, y: STRAIGHT.y + ROAD_WIDTH_M / 4, yaw: 0 },
+  start: START,
+  recover: () => START,
   surfaceAt(x, y) {
     if (contains(PAVING, x, y)) return 'paving';
     return contains(DIRT, x, y) ? 'dirt' : 'asphalt';

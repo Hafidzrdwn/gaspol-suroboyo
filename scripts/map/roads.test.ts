@@ -24,3 +24,16 @@ test('jalan yang terpotong batas petak tersambung lewat ID yang sama', () => {
   expect(cuts).toHaveLength(1);
   expect(east.nodes.get(cuts[0]!)).toEqual(west.nodes.get(cuts[0]!));
 });
+
+test('lebar satu lajur di jalan besar dihitung ulang dari jumlah lajur', () => {
+  const widthsOf = (highway: string) => {
+    const elements = FIXTURE.elements.map((element) =>
+      element.type === 'way' && element.tags?.highway
+        ? { ...element, tags: { ...element.tags, highway, width: '4', lanes: '4' } }
+        : element,
+    );
+    return new Set(buildRoadGraph({ ...FIXTURE, elements }, zone).edges.map(({ width }) => width));
+  };
+  expect([...widthsOf('primary')]).toEqual([12.8]);
+  expect([...widthsOf('living_street')]).toEqual([4]);
+});

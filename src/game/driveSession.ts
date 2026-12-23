@@ -16,6 +16,10 @@ export interface DriveWorld {
   grid: SegmentGrid;
   start: Pose;
   surfaceAt(x: number, y: number): Surface;
+  /** Tempat aman terdekat saat pemain menekan pulihkan. */
+  recover(from: Pose): Pose;
+  /** Dipanggil tiap frame dengan posisi pemain, untuk memuat dunia di sekitarnya. */
+  visit?(x: number, y: number): void;
 }
 
 /** Keadaan yang digambar, hasil interpolasi dua langkah sim. */
