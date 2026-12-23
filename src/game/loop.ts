@@ -10,7 +10,7 @@ export interface LoopHooks {
 }
 
 /** Menjalankan sim dengan langkah tetap. Tab tersembunyi berarti jeda. */
-export function startLoop({ beforeSteps, step, render }: LoopHooks): () => void {
+export function startLoop(hooks: LoopHooks): () => void {
   let last = performance.now();
   let pending = 0;
   let request = 0;
@@ -18,9 +18,9 @@ export function startLoop({ beforeSteps, step, render }: LoopHooks): () => void 
     request = requestAnimationFrame(frame);
     const seconds = Math.min(MAX_FRAME_S, Math.max(0, (now - last) / 1000));
     last = now;
-    beforeSteps(seconds);
-    for (pending += seconds; pending >= STEP_S; pending -= STEP_S) step();
-    render(pending / STEP_S, seconds);
+    hooks.beforeSteps(seconds);
+    for (pending += seconds; pending >= STEP_S; pending -= STEP_S) hooks.step();
+    hooks.render(pending / STEP_S, seconds);
   };
   const onVisibility = () => {
     cancelAnimationFrame(request);
