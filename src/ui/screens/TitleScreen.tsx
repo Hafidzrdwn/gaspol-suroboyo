@@ -29,9 +29,12 @@ export function TitleScreen() {
     <main class={styles.screen} style={screenStyle}>
       <UpdateNotice />
       <h1 class={styles.title}>
-        Gaspol
-        <br />
-        Suroboyo
+        <img class={styles.logo} src="/assets/icons/logo.svg" alt="" />
+        <span>
+          Gaspol
+          <br />
+          Suroboyo
+        </span>
       </h1>
       <div class={styles.actions}>
         <button type="button" class={styles.start}>

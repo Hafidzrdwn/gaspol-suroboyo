@@ -9,9 +9,17 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
   margin: 0;
   font: var(--text-game-title);
   letter-spacing: -0.02em;
+}
+
+.logo {
+  width: 1.84em;
+  height: 1.84em;
 }
 
 .actions {
