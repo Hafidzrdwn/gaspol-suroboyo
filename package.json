@@ -1,0 +1,39 @@
+{
+  "name": "gaspol-suroboyo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "check": "npm run typecheck && npm run lint && vitest run --changed",
+    "check:full": "npm run typecheck && npm run lint && npm run test && npm run build && npm run size",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check . && tsx scripts/check-structure.ts",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "size": "tsx scripts/check-size.ts",
+    "map:fetch": "echo map:fetch dibuat di Fase 2",
+    "map:build": "echo map:build dibuat di Fase 2"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0",
+    "workbox-window": "^7.4.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

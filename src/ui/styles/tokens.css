@@ -1,0 +1,34 @@
+:root {
+  --sign: #0a6847;
+  --sign-text: #ffffff;
+  --plate: #f4f7f6;
+  --ink: #1b2229;
+  --ink-soft: #52606b;
+  --lamp: #ffc233;
+  --stop: #c8372d;
+  --route: #1f5fbf;
+  --hud-panel: rgb(27 34 41 / 78%);
+
+  --radius-sign: 6px;
+  --radius-panel: 10px;
+  --radius-touch: 18px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --target-menu: 48px;
+  --target-drive: 72px;
+
+  --font: "Overpass Variable", system-ui, sans-serif;
+  --text-game-title: 850 clamp(40px, 9vw, 104px) / 0.92 var(--font);
+  --text-speed: 750 clamp(44px, 7vw, 76px) / 1 var(--font);
+  --text-screen-title: 750 28px / 1.2 var(--font);
+  --text-sign: 650 clamp(16px, 2.2vw, 22px) / 1.2 var(--font);
+  --text-body: 420 16px / 1.5 var(--font);
+  --text-caption: 500 14px / 1.4 var(--font);
+}

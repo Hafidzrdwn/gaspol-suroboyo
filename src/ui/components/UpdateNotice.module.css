@@ -1,0 +1,21 @@
+.notice {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: var(--space-3);
+  margin-bottom: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--hud-panel);
+  color: var(--sign-text);
+}
+
+.update {
+  min-height: var(--target-menu);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--plate);
+  color: var(--ink);
+  font-weight: 650;
+}

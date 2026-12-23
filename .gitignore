@@ -9,3 +9,11 @@ GEMINI.md
 .gemini/
 .antigravity/
 .superpowers/
+
+# Hasil build dan berkas lokal
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+*.log
