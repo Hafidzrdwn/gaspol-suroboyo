@@ -1,0 +1,39 @@
+import { expect, test } from 'vitest';
+import { decodeChunk } from '../../src/world/decodeChunk';
+import { ChunkMeshes } from './chunkMeshes';
+import { encodeChunk } from './encodeChunk';
+
+function sampleChunk(x: number) {
+  const out = new ChunkMeshes();
+  out.addFace([10, 20], {
+    layer: 'building',
+    vertices: [
+      [x, 20, 0],
+      [12.34, 20, 0],
+      [12.34, 20, 6.4],
+    ],
+    index: [0, 1, 2],
+    normal: [0, -1, 0],
+    tint: 6,
+    facade: { along: [0, 23, 23], seed: 40000 },
+  });
+  out.addProp('tree', [30, 40], 1.5, 1.25);
+  return [...out.chunks.values()][0]!;
+}
+
+test('chunk yang dibaca balik sama dengan yang ditulis', async () => {
+  const chunk = await decodeChunk(encodeChunk(sampleChunk(10)) as Uint8Array<ArrayBuffer>);
+  expect(chunk).toMatchObject({ cx: 0, cy: 0 });
+  const [mesh] = chunk.meshes;
+  expect(mesh?.layer).toBe('building');
+  expect([...mesh!.position]).toEqual([-11800, -10800, 0, -11566, -10800, 0, -11566, -10800, 640]);
+  expect([...mesh!.normal.slice(0, 4)]).toEqual([0, -127, 0, 0]);
+  expect([...mesh!.tint]).toEqual([6, 6, 6]);
+  expect([...mesh!.facade!]).toEqual([0, 40000, 23, 40000, 23, 40000]);
+  expect([...mesh!.index]).toEqual([0, 1, 2]);
+  expect([...chunk.props[0]!.instances]).toEqual([-98, -88, 1.5, 1.25]);
+});
+
+test('titik di luar jangkauan Int16 ditolak', () => {
+  expect(() => encodeChunk(sampleChunk(900))).toThrow('di luar jangkauan');
+});

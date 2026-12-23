@@ -17,8 +17,8 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "size": "tsx scripts/check-size.ts",
-    "map:fetch": "echo map:fetch dibuat di Fase 2",
-    "map:build": "echo map:build dibuat di Fase 2"
+    "map:fetch": "tsx --env-file-if-exists=.env scripts/map/fetchOsm.ts",
+    "map:build": "tsx scripts/map/buildMap.ts"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^5.3.1",
@@ -30,6 +30,7 @@
     "@biomejs/biome": "^2.6.12",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
+    "earcut": "^3.3.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

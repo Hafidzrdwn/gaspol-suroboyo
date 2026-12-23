@@ -1,0 +1,68 @@
+import {
+  type BufferRef,
+  type ChunkHeader,
+  MAP_FORMAT_VERSION,
+  type MeshLayer,
+  type PropKind,
+} from './mapFormat';
+
+export interface Gspl<Header> {
+  header: Header;
+  bytes: ArrayBuffer;
+  dataStart: number;
+}
+
+export interface DecodedMesh {
+  layer: MeshLayer;
+  position: Int16Array;
+  normal: Int8Array;
+  tint: Uint8Array;
+  facade: Uint16Array | null;
+  index: Uint32Array;
+}
+
+export interface DecodedChunk {
+  cx: number;
+  cy: number;
+  meshes: DecodedMesh[];
+  props: Array<{ kind: PropKind; instances: Float32Array }>;
+}
+
+const LENGTH_BYTES = 4;
+
+export async function openGspl<Header extends { version: number }>(
+  compressed: BlobPart,
+): Promise<Gspl<Header>> {
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes = await new Response(stream).arrayBuffer();
+  const headerLength = new DataView(bytes).getUint32(0, true);
+  const text = new TextDecoder().decode(new Uint8Array(bytes, LENGTH_BYTES, headerLength));
+  const header = JSON.parse(text) as Header;
+  if (header.version !== MAP_FORMAT_VERSION) {
+    throw new Error(`Format peta versi ${header.version}, yang didukung ${MAP_FORMAT_VERSION}`);
+  }
+  const dataStart = Math.ceil((LENGTH_BYTES + headerLength) / 4) * 4;
+  return { header, bytes, dataStart };
+}
+
+export const readFloats = ({ bytes, dataStart }: Gspl<unknown>, ref: BufferRef) =>
+  new Float32Array(bytes, dataStart + ref.offset, ref.count);
+
+export async function decodeChunk(compressed: BlobPart): Promise<DecodedChunk> {
+  const file = await openGspl<ChunkHeader>(compressed);
+  const { header, bytes, dataStart } = file;
+  const at = (ref: BufferRef) => [bytes, dataStart + ref.offset, ref.count] as const;
+  return {
+    cx: header.cx,
+    cy: header.cy,
+    meshes: header.meshes.map((mesh) => ({
+      layer: mesh.layer,
+      position: new Int16Array(...at(mesh.position)),
+      normal: new Int8Array(...at(mesh.normal)),
+      tint: new Uint8Array(...at(mesh.tint)),
+      facade: mesh.facade && new Uint16Array(...at(mesh.facade)),
+      index: new Uint32Array(...at(mesh.index)),
+    })),
+    props: header.props.map(({ kind, instances }) => ({ kind, instances: readFloats(file, instances) })),
+  };
+}

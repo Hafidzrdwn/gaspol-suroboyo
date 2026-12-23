@@ -1,0 +1,61 @@
+import { gzipSync } from 'node:zlib';
+import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION } from '../../src/world/mapFormat';
+import type { ChunkDraft } from './chunkMeshes';
+
+const align = (bytes: number) => Math.ceil(bytes / 4) * 4;
+const CM_PER_M = 100;
+const INT16_MAX = 32767;
+
+export class BufferWriter {
+  private readonly parts: Uint8Array[] = [];
+  private size = 0;
+
+  add(values: Int16Array | Int8Array | Uint8Array | Uint16Array | Uint32Array | Float32Array): BufferRef {
+    const ref = { offset: this.size, count: values.length };
+    const padded = new Uint8Array(align(values.byteLength));
+    padded.set(new Uint8Array(values.buffer, values.byteOffset, values.byteLength));
+    this.parts.push(padded);
+    this.size += padded.length;
+    return ref;
+  }
+
+  encode(header: object): Uint8Array {
+    const json = new TextEncoder().encode(JSON.stringify(header));
+    const start = align(4 + json.length);
+    const file = new Uint8Array(start + this.size);
+    new DataView(file.buffer).setUint32(0, json.length, true);
+    file.set(json, 4);
+    let offset = start;
+    for (const part of this.parts) {
+      file.set(part, offset);
+      offset += part.length;
+    }
+    return gzipSync(file, { level: 9 });
+  }
+}
+
+function toCentimetres(metres: readonly number[]): Int16Array {
+  return Int16Array.from(metres, (value) => {
+    const cm = Math.round(value * CM_PER_M);
+    if (!(Math.abs(cm) <= INT16_MAX)) throw new Error(`Titik ${value} m di luar jangkauan Int16`);
+    return cm;
+  });
+}
+
+export function encodeChunk(draft: ChunkDraft): Uint8Array {
+  const writer = new BufferWriter();
+  const meshes = [...draft.layers].map(([layer, mesh]) => ({
+    layer,
+    position: writer.add(toCentimetres(mesh.position)),
+    normal: writer.add(Int8Array.from(mesh.normal, (n) => Math.round(n * 127))),
+    tint: writer.add(Uint8Array.from(mesh.tint)),
+    facade: mesh.facade.length > 0 ? writer.add(Uint16Array.from(mesh.facade)) : null,
+    index: writer.add(Uint32Array.from(mesh.index)),
+  }));
+  const props = [...draft.props].map(([kind, values]) => ({
+    kind,
+    instances: writer.add(Float32Array.from(values)),
+  }));
+  const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx: draft.cx, cy: draft.cy, meshes, props };
+  return writer.encode(header);
+}

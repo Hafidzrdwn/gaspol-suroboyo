@@ -1,0 +1,98 @@
+export const MAP_FORMAT_VERSION = 1;
+export const CHUNK_SIZE_M = 256;
+
+/** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
+export interface BufferRef {
+  offset: number;
+  count: number;
+}
+
+export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'marking' | 'water' | 'building' | 'roof';
+export type PropKind = 'tree' | 'palm' | 'streetLamp' | 'trafficLight' | 'bench' | 'cone' | 'stall';
+
+/** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
+export interface ChunkMesh {
+  layer: MeshLayer;
+  position: BufferRef;
+  normal: BufferRef;
+  tint: BufferRef;
+  facade: BufferRef | null;
+  index: BufferRef;
+}
+
+export interface ChunkHeader {
+  version: number;
+  cx: number;
+  cy: number;
+  meshes: ChunkMesh[];
+  /** x dan y relatif terhadap pusat chunk, dalam meter. */
+  props: Array<{ kind: PropKind; instances: BufferRef }>;
+}
+
+export type RoadClass =
+  | 'motorway'
+  | 'trunk'
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'unclassified'
+  | 'residential'
+  | 'living_street'
+  | 'service';
+
+/** Jalan satu arah selalu berjalan dari `from` ke `to`. */
+export interface GraphEdge {
+  from: number;
+  to: number;
+  name: string;
+  cls: RoadClass;
+  width: number;
+  lanes: number;
+  oneway: boolean;
+  bridge: boolean;
+  points: BufferRef;
+}
+
+export interface GraphHeader {
+  version: number;
+  /** ID yang sama di dua petak berarti simpul yang sama. ID negatif adalah potongan di batas petak. */
+  nodeIds: number[];
+  nodes: BufferRef;
+  edges: GraphEdge[];
+}
+
+export interface ColliderHeader {
+  version: number;
+  walls: BufferRef;
+  /** Dinding yang hanya dipasang selama petak tetangganya belum dimuat. */
+  seams: Array<{ neighbor: string; walls: BufferRef }>;
+}
+
+export interface MapSpot {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+}
+
+export interface MapLandmark extends MapSpot {
+  outlines: Array<Array<[x: number, y: number]>>;
+}
+
+export interface MapPlace extends MapSpot {
+  kind: 'fuel' | 'repair';
+}
+
+export interface MapManifest {
+  version: number;
+  id: string;
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
+  chunks: Array<[cx: number, cy: number]>;
+  landmarks: MapLandmark[];
+  places: MapPlace[];
+  start: { x: number; y: number; yaw: number } | null;
+}
+
+export const chunkFile = (cx: number, cy: number) => `c_${cx}_${cy}.gspl`;
+export const chunkCoord = (metres: number) => Math.floor(metres / CHUNK_SIZE_M);
+export const chunkCenter = (coord: number) => (coord + 0.5) * CHUNK_SIZE_M;

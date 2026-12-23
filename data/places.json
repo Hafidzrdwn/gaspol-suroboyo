@@ -1,0 +1,19 @@
+{
+  "start": { "road": "Jalan Tunjungan", "lat": -7.26, "lon": 112.7392 },
+  "places": [
+    { "id": "spbu-anggrek", "kind": "fuel", "name": "SPBU Anggrek", "lat": -7.263444, "lon": 112.752119, "source": "osm" },
+    { "id": "spbu-tegalsari", "kind": "fuel", "name": "SPBU Tegalsari", "lat": -7.266026, "lon": 112.73785, "source": "osm" },
+    { "id": "spbu-ambengan", "kind": "fuel", "name": "SPBU Ambengan", "lat": -7.256126, "lon": 112.746518, "source": "osm" },
+    { "id": "spbu-pemuda", "kind": "fuel", "name": "SPBU Pemuda", "lat": -7.265485, "lon": 112.747225, "source": "osm" },
+    { "id": "spbu-embong-malang", "kind": "fuel", "name": "SPBU Embong Malang", "lat": -7.260212, "lon": 112.736407, "source": "osm" },
+    { "id": "bengkel-simpang-dukuh", "kind": "repair", "name": "Bengkel Simpang Dukuh", "lat": -7.260927, "lon": 112.741625, "source": "osm" },
+    { "id": "bengkel-genteng-kali", "kind": "repair", "name": "Bengkel Genteng Kali", "lat": -7.255872, "lon": 112.741431, "source": "manual" },
+    { "id": "bengkel-embong-wungu", "kind": "repair", "name": "Bengkel Embong Wungu", "lat": -7.265498, "lon": 112.741149, "source": "manual" },
+    { "id": "spbu-bubutan", "kind": "fuel", "name": "SPBU Bubutan", "lat": -7.252543, "lon": 112.735213, "source": "osm" },
+    { "id": "spbu-kusuma-bangsa", "kind": "fuel", "name": "SPBU Kusuma Bangsa", "lat": -7.254366, "lon": 112.749793, "source": "osm" },
+    { "id": "spbu-gembong", "kind": "fuel", "name": "SPBU Gembong", "lat": -7.245144, "lon": 112.747946, "source": "osm" },
+    { "id": "spbu-pahlawan", "kind": "fuel", "name": "SPBU Pahlawan", "lat": -7.249716, "lon": 112.737149, "source": "osm" },
+    { "id": "bengkel-undaan-wetan", "kind": "repair", "name": "Bengkel Undaan Wetan", "lat": -7.248608, "lon": 112.746694, "source": "manual" },
+    { "id": "bengkel-peneleh", "kind": "repair", "name": "Bengkel Peneleh", "lat": -7.249331, "lon": 112.741307, "source": "manual" }
+  ]
+}

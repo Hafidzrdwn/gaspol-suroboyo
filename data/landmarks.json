@@ -1,0 +1,10 @@
+[
+  { "id": "siola", "name": "Gedung Siola", "area": "pusat-a", "match": "gedung siola" },
+  { "id": "hotel-oranje", "name": "Hotel Oranje", "area": "pusat-a", "match": "^hotel majapahit" },
+  { "id": "mal-tunjungan", "name": "Mal Tunjungan", "area": "pusat-a", "match": "^tunjungan plaza$" },
+  { "id": "balai-kota", "name": "Balai Kota Surabaya", "area": "pusat-a", "match": "^balai kota surabaya" },
+  { "id": "grahadi", "name": "Gedung Negara Grahadi", "area": "pusat-a", "match": "^gedung (negara )?grahadi" },
+  { "id": "balai-pemuda", "name": "Alun-alun Surabaya", "area": "pusat-a", "match": "^balai pemuda" },
+  { "id": "monkasel", "name": "Monumen Kapal Selam", "area": "pusat-a", "match": "^monumen kapal selam" },
+  { "id": "tugu-pahlawan", "name": "Tugu Pahlawan", "area": "pusat-b", "match": "^tugu pahlawan" }
+]

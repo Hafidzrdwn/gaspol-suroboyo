@@ -1,0 +1,93 @@
+import { chunkCenter, chunkCoord, type MeshLayer, type PropKind } from '../../src/world/mapFormat';
+import type { Point } from './project';
+
+export type Vec3 = readonly [x: number, y: number, z: number];
+
+export interface MeshDraft {
+  position: number[];
+  normal: number[];
+  tint: number[];
+  facade: number[];
+  index: number[];
+}
+
+export interface ChunkDraft {
+  cx: number;
+  cy: number;
+  layers: Map<MeshLayer, MeshDraft>;
+  props: Map<PropKind, number[]>;
+}
+
+export interface Face {
+  layer: MeshLayer;
+  vertices: readonly Vec3[];
+  index: readonly number[];
+  normal: Vec3;
+  tint: number;
+  /** Jarak sepanjang dinding (dm) tiap titik dan benih jendela. */
+  facade?: { along: readonly number[]; seed: number };
+}
+
+const UP: Vec3 = [0, 0, 1];
+const QUAD = [0, 1, 2, 0, 2, 3];
+
+export class ChunkMeshes {
+  readonly chunks = new Map<string, ChunkDraft>();
+
+  chunkAt([x, y]: Point): ChunkDraft {
+    const cx = chunkCoord(x);
+    const cy = chunkCoord(y);
+    const found = this.chunks.get(`${cx},${cy}`);
+    if (found) return found;
+    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map() };
+    this.chunks.set(`${cx},${cy}`, chunk);
+    return chunk;
+  }
+
+  /** `anchor` menentukan chunk pemilik, biasanya titik tengah objek. */
+  addFace(anchor: Point, face: Face): void {
+    const chunk = this.chunkAt(anchor);
+    let mesh = chunk.layers.get(face.layer);
+    if (!mesh) {
+      mesh = { position: [], normal: [], tint: [], facade: [], index: [] };
+      chunk.layers.set(face.layer, mesh);
+    }
+    const base = mesh.tint.length;
+    face.vertices.forEach(([x, y, z], i) => {
+      mesh.position.push(x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), z);
+      mesh.normal.push(...face.normal, 0);
+      mesh.tint.push(face.tint);
+      if (face.layer === 'building') mesh.facade.push(face.facade?.along[i] ?? 0, face.facade?.seed ?? 0);
+    });
+    for (const i of face.index) mesh.index.push(base + i);
+  }
+
+  /** Bidang datar segi empat berlawanan jarum jam. */
+  addFlatQuad(layer: MeshLayer, corners: readonly Point[], z: number, tint: number): void {
+    const center: Point = [
+      corners.reduce((sum, [x]) => sum + x, 0) / corners.length,
+      corners.reduce((sum, [, y]) => sum + y, 0) / corners.length,
+    ];
+    this.addFlat(center, layer, corners, QUAD, z, tint);
+  }
+
+  addFlat(
+    anchor: Point,
+    layer: MeshLayer,
+    points: readonly Point[],
+    index: readonly number[],
+    z: number,
+    tint: number,
+  ): void {
+    this.addFace(anchor, { layer, vertices: points.map(([x, y]) => [x, y, z]), index, normal: UP, tint });
+  }
+
+  addProp(kind: PropKind, [x, y]: Point, yaw: number, scale: number): void {
+    const chunk = this.chunkAt([x, y]);
+    const values = chunk.props.get(kind) ?? [];
+    values.push(x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), yaw, scale);
+    chunk.props.set(kind, values);
+  }
+}
+
+export const QUAD_INDEX: readonly number[] = QUAD;
