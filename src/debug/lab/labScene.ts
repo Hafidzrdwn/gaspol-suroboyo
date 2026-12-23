@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box } from '../../render/vehicles/shapes';
+import type { WorldScene } from '../../render/worldScene';
 import {
   BEND,
   BUILDINGS,
@@ -128,14 +129,15 @@ function solidParts(): BufferGeometry[] {
 }
 
 /** Lapangan uji dengan cahaya sore, seluruhnya satu mesh. */
-export function buildLabScene(): Scene {
+export function buildLabScene(): WorldScene {
   const scene = new Scene();
   scene.background = new Color(SKY.bottom);
   scene.fog = new Fog(SKY.bottom, 120, 520);
   const sun = new DirectionalLight(SKY.sun, 2.6);
   sun.position.set(-60, 45, 40);
-  scene.add(sun, new HemisphereLight(SKY.top, '#8a7a68', 1.1));
+  const sky = new HemisphereLight(SKY.top, '#8a7a68', 1.1);
+  scene.add(sun, sky);
   const geometry = mergeGeometries([...groundParts(), ...roadParts(), ...solidParts()]);
   scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
-  return scene;
+  return { scene, sun, sky };
 }

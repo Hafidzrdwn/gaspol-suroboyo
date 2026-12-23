@@ -1,41 +1,44 @@
-import type { Scene } from 'three';
 import { createDriverInput, type DriverInput } from '../input/driverInput';
-import { ChaseCamera } from '../render/camera/chaseCamera';
 import { createView, type View } from '../render/renderer';
+import { type StageFrame, VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
-import { VehicleView } from '../render/vehicles/vehicleView';
+import type { WorldScene } from '../render/worldScene';
 import type { VehicleSpec } from '../sim/types';
 import { DriveSession, type DriveWorld } from './driveSession';
 import { type LoopHooks, startLoop } from './loop';
-import { publishTelemetry } from './telemetry';
+import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
-
-const BRAKING_MS = 0.3;
 
 /** Menyatukan sim, masukan, dan gambar untuk satu dunia. */
 export class Drive implements LoopHooks {
   readonly session: DriveSession;
   readonly input: DriverInput;
   readonly view: View;
+  readonly stage: VehicleStage;
   vehicle: VehicleEntry = VEHICLES[0]!;
   /** Lama rata-rata satu langkah sim pada frame terakhir. */
   stepMs = 0;
-  private readonly scene: Scene;
-  private readonly camera: ChaseCamera;
+  private readonly scene: WorldScene;
+  private readonly frame: StageFrame;
   private readonly stopLoop: () => void;
-  private body: VehicleView;
   private stepsStartedMs = 0;
   private steps = 0;
 
-  constructor(canvas: HTMLCanvasElement, scene: Scene, world: DriveWorld) {
-    const { spec, paint, build } = this.vehicle;
+  constructor(canvas: HTMLCanvasElement, scene: WorldScene, world: DriveWorld) {
     this.scene = scene;
     this.view = createView(canvas);
-    this.input = createDriverInput();
-    this.session = new DriveSession(world, spec);
-    this.camera = new ChaseCamera(this.view.camera, spec.cls);
-    this.body = new VehicleView(build(paint), spec);
-    scene.add(this.body.model.root);
+    this.input = createDriverInput(canvas);
+    this.session = new DriveSession(world, this.vehicle.spec);
+    this.stage = new VehicleStage(this.view, scene, this.vehicle, this.vehicle.spec);
+    this.frame = {
+      motion: this.session.visual,
+      look: this.input.look,
+      control: this.input.control,
+      grid: world.grid,
+      reading: emptyReading(),
+      surface: 'asphalt',
+      hit: 0,
+    };
     this.restart();
     this.stopLoop = startLoop(this);
   }
@@ -43,20 +46,20 @@ export class Drive implements LoopHooks {
   /** Kembali ke titik mulai. `spec` boleh berupa salinan yang angkanya sedang disetel. */
   restart(spec: VehicleSpec = this.session.spec): void {
     this.session.respawn(this.session.world.start, spec);
-    this.camera.snap(this.session.visual, spec.cls);
+    this.stage.snap(this.session.visual);
   }
 
   chooseVehicle(entry: VehicleEntry, spec: VehicleSpec = entry.spec): void {
     this.vehicle = entry;
-    this.body.dispose();
-    this.body = new VehicleView(entry.build(entry.paint), spec);
-    this.scene.add(this.body.model.root);
+    this.stage.swap(entry, spec);
     this.restart(spec);
   }
 
   beforeSteps(frameSeconds: number): void {
     this.input.update(frameSeconds);
-    if (this.input.takeReset()) this.restart();
+    if (this.input.take('reset')) this.restart();
+    if (this.input.take('camera')) this.stage.cycleMode(this.session.visual);
+    this.frame.hit = 0;
     this.stepsStartedMs = performance.now();
     this.steps = 0;
   }
@@ -64,23 +67,25 @@ export class Drive implements LoopHooks {
   step(): void {
     this.session.step(this.input.control);
     this.input.shiftUsed();
+    this.frame.hit = Math.max(this.frame.hit, this.session.impact.speed);
     this.steps++;
   }
 
   render(alpha: number, frameSeconds: number): void {
+    const { session, frame, stage } = this;
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
-    const { brake, handbrake } = this.input.control;
-    const visual = this.session.interpolate(alpha);
-    this.body.update(visual, handbrake || (brake > 0 && visual.speed > BRAKING_MS), frameSeconds);
-    this.camera.update(visual, this.session.world.grid, frameSeconds);
-    publishTelemetry(this.session, frameSeconds);
-    this.view.render(this.scene);
+    session.interpolate(alpha);
+    frame.surface = session.surface;
+    readInstruments(session, frame.reading);
+    publishTelemetry(session, frame.reading, stage.mode, frameSeconds);
+    stage.render(frame, frameSeconds);
   }
 
   dispose(): void {
     this.stopLoop();
     this.input.dispose();
-    disposeTree(this.scene);
+    this.stage.dispose();
+    disposeTree(this.scene.scene);
     this.view.dispose();
   }
 }

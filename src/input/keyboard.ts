@@ -6,6 +6,7 @@ const KEYS = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   handbrake: ['Space'],
+  behind: ['KeyB'],
 } as const;
 const HELD: ReadonlySet<string> = new Set(Object.values(KEYS).flat());
 
@@ -34,6 +35,7 @@ export function createKeyboard(): KeyboardInput {
     if (event.code === 'KeyE') source.shift = 1;
     if (event.code === 'KeyQ') source.shift = -1;
     if (event.code === 'KeyR') source.reset = true;
+    if (event.code === 'KeyC') source.camera = true;
   };
   const onUp = (event: KeyboardEvent) => down.delete(event.code);
   const release = () => down.clear();
@@ -48,6 +50,7 @@ export function createKeyboard(): KeyboardInput {
       source.throttle = Number(isDown(KEYS.throttle));
       source.brake = Number(isDown(KEYS.brake));
       source.handbrake = isDown(KEYS.handbrake);
+      source.behind = isDown(KEYS.behind);
       source.active = down.size > 0;
     },
     dispose() {

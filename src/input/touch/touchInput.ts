@@ -6,6 +6,7 @@ export interface TouchPads {
   throttle: boolean;
   brake: boolean;
   handbrake: boolean;
+  behind: boolean;
 }
 
 export interface TouchInput {
@@ -16,7 +17,7 @@ export interface TouchInput {
 
 export function createTouch(): TouchInput {
   const source = createSource('touch');
-  const pads: TouchPads = { steer: 0, throttle: false, brake: false, handbrake: false };
+  const pads: TouchPads = { steer: 0, throttle: false, brake: false, handbrake: false, behind: false };
   return {
     source,
     pads,
@@ -25,7 +26,8 @@ export function createTouch(): TouchInput {
       source.throttle = Number(pads.throttle);
       source.brake = Number(pads.brake);
       source.handbrake = pads.handbrake;
-      source.active = pads.steer !== 0 || pads.throttle || pads.brake || pads.handbrake;
+      source.behind = pads.behind;
+      source.active = pads.steer !== 0 || pads.throttle || pads.brake || pads.handbrake || pads.behind;
     },
   };
 }

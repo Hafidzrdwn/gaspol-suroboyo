@@ -4,89 +4,104 @@ import { clamp, lag } from '../../sim/math';
 import { clearShare } from '../../sim/raycast';
 import type { VehicleClass } from '../../sim/types';
 import { toScene } from '../coords';
+import type { VehicleMotion } from '../motion';
+import type { FollowMode, LookOffset } from './cameraModes';
 
-export interface CameraTarget {
-  x: number;
-  y: number;
-  yaw: number;
-  speed: number;
-  slip: number;
-  forwardAccel: number;
-}
-
-interface ChaseShape {
+interface FollowShape {
   distance: number;
   height: number;
   lookHeight: number;
-  fullSpeed: number;
 }
 
-const SHAPES: Record<VehicleClass, ChaseShape> = {
-  bike: { distance: 4.2, height: 1.9, lookHeight: 1.15, fullSpeed: 25 },
-  car: { distance: 6.2, height: 2.4, lookHeight: 1.05, fullSpeed: 42 },
+const SHAPES: Record<FollowMode, Record<VehicleClass, FollowShape>> = {
+  chase: {
+    bike: { distance: 4.2, height: 1.9, lookHeight: 1.15 },
+    car: { distance: 6.2, height: 2.4, lookHeight: 1.05 },
+  },
+  far: {
+    bike: { distance: 7.5, height: 3.4, lookHeight: 1.2 },
+    car: { distance: 10, height: 4.2, lookHeight: 1.1 },
+  },
 };
-const FOV = { still: 58, fast: 72 } as const;
 const HEADING_RESPONSE_S = 0.2;
-const FOV_RESPONSE_S = 0.35;
+/** Tiga kali waktu ini kira-kira 0,35 detik, lama perpindahan `chase` ke `far`. */
+const SHAPE_RESPONSE_S = 0.12;
 const RELEASE_RESPONSE_S = 0.4;
 const STRETCH_RESPONSE_S = 0.3;
 const STRETCH_PER_ACCEL = 0.06;
 const LOOK_AHEAD_M = 2.5;
 const SLOW_MS = 3;
 const WALL_GAP_M = 0.35;
-const MIN_DISTANCE_M = 1.4;
+const MIN_DISTANCE_M = 0.6;
+/** Kamera yang terjepit dinding naik, supaya tidak masuk ke bodi. */
+const RISE_PER_SQUEEZE = 0.3;
+const ELEVATION_RAD = { min: -0.05, max: 1.2 } as const;
 
 const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
+/** Kamera di belakang kendaraan, dekat atau jauh. */
 export class ChaseCamera {
   private heading = 0;
-  private distance = 0;
+  private reach = 0;
   private stretch = 0;
-  private fov: number = FOV.still;
+  private readonly shape: FollowShape = { ...SHAPES.chase.bike };
   private readonly look = new Vector3();
-  private readonly camera: PerspectiveCamera;
-  private cls: VehicleClass;
-
-  constructor(camera: PerspectiveCamera, cls: VehicleClass) {
-    this.camera = camera;
-    this.cls = cls;
-  }
 
   /** Langsung ke belakang kendaraan, misalnya setelah pindah tempat. */
-  snap(target: CameraTarget, cls = this.cls): void {
-    this.cls = cls;
-    this.heading = target.yaw;
-    this.distance = SHAPES[cls].distance;
+  snap(motion: VehicleMotion, mode: FollowMode, cls: VehicleClass): void {
+    Object.assign(this.shape, SHAPES[mode][cls]);
+    this.heading = motion.yaw;
+    this.reach = this.shape.distance;
     this.stretch = 0;
-    this.fov = FOV.still;
   }
 
-  update(target: CameraTarget, grid: SegmentGrid, dt: number): void {
-    const shape = SHAPES[this.cls];
+  update(
+    camera: PerspectiveCamera,
+    motion: VehicleMotion,
+    wanted: { mode: FollowMode; cls: VehicleClass; look: LookOffset },
+    grid: SegmentGrid,
+    dt: number,
+  ): void {
+    const { shape } = this;
+    const goal = SHAPES[wanted.mode][wanted.cls];
+    shape.distance = lag(shape.distance, goal.distance, dt, SHAPE_RESPONSE_S);
+    shape.height = lag(shape.height, goal.height, dt, SHAPE_RESPONSE_S);
+    shape.lookHeight = lag(shape.lookHeight, goal.lookHeight, dt, SHAPE_RESPONSE_S);
     // Mengikuti arah gerak, bukan arah bodi, supaya geseran terlihat.
-    const drift = Math.atan2(target.slip, Math.max(target.speed, SLOW_MS));
-    const turn = wrapAngle(target.yaw + drift - this.heading);
-    this.heading += lag(0, turn, dt, HEADING_RESPONSE_S);
-    const pull = clamp(target.forwardAccel * STRETCH_PER_ACCEL, -0.5, 0.5);
+    const drift = Math.atan2(motion.slip, Math.max(motion.speed, SLOW_MS));
+    this.heading += lag(0, wrapAngle(motion.yaw + drift - this.heading), dt, HEADING_RESPONSE_S);
+    const pull = clamp(motion.forwardAccel * STRETCH_PER_ACCEL, -0.5, 0.5);
     this.stretch = lag(this.stretch, pull, dt, STRETCH_RESPONSE_S);
-    this.place(target, shape, grid, dt);
-    const speedShare = clamp(Math.abs(target.speed) / shape.fullSpeed, 0, 1);
-    this.fov = lag(this.fov, FOV.still + (FOV.fast - FOV.still) * speedShare, dt, FOV_RESPONSE_S);
-    this.camera.fov = this.fov;
-    this.camera.updateProjectionMatrix();
+    this.place(camera, motion, wanted.look, grid, dt);
   }
 
-  private place({ x, y }: CameraTarget, shape: ChaseShape, grid: SegmentGrid, dt: number): void {
-    const dirX = Math.cos(this.heading);
-    const dirY = Math.sin(this.heading);
-    const wanted = shape.distance + this.stretch;
-    const reach = wanted + WALL_GAP_M;
-    const open = clearShare(grid, x, y, x - dirX * reach, y - dirY * reach) * reach - WALL_GAP_M;
+  private place(
+    camera: PerspectiveCamera,
+    { x, y }: VehicleMotion,
+    look: LookOffset,
+    grid: SegmentGrid,
+    dt: number,
+  ): void {
+    const { distance, height, lookHeight } = this.shape;
+    const angle = this.heading + look.yaw + (look.behind ? Math.PI : 0);
+    const [dirX, dirY] = [Math.cos(angle), Math.sin(angle)];
+    const back = distance + this.stretch;
+    const radius = Math.hypot(back, height - lookHeight);
+    const elevation = Math.atan2(height - lookHeight, back) - look.pitch;
+    const raised = clamp(elevation, ELEVATION_RAD.min, ELEVATION_RAD.max);
+    const wanted = Math.max(MIN_DISTANCE_M, radius * Math.cos(raised));
+    const probe = wanted + WALL_GAP_M;
+    const open = clearShare(grid, x, y, x - dirX * probe, y - dirY * probe) * probe - WALL_GAP_M;
     const allowed = clamp(open, MIN_DISTANCE_M, wanted);
     // Maju seketika saat terhalang, mundur pelan saat lega.
-    this.distance = allowed < this.distance ? allowed : lag(this.distance, allowed, dt, RELEASE_RESPONSE_S);
-    toScene(this.camera.position, x - dirX * this.distance, y - dirY * this.distance, shape.height);
-    toScene(this.look, x + dirX * LOOK_AHEAD_M, y + dirY * LOOK_AHEAD_M, shape.lookHeight);
-    this.camera.lookAt(this.look);
+    this.reach = allowed < this.reach ? allowed : lag(this.reach, allowed, dt, RELEASE_RESPONSE_S);
+    toScene(
+      camera.position,
+      x - dirX * this.reach,
+      y - dirY * this.reach,
+      lookHeight + radius * Math.sin(raised) + (wanted - this.reach) * RISE_PER_SQUEEZE,
+    );
+    toScene(this.look, x + dirX * LOOK_AHEAD_M, y + dirY * LOOK_AHEAD_M, lookHeight);
+    camera.lookAt(this.look);
   }
 }

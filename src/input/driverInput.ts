@@ -3,16 +3,19 @@ import type { ControlInput } from '../sim/types';
 import { createGamepad } from './gamepad';
 import type { InputDevice, InputSource } from './inputSource';
 import { createKeyboard } from './keyboard';
+import { createLook, type LookState } from './lookInput';
 import { createTouch, type TouchInput } from './touch/touchInput';
 
 export interface DriverInput {
   control: ControlInput;
   touch: TouchInput;
+  look: LookState;
   /** Membaca semua alat sekali per frame. */
   update(dt: number): void;
   /** Dipanggil setelah satu langkah sim memakai permintaan pindah gigi. */
   shiftUsed(): void;
-  takeReset(): boolean;
+  /** Mengambil permintaan sekali tekan, lalu menghapusnya. */
+  take(request: 'reset' | 'camera'): boolean;
   dispose(): void;
 }
 
@@ -34,7 +37,8 @@ function combine(sources: readonly InputSource[], control: ControlInput): void {
   }
 }
 
-export function createDriverInput(): DriverInput {
+export function createDriverInput(surface: HTMLElement): DriverInput {
+  const look = createLook(surface);
   const keyboard = createKeyboard();
   const gamepad = createGamepad();
   const touch = createTouch();
@@ -44,6 +48,7 @@ export function createDriverInput(): DriverInput {
   return {
     control,
     touch,
+    look: look.state,
     update(dt) {
       for (const device of devices) {
         device.update(dt);
@@ -52,15 +57,20 @@ export function createDriverInput(): DriverInput {
         device.source.shift = 0;
       }
       combine(sources, control);
+      look.state.behind = sources.some(({ behind }) => behind);
+      look.update(gamepad.lookStick, dt);
     },
     shiftUsed() {
       control.shift = 0;
     },
-    takeReset() {
-      const wanted = sources.some(({ reset }) => reset);
-      for (const source of sources) source.reset = false;
+    take(request) {
+      const wanted = sources.some((source) => source[request]);
+      for (const source of sources) source[request] = false;
       return wanted;
     },
-    dispose: keyboard.dispose,
+    dispose() {
+      keyboard.dispose();
+      look.dispose();
+    },
   };
 }

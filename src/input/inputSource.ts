@@ -10,6 +10,9 @@ export interface InputSource {
   /** Permintaan pindah gigi yang belum dipakai sim. */
   shift: -1 | 0 | 1;
   reset: boolean;
+  /** Permintaan ganti kamera. */
+  camera: boolean;
+  behind: boolean;
   /** Benar kalau alat ini sedang disentuh pada frame ini. */
   active: boolean;
 }
@@ -22,6 +25,8 @@ export const createSource = (device: InputDevice): InputSource => ({
   handbrake: false,
   shift: 0,
   reset: false,
+  camera: false,
+  behind: false,
   active: false,
 });
 

@@ -1,7 +1,9 @@
 import { GUI } from 'lil-gui';
 import type { Drive } from '../game/drive';
 import { VEHICLES, type VehicleEntry } from '../game/vehicles';
+import { defaultFeel } from '../render/camera/cameraModes';
 import type { VehicleSpec } from '../sim/types';
+import { addCameraControls } from './cameraPanel';
 import { addSpecControls, changedNumbers } from './specTuning';
 
 const REFRESH_MS = 250;
@@ -11,11 +13,12 @@ const tunedSpecs = new Map<VehicleEntry, VehicleSpec>(
   VEHICLES.map((entry) => [entry, structuredClone(entry.spec)]),
 );
 
-function copyChanges(): void {
+function copyChanges({ stage }: Drive): void {
   const changes = Object.fromEntries(
     [...tunedSpecs].map(([entry, spec]) => [entry.spec.id, changedNumbers(entry.spec, spec)]),
   );
-  const text = JSON.stringify(changes);
+  const camera = changedNumbers(defaultFeel(), stage.feel);
+  const text = JSON.stringify({ ...changes, camera });
   // Papan klip butuh HTTPS atau localhost, jadi HP lewat Wi-Fi memakai kotak salin manual.
   const showText = () => prompt('Salin angka ini', text);
   if (!navigator.clipboard) showText();
@@ -63,6 +66,7 @@ export function createDebugPanel(drive: Drive): () => void {
     if (document.activeElement instanceof HTMLButtonElement) releaseFocus();
   });
   const stopStats = addStats(gui, drive);
+  addCameraControls(gui, drive);
   const names = VEHICLES.map(({ name }) => name);
   const choice = { kendaraan: drive.vehicle.name };
   let specFolder = gui.addFolder('Spesifikasi');
@@ -76,7 +80,7 @@ export function createDebugPanel(drive: Drive): () => void {
   };
   gui.add(choice, 'kendaraan', names).name('Kendaraan').onChange(select);
   gui.add(drive.session, 'manualShift').name('Gigi manual (mobil)');
-  gui.add({ copy: copyChanges }, 'copy').name('Salin angka');
+  gui.add({ copy: () => copyChanges(drive) }, 'copy').name('Salin angka');
   select(choice.kendaraan);
   if (matchMedia('(pointer: coarse)').matches) gui.close();
   return () => {

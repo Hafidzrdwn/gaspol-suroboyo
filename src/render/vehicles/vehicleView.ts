@@ -2,19 +2,9 @@ import { type Mesh, MeshLambertMaterial } from 'three';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
+import type { VehicleMotion } from '../motion';
 import { createBlobShadow } from './blobShadow';
 import type { VehicleModel } from './vehicleModel';
-
-export interface VehicleMotion {
-  x: number;
-  y: number;
-  yaw: number;
-  speed: number;
-  steerAngle: number;
-  lean: number;
-  forwardAccel: number;
-  lateralAccel: number;
-}
 
 interface Sway {
   pitchPerAccel: number;

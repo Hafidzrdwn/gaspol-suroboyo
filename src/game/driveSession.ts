@@ -61,6 +61,10 @@ export class DriveSession {
     this.current = visualOf(this.state);
   }
 
+  get surface(): Surface {
+    return this.context.surface;
+  }
+
   get canShift(): boolean {
     return this.spec.drive.kind === 'geared';
   }

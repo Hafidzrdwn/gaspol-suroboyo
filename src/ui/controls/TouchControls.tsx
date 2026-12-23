@@ -12,11 +12,33 @@ export function TouchControls({ touch: { pads, source } }: { touch: TouchInput }
   };
   return (
     <div class={styles.controls}>
-      <SteerPad
-        onSteer={(direction) => {
-          pads.steer = direction;
-        }}
-      />
+      <div class={styles.left}>
+        <div class={styles.row}>
+          <HoldButton
+            label="Ganti kamera"
+            class={styles.small}
+            onHold={(held) => {
+              if (held) source.camera = true;
+            }}
+          >
+            Kamera
+          </HoldButton>
+          <HoldButton
+            label="Lihat belakang"
+            class={styles.small}
+            onHold={(held) => {
+              pads.behind = held;
+            }}
+          >
+            Belakang
+          </HoldButton>
+        </div>
+        <SteerPad
+          onSteer={(direction) => {
+            pads.steer = direction;
+          }}
+        />
+      </div>
       <div class={styles.pedals}>
         <div class={styles.row}>
           {manualShift.value && (
