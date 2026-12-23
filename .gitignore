@@ -1,0 +1,11 @@
+# Dokumen kerja dan konfigurasi agent, hanya disimpan lokal
+/docs/
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.agents/
+.gemini/
+.antigravity/
+.superpowers/
