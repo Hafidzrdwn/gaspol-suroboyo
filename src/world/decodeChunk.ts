@@ -21,11 +21,16 @@ export interface DecodedMesh {
   index: Uint32Array;
 }
 
+export interface DecodedProps {
+  kind: PropKind;
+  instances: Float32Array;
+}
+
 export interface DecodedChunk {
   cx: number;
   cy: number;
   meshes: DecodedMesh[];
-  props: Array<{ kind: PropKind; instances: Float32Array }>;
+  props: DecodedProps[];
 }
 
 const LENGTH_BYTES = 4;

@@ -1,10 +1,11 @@
 import { createDriverInput, type DriverInput } from '../input/driverInput';
 import { createView, type View } from '../render/renderer';
+import type { Daylight } from '../render/sky/daylight';
 import { type StageFrame, VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
-import type { WorldScene } from '../render/worldScene';
 import type { VehicleSpec } from '../sim/types';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
+import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
 import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
@@ -18,13 +19,14 @@ export class Drive implements LoopHooks {
   vehicle: VehicleEntry = VEHICLES[0]!;
   /** Lama rata-rata satu langkah sim pada frame terakhir. */
   stepMs = 0;
-  private readonly scene: WorldScene;
+  readonly scene: Daylight;
+  readonly graphics: Graphics;
   private readonly frame: StageFrame;
   private readonly stopLoop: () => void;
   private stepsStartedMs = 0;
   private steps = 0;
 
-  constructor(canvas: HTMLCanvasElement, scene: WorldScene, world: DriveWorld) {
+  constructor(canvas: HTMLCanvasElement, scene: Daylight, world: DriveWorld) {
     this.scene = scene;
     this.view = createView(canvas);
     this.input = createDriverInput(canvas);
@@ -38,7 +40,14 @@ export class Drive implements LoopHooks {
       reading: emptyReading(),
       surface: 'asphalt',
       hit: 0,
+      hitSide: 'front',
     };
+    this.graphics = new Graphics((quality, pixelRatio) => {
+      this.view.setMaxPixelRatio(pixelRatio);
+      this.scene.setQuality(quality);
+      this.stage.setQuality(quality);
+      world.setReach?.(quality.chunkRadius);
+    });
     this.stage.snap(this.session.visual);
     this.stopLoop = startLoop(this);
   }
@@ -56,6 +65,7 @@ export class Drive implements LoopHooks {
   }
 
   beforeSteps(frameSeconds: number): void {
+    this.graphics.watch(frameSeconds);
     this.input.update(frameSeconds);
     if (this.input.take('reset')) this.moveTo(this.session.world.recover(this.session.visual));
     if (this.input.take('camera')) this.stage.cycleMode(this.session.visual);
@@ -67,7 +77,11 @@ export class Drive implements LoopHooks {
   step(): void {
     this.session.step(this.input.control);
     this.input.shiftUsed();
-    this.frame.hit = Math.max(this.frame.hit, this.session.impact.speed);
+    const { impact } = this.session;
+    if (impact.speed > this.frame.hit) {
+      this.frame.hit = impact.speed;
+      this.frame.hitSide = impact.side;
+    }
     this.steps++;
   }
 

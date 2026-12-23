@@ -4,11 +4,14 @@ import { type CameraRide, CameraRig } from './camera/cameraRig';
 import type { Cockpit } from './cockpit/cockpit';
 import { CockpitStage, type Grip } from './cockpit/cockpitStage';
 import type { Reading } from './cockpit/instrumentPanel';
+import { type EffectFrame, VehicleEffects } from './effects/vehicleEffects';
+import type { Quality } from './quality';
 import type { View } from './renderer';
+import type { Daylight } from './sky/daylight';
+import { Headlight } from './vehicles/headlight';
 import type { Vec3 } from './vehicles/shapes';
 import type { VehicleModel } from './vehicles/vehicleModel';
 import { VehicleView } from './vehicles/vehicleView';
-import type { WorldScene } from './worldScene';
 
 const BRAKING_MS = 0.3;
 
@@ -20,7 +23,7 @@ export interface VehicleLook {
   buildCockpit(paint: string): Cockpit;
 }
 
-export interface StageFrame extends CameraRide {
+export interface StageFrame extends CameraRide, EffectFrame {
   control: ControlInput;
   reading: Reading;
 }
@@ -28,7 +31,11 @@ export interface StageFrame extends CameraRide {
 /** Kendaraan pemain di dunia: model luar, kokpit, dan kamera. */
 export class VehicleStage {
   private readonly view: View;
-  private readonly world: WorldScene;
+  private readonly world: Daylight;
+  private readonly headlight: Headlight;
+  private readonly effects: VehicleEffects;
+  private hasSunShadow = false;
+  private particleLimit = 0;
   private readonly rig: CameraRig;
   private readonly modes: Record<VehicleClass, CameraMode> = { bike: 'chase', car: 'chase' };
   private readonly grip: Grip = { throttle: 0, leftLever: 0, rightLever: 0 };
@@ -37,10 +44,12 @@ export class VehicleStage {
   private body: VehicleView;
   private cockpit: CockpitStage | null = null;
 
-  constructor(view: View, world: WorldScene, look: VehicleLook, spec: VehicleSpec) {
+  constructor(view: View, world: Daylight, look: VehicleLook, spec: VehicleSpec) {
     this.view = view;
     this.world = world;
     this.rig = new CameraRig(view.camera);
+    this.headlight = new Headlight(world.scene);
+    this.effects = new VehicleEffects(world.scene);
     this.look = look;
     this.cls = spec.cls;
     this.body = this.addBody(spec);
@@ -59,6 +68,12 @@ export class VehicleStage {
     this.rig.setMode(mode, motion);
     this.body.model.root.visible = mode !== 'rider' && !(mode === 'wheel' && this.cls === 'car');
     if (mode === 'rider') this.cockpit ??= new CockpitStage(this.look.buildCockpit(this.look.paint));
+  }
+
+  setQuality({ shadow, particles }: Quality): void {
+    this.hasSunShadow = shadow !== 'none' && this.world.effects.shadow;
+    this.body.setSunShadow(this.hasSunShadow);
+    this.particleLimit = particles;
   }
 
   cycleMode(motion: CameraRide['motion']): void {
@@ -83,9 +98,14 @@ export class VehicleStage {
 
   render(frame: StageFrame, dt: number): void {
     const { motion, control } = frame;
+    const { world, cls } = this;
     const slowing = control.brake > 0 && motion.speed > BRAKING_MS;
-    this.body.update(motion, slowing || control.handbrake, dt);
+    this.body.update(motion, slowing || control.handbrake, world.lamps, dt);
     this.rig.update(frame, this.look.eye, dt);
+    this.headlight.update(motion, cls, world.lamps);
+    this.effects.setLimit(world.effects.particles ? this.particleLimit : 0);
+    this.effects.update(frame, cls, world.brightness, dt);
+    world.update(this.view.camera, motion, dt);
     const cockpit = this.mode === 'rider' ? this.cockpit : null;
     if (cockpit) {
       const brake = slowing ? control.brake : 0;
@@ -93,19 +113,21 @@ export class VehicleStage {
       this.grip.leftLever = control.handbrake ? 1 : brake;
       this.grip.rightLever = brake;
       cockpit.update(motion, this.grip, frame.reading, dt);
-      cockpit.follow(this.rig.head, motion, this.world, this.view.camera.aspect);
+      cockpit.follow(this.rig.head, motion, world, this.view.camera.aspect);
     }
-    this.world.update?.(this.view.camera);
-    this.view.render(this.world.scene, cockpit);
+    this.view.render(world.scene, cockpit);
   }
 
   dispose(): void {
+    this.headlight.dispose();
+    this.effects.dispose();
     this.cockpit?.dispose();
     this.body.dispose();
   }
 
   private addBody(spec: VehicleSpec): VehicleView {
     const body = new VehicleView(this.look.build(this.look.paint), spec);
+    body.setSunShadow(this.hasSunShadow);
     this.world.scene.add(body.model.root);
     return body;
   }

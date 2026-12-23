@@ -5,9 +5,9 @@ import { VEHICLES, type VehicleEntry } from '../game/vehicles';
 import { defaultFeel } from '../render/camera/cameraModes';
 import type { VehicleSpec } from '../sim/types';
 import { addCameraControls } from './cameraPanel';
-import { addCityControls } from './cityPanel';
 import { addSpecControls, changedNumbers } from './specTuning';
 import { addStats } from './stats';
+import { addWorldControls } from './worldPanel';
 
 /** Salinan yang boleh diubah, supaya angka asli tetap bisa dibandingkan. */
 const tunedSpecs = new Map<VehicleEntry, VehicleSpec>(
@@ -38,7 +38,7 @@ export function createDebugPanel(drive: Drive, city: City | null): () => void {
     if (document.activeElement instanceof HTMLButtonElement) releaseFocus();
   });
   const stopStats = addStats(gui, drive, city);
-  if (city) addCityControls(gui, drive, city);
+  addWorldControls(gui, drive);
   addCameraControls(gui, drive);
   const names = VEHICLES.map(({ name }) => name);
   const choice = { kendaraan: drive.vehicle.name };

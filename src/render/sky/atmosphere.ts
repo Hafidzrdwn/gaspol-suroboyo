@@ -2,7 +2,14 @@ export type Rgb = readonly [red: number, green: number, blue: number];
 
 export interface Atmosphere {
   skyTop: Rgb;
+  /** Juga warna kabut. */
   skyBottom: Rgb;
+  /** Matahari di siang hari, bulan di malam hari. */
+  light: Rgb;
+  lightPower: number;
+  skyPower: number;
+  /** 0 siang, 1 malam. */
+  night: number;
 }
 
 interface Keyframe extends Atmosphere {
@@ -16,23 +23,33 @@ function hexToRgb(hex: string): Rgb {
   return [value >> 16, (value >> 8) & 255, value & 255];
 }
 
-const keyframe = (hour: number, skyTop: string, skyBottom: string): Keyframe => ({
-  hour,
-  skyTop: hexToRgb(skyTop),
-  skyBottom: hexToRgb(skyBottom),
-});
+type Colors = readonly [skyTop: string, skyBottom: string, light: string];
+type Powers = readonly [light: number, sky: number, night: number];
 
-// Malam ditulis dua kali supaya langit tetap gelap sampai menjelang subuh.
+const keyframe = (hour: number, colors: Colors, powers: Powers): Keyframe => ({
+  hour,
+  skyTop: hexToRgb(colors[0]),
+  skyBottom: hexToRgb(colors[1]),
+  light: hexToRgb(colors[2]),
+  lightPower: powers[0],
+  skyPower: powers[1],
+  night: powers[2],
+});
+const night = (hour: number) => keyframe(hour, ['#0F1A30', '#26314B', '#A9BCE0'], [0.6, 0.9, 1]);
+const noon = (hour: number) => keyframe(hour, ['#3E8FCB', '#CFE4EA', '#FFF6E3'], [3, 1.3, 0]);
+
+// Malam dan siang ditulis dua kali supaya bertahan, bukan mulai berubah begitu puncaknya lewat.
 const KEYFRAMES: readonly Keyframe[] = [
-  keyframe(4.25, '#0F1A30', '#26314B'),
-  keyframe(5 + 10 / 60, '#3C5F86', '#E8B99A'),
-  keyframe(11, '#3E8FCB', '#CFE4EA'),
-  keyframe(17.25, '#4B78A8', '#FFC48A'),
-  keyframe(17 + 50 / 60, '#2E3F6B', '#E07F62'),
-  keyframe(20, '#0F1A30', '#26314B'),
+  night(4.25),
+  keyframe(5 + 10 / 60, ['#3C5F86', '#E8B99A', '#FFD9B0'], [1.2, 0.9, 0.6]),
+  noon(7.5),
+  noon(15),
+  keyframe(17.25, ['#4B78A8', '#FFC48A', '#FFB765'], [2.6, 1.1, 0.1]),
+  keyframe(17 + 50 / 60, ['#2E3F6B', '#E07F62', '#FF8A5C'], [1, 0.8, 0.7]),
+  night(20),
 ];
 
-const mix = (from: number, to: number, t: number) => Math.round(from + (to - from) * t);
+const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
 const mixRgb = (from: Rgb, to: Rgb, t: number): Rgb => [
   mix(from[0], to[0], t),
@@ -50,10 +67,14 @@ export function atmosphereAt(hours: number): Atmosphere {
   return {
     skyTop: mixRgb(previous.skyTop, next.skyTop, t),
     skyBottom: mixRgb(previous.skyBottom, next.skyBottom, t),
+    light: mixRgb(previous.light, next.light, t),
+    lightPower: mix(previous.lightPower, next.lightPower, t),
+    skyPower: mix(previous.skyPower, next.skyPower, t),
+    night: mix(previous.night, next.night, t),
   };
 }
 
-export const toCssColor = (color: Rgb) => `rgb(${color.join(' ')})`;
+export const toCssColor = (color: Rgb) => `rgb(${color.map(Math.round).join(' ')})`;
 
 export function luminance(color: Rgb): number {
   const [red, green, blue] = color.map((channel) => {

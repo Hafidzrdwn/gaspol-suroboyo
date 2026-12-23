@@ -2,7 +2,7 @@ import { DirectionalLight, HemisphereLight, PerspectiveCamera, Quaternion, Scene
 import { lag } from '../../sim/math';
 import { bodyTurn, type RiderHead } from '../camera/mountedCamera';
 import type { VehicleMotion } from '../motion';
-import type { WorldScene } from '../worldScene';
+import type { Daylight } from '../sky/daylight';
 import type { Cockpit, CockpitMotion } from './cockpit';
 import type { Reading } from './instrumentPanel';
 
@@ -40,7 +40,7 @@ export class CockpitStage {
   }
 
   /** Menyamakan arah kepala dan cahaya dengan dunia. */
-  follow(head: RiderHead, motion: VehicleMotion, world: WorldScene, aspect: number): void {
+  follow(head: RiderHead, motion: VehicleMotion, world: Daylight, aspect: number): void {
     this.camera.quaternion.copy(head.inCockpit);
     this.camera.position.set(head.slide, 0, 0);
     if (this.camera.aspect !== aspect) {
@@ -50,10 +50,11 @@ export class CockpitStage {
     bodyTurn(this.toVehicle, motion).invert();
     this.sun.color.copy(world.sun.color);
     this.sun.intensity = world.sun.intensity;
-    this.sun.position.copy(world.sun.position).normalize().applyQuaternion(this.toVehicle);
+    this.sun.position.copy(world.toLight).applyQuaternion(this.toVehicle);
     this.sky.color.copy(world.sky.color);
     this.sky.groundColor.copy(world.sky.groundColor);
     this.sky.intensity = world.sky.intensity;
+    this.cockpit.panel.dim(world.lamps);
     this.sky.position.set(0, 1, 0).applyQuaternion(this.toVehicle);
   }
 

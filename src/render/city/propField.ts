@@ -1,25 +1,30 @@
-import { InstancedMesh, Matrix4, MeshLambertMaterial, type Scene } from 'three';
-import type { DecodedChunk } from '../../world/decodeChunk';
+import { type BufferGeometry, InstancedMesh, type Material, Matrix4, type Scene } from 'three';
+import type { DecodedChunk, DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter, type PropKind } from '../../world/mapFormat';
 import { placementMatrix } from '../coords';
+import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUniforms } from './propMaterial';
 import { buildPropShape } from './propShapes';
 
 const GROWTH = 1.5;
 const MATRIX_SIZE = 16;
+const GOLDEN_RATIO = 0.618034;
 
-/** Semua properti satu jenis digambar dalam satu InstancedMesh, dari chunk mana pun asalnya. */
+interface Layer {
+  geometry: BufferGeometry;
+  material: Material;
+}
+
+/** Semua properti satu jenis, dari chunk mana pun asalnya. Tiap lapisan satu InstancedMesh. */
 class PropKindField {
-  private mesh: InstancedMesh | null = null;
+  private meshes: InstancedMesh[] = [];
   private readonly scene: Scene;
-  private readonly kind: PropKind;
-  private readonly material: MeshLambertMaterial;
+  private readonly layers: readonly Layer[];
   private readonly placed = new Map<string, Float32Array>();
   private dirty = false;
 
-  constructor(scene: Scene, kind: PropKind, material: MeshLambertMaterial) {
+  constructor(scene: Scene, layers: readonly Layer[]) {
     this.scene = scene;
-    this.kind = kind;
-    this.material = material;
+    this.layers = layers;
   }
 
   set(key: string, matrices: Float32Array | null): void {
@@ -28,77 +33,101 @@ class PropKindField {
     this.dirty = true;
   }
 
-  flush(): void {
-    if (!this.dirty) return;
+  flush(share: number, force: boolean): void {
+    if (!this.dirty && !force) return;
     this.dirty = false;
-    let floats = 0;
-    for (const part of this.placed.values()) floats += part.length;
-    const mesh = this.withRoom(floats / MATRIX_SIZE);
-    if (!mesh) return;
+    const parts = [...this.placed.values()].map((all) =>
+      all.subarray(0, Math.round((all.length / MATRIX_SIZE) * share) * MATRIX_SIZE),
+    );
+    const count = parts.reduce((sum, part) => sum + part.length, 0) / MATRIX_SIZE;
+    this.makeRoom(count);
+    const matrices = this.meshes[0]?.instanceMatrix;
+    if (!matrices) return;
     let at = 0;
-    for (const part of this.placed.values()) {
-      mesh.instanceMatrix.array.set(part, at);
+    for (const part of parts) {
+      matrices.array.set(part, at);
       at += part.length;
     }
-    mesh.count = floats / MATRIX_SIZE;
-    mesh.visible = mesh.count > 0;
-    mesh.instanceMatrix.needsUpdate = true;
+    matrices.needsUpdate = true;
+    for (const mesh of this.meshes) {
+      mesh.count = count;
+      mesh.visible = count > 0;
+    }
   }
 
-  private withRoom(count: number): InstancedMesh | null {
-    if (this.mesh && this.mesh.instanceMatrix.count >= count) return this.mesh;
-    const shape = this.mesh?.geometry ?? buildPropShape(this.kind);
-    if (!shape) return null;
-    if (this.mesh) {
-      this.scene.remove(this.mesh);
-      this.mesh.dispose();
+  private makeRoom(count: number): void {
+    if (count <= (this.meshes[0]?.instanceMatrix.count ?? 0)) return;
+    for (const mesh of this.meshes) {
+      this.scene.remove(mesh);
+      mesh.dispose();
     }
-    this.mesh = new InstancedMesh(shape, this.material, Math.ceil(count * GROWTH));
-    this.mesh.frustumCulled = false;
-    this.scene.add(this.mesh);
-    return this.mesh;
+    this.meshes = this.layers.map(({ geometry, material }) => {
+      const mesh = new InstancedMesh(geometry, material, Math.ceil(count * GROWTH));
+      mesh.frustumCulled = false;
+      return mesh;
+    });
+    for (const mesh of this.meshes) mesh.instanceMatrix = this.meshes[0]!.instanceMatrix;
+    this.scene.add(...this.meshes);
   }
 }
 
+/** Diacak merata, jadi memakai sebagian dari depan tetap tersebar di seluruh chunk. */
+function shuffledMatrices({ instances }: DecodedProps, centerX: number, centerY: number): Float32Array {
+  const count = instances.length / 4;
+  const matrices = new Float32Array(count * MATRIX_SIZE);
+  const matrix = new Matrix4();
+  const order = Array.from({ length: count }, (_, i) => i).sort(
+    (a, b) => ((a * GOLDEN_RATIO) % 1) - ((b * GOLDEN_RATIO) % 1),
+  );
+  order.forEach((from, to) => {
+    const [x, y, yaw, scale] = instances.subarray(from * 4, from * 4 + 4) as unknown as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    placementMatrix(matrix, x + centerX, y + centerY, yaw, scale);
+    matrix.toArray(matrices, to * MATRIX_SIZE);
+  });
+  return matrices;
+}
+
 export class PropField {
-  private readonly material = new MeshLambertMaterial({ vertexColors: true });
+  private readonly solid: Material;
+  private readonly pool: Material;
   private readonly kinds = new Map<PropKind, PropKindField>();
   private readonly scene: Scene;
+  private share = 1;
 
-  constructor(scene: Scene) {
+  constructor(scene: Scene, uniforms: PropUniforms) {
     this.scene = scene;
+    this.solid = createPropMaterial(uniforms);
+    this.pool = createPoolMaterial(uniforms);
   }
 
   add(key: string, { cx, cy, props }: DecodedChunk): void {
-    const matrix = new Matrix4();
-    for (const { kind, instances } of props) {
-      const matrices = new Float32Array((instances.length / 4) * MATRIX_SIZE);
-      for (let i = 0; i < instances.length; i += 4) {
-        const [x, y, yaw, scale] = instances.subarray(i, i + 4) as unknown as [
-          number,
-          number,
-          number,
-          number,
-        ];
-        placementMatrix(matrix, x + chunkCenter(cx), y + chunkCenter(cy), yaw, scale);
-        matrix.toArray(matrices, i * (MATRIX_SIZE / 4));
-      }
-      this.fieldOf(kind).set(key, matrices);
-    }
+    for (const part of props)
+      this.fieldOf(part.kind).set(key, shuffledMatrices(part, chunkCenter(cx), chunkCenter(cy)));
   }
 
   remove(key: string): void {
     for (const field of this.kinds.values()) field.set(key, null);
   }
 
-  flush(): void {
-    for (const field of this.kinds.values()) field.flush();
+  /** Dipanggil tiap frame. `share` adalah bagian properti yang ditampilkan. */
+  update(share: number, lampsOn: boolean): void {
+    this.pool.visible = lampsOn;
+    for (const field of this.kinds.values()) field.flush(share, share !== this.share);
+    this.share = share;
   }
 
   private fieldOf(kind: PropKind): PropKindField {
     let field = this.kinds.get(kind);
     if (!field) {
-      field = new PropKindField(this.scene, kind, this.material);
+      const shape = buildPropShape(kind);
+      const layers: Layer[] = shape ? [{ geometry: shape, material: this.solid }] : [];
+      if (kind === 'streetLamp') layers.push({ geometry: createPoolShape(), material: this.pool });
+      field = new PropKindField(this.scene, layers);
       this.kinds.set(kind, field);
     }
     return field;

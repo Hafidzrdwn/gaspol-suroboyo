@@ -1,47 +1,39 @@
-import { BufferAttribute, BufferGeometry, type Fog, Mesh, type PerspectiveCamera } from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, type PerspectiveCamera } from 'three';
 import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
 import { chunkMatrix } from '../coords';
-import { createAfternoon, SKY } from '../sky/afternoon';
-import { createSkyDome } from '../sky/skyDome';
-import type { WorldScene } from '../worldScene';
+import type { VehicleMotion } from '../motion';
+import type { Quality } from '../quality';
+import { Daylight } from '../sky/daylight';
 import { type CityUniforms, createCityMaterial } from './cityMaterial';
 import { packChunk } from './packChunk';
 import { PropField } from './propField';
+import type { PropUniforms } from './propMaterial';
 
 /** Kabut penuh sebelum tepi chunk terjauh, supaya chunk tidak terlihat muncul. */
 const FOG_MARGIN_M = 12;
-const FOG_NEAR_SHARE = 0.22;
-const NO_FOG_M = 1e6;
 
-export class CityScene implements WorldScene {
-  readonly scene;
-  readonly sun;
-  readonly sky;
-  readonly uniforms: CityUniforms = { uGrounding: { value: 1 }, uAsphalt: { value: 1 } };
-  private readonly fog: Fog;
-  private readonly dome: Mesh;
+export class CityScene extends Daylight {
+  private readonly uniforms: CityUniforms & PropUniforms = {
+    uGrounding: { value: 1 },
+    uAsphalt: { value: 1 },
+    uSheen: { value: 1 },
+    uLamps: { value: 0 },
+    uSkyTop: { value: this.colors.top },
+    uSkyBottom: { value: this.colors.bottom },
+    uLight: { value: this.colors.light },
+    uToLight: { value: this.toLight },
+    uTime: { value: 0 },
+    uSway: { value: 1 },
+    uFogFar: { value: 1 },
+  };
   private readonly material = createCityMaterial(this.uniforms);
   private readonly meshes = new Map<string, Mesh>();
-  private readonly props: PropField;
+  private readonly props = new PropField(this.scene, this.uniforms);
 
-  constructor(chunkRadius: number) {
-    const base = createAfternoon(0, 1);
-    this.scene = base.scene;
-    this.sun = base.sun;
-    this.sky = base.sky;
-    this.fog = base.fog;
-    this.dome = createSkyDome(SKY.top, SKY.bottom, SKY.sun, base.sun.position);
-    this.props = new PropField(this.scene);
-    this.scene.add(this.dome);
-    this.setFog(chunkRadius);
-  }
-
-  /** Radius 0 mematikan kabut. */
-  setFog(chunkRadius: number): void {
-    const far = chunkRadius * CHUNK_SIZE_M - FOG_MARGIN_M;
-    this.fog.near = chunkRadius > 0 ? far * FOG_NEAR_SHARE : NO_FOG_M;
-    this.fog.far = chunkRadius > 0 ? far : NO_FOG_M * 2;
+  override setQuality(quality: Quality): void {
+    super.setQuality(quality);
+    for (const mesh of this.meshes.values()) mesh.castShadow = this.castsShadow;
   }
 
   add(key: string, chunk: DecodedChunk): void {
@@ -53,6 +45,8 @@ export class CityScene implements WorldScene {
     geometry.setIndex(new BufferAttribute(index, 1));
     const mesh = new Mesh(geometry, this.material);
     mesh.matrixAutoUpdate = false;
+    mesh.receiveShadow = true;
+    mesh.castShadow = this.castsShadow;
     chunkMatrix(mesh.matrix, chunkCenter(chunk.cx), chunkCenter(chunk.cy));
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
@@ -68,8 +62,25 @@ export class CityScene implements WorldScene {
     this.props.remove(key);
   }
 
-  update(camera: PerspectiveCamera): void {
-    this.dome.position.copy(camera.position);
-    this.props.flush();
+  override update(camera: PerspectiveCamera, focus: VehicleMotion, dt: number): void {
+    super.update(camera, focus, dt);
+    const { uniforms, effects, quality } = this;
+    uniforms.uGrounding.value = Number(effects.grounding);
+    uniforms.uAsphalt.value = Number(effects.asphalt);
+    uniforms.uSheen.value = Number(effects.sheen && quality.sheen);
+    uniforms.uSway.value = Number(effects.sway && quality.sway);
+    uniforms.uLamps.value = this.lamps;
+    uniforms.uFogFar.value = this.fogFarM;
+    uniforms.uTime.value += dt;
+    this.props.update(quality.propShare, this.lamps > 0);
+  }
+
+  protected override get fogFarM(): number {
+    const { fogFarM, chunkRadius } = this.quality;
+    return Math.min(fogFarM, chunkRadius * CHUNK_SIZE_M - FOG_MARGIN_M);
+  }
+
+  private get castsShadow(): boolean {
+    return this.quality.shadow === 'city';
   }
 }

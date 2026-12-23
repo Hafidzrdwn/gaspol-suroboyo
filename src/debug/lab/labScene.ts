@@ -9,9 +9,9 @@ import {
   RingGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createAfternoon } from '../../render/sky/afternoon';
+import { worldClock } from '../../game/worldClock';
+import { Daylight } from '../../render/sky/daylight';
 import { box } from '../../render/vehicles/shapes';
-import type { WorldScene } from '../../render/worldScene';
 import {
   BEND,
   BUILDINGS,
@@ -124,10 +124,12 @@ function solidParts(): BufferGeometry[] {
   ];
 }
 
-/** Lapangan uji dengan cahaya sore, seluruhnya satu mesh. */
-export function buildLabScene(): WorldScene {
-  const world = createAfternoon(120, 520);
+/** Lapangan uji, seluruhnya satu mesh. */
+export function buildLabScene(): Daylight {
+  const world = new Daylight(() => worldClock.hours());
   const geometry = mergeGeometries([...groundParts(), ...roadParts(), ...solidParts()]);
-  world.scene.add(new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true })));
+  const mesh = new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true }));
+  mesh.castShadow = mesh.receiveShadow = true;
+  world.scene.add(mesh);
   return world;
 }

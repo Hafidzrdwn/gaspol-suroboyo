@@ -1,9 +1,9 @@
-import { type Mesh, MeshLambertMaterial } from 'three';
+import { type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
 import type { VehicleMotion } from '../motion';
-import { createBlobShadow } from './blobShadow';
+import { BLOB_OPACITY, createBlobShadow } from './blobShadow';
 import type { VehicleModel } from './vehicleModel';
 
 interface Sway {
@@ -20,7 +20,12 @@ const SWAY: Record<VehicleClass, Sway> = {
 const MAX_SWAY_RAD = 0.09;
 const SPRING_STEP_S = 1 / 120;
 const STEERING_WHEEL_RATIO = 6;
-const BRAKE_GLOW = { off: 0.25, on: 2.4 } as const;
+const BRAKE_GLOW = { off: 0.25, lamps: 1, on: 2.4 } as const;
+const HEAD_GLOW = { off: 0.5, lamps: 3 } as const;
+
+function setGlow({ material }: Mesh, glow: number): void {
+  if (material instanceof MeshLambertMaterial) material.emissiveIntensity = glow;
+}
 
 /** Pegas teredam untuk ayunan bodi. Hanya tampilan, tidak memengaruhi sim. */
 class Spring {
@@ -52,11 +57,18 @@ export class VehicleView {
     this.restHeight = model.body.position.y;
     model.root.rotation.order = 'YXZ';
     for (const { node } of model.wheels) node.rotation.order = 'YXZ';
+    model.root.traverse((node) => {
+      if (node instanceof Mesh) node.castShadow = node.receiveShadow = true;
+    });
     model.root.add(this.shadow);
   }
 
-  update(motion: VehicleMotion, braking: boolean, dt: number): void {
-    const { root, wheels, body, steering, fork, brakeLights } = this.model;
+  setSunShadow(on: boolean): void {
+    (this.shadow.material as Material).opacity = on ? BLOB_OPACITY.withSun : BLOB_OPACITY.alone;
+  }
+
+  update(motion: VehicleMotion, braking: boolean, lamps: number, dt: number): void {
+    const { root, wheels, body, steering, fork, brakeLights, headlights } = this.model;
     const isBike = this.spec.cls === 'bike';
     placeInScene(root, motion.x, motion.y, motion.yaw);
     root.rotation.x = -motion.lean;
@@ -75,9 +87,8 @@ export class VehicleView {
     body.rotation.z = this.pitch.value;
     body.rotation.x = this.roll.value;
     body.position.y = this.restHeight - Math.abs(this.pitch.value) * 0.25;
-    if (brakeLights.material instanceof MeshLambertMaterial) {
-      brakeLights.material.emissiveIntensity = braking ? BRAKE_GLOW.on : BRAKE_GLOW.off;
-    }
+    setGlow(brakeLights, braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, lamps));
+    setGlow(headlights, MathUtils.lerp(HEAD_GLOW.off, HEAD_GLOW.lamps, lamps));
   }
 
   dispose(): void {

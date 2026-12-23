@@ -19,6 +19,8 @@ export interface Reading {
 
 export interface InstrumentPanel {
   update(reading: Reading, dt: number): void;
+  /** 0 siang, 1 malam. */
+  dim(night: number): void;
   dispose(): void;
 }
 
@@ -26,6 +28,7 @@ const WIDTH_PX = 256;
 const HEIGHT_PX = 128;
 const REFRESH_S = 0.1;
 const LOW_ENERGY = 0.15;
+const NIGHT_DIMMING = 0.45;
 const FONT = '"Overpass Variable", system-ui, sans-serif';
 const COLORS = {
   back: '#0e1418',
@@ -73,7 +76,8 @@ export function addInstrumentPanel(bone: Bone, at: Vec3, widthM: number, tiltRad
   texture.colorSpace = SRGBColorSpace;
   texture.generateMipmaps = true;
   const geometry = new PlaneGeometry(widthM, widthM / 2).rotateY(-Math.PI / 2).rotateZ(-tiltRad);
-  const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: texture, toneMapped: false }));
+  const material = new MeshBasicMaterial({ map: texture, toneMapped: false });
+  const mesh = new Mesh(geometry, material);
   mesh.position.set(...at).sub(bone.getWorldPosition(new Vector3()));
   bone.add(mesh);
   let waited = REFRESH_S;
@@ -85,6 +89,7 @@ export function addInstrumentPanel(bone: Bone, at: Vec3, widthM: number, tiltRad
       draw(pen, reading);
       texture.needsUpdate = true;
     },
+    dim: (night) => material.color.setScalar(1 - NIGHT_DIMMING * night),
     dispose: () => texture.dispose(),
   };
 }

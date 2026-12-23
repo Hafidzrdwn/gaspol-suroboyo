@@ -20,6 +20,8 @@ export interface DriveWorld {
   recover(from: Pose): Pose;
   /** Dipanggil tiap frame dengan posisi pemain, untuk memuat dunia di sekitarnya. */
   visit?(x: number, y: number): void;
+  /** Mengatur seberapa jauh dunia dimuat. */
+  setReach?(chunkRadius: number): void;
 }
 
 /** Keadaan yang digambar, hasil interpolasi dua langkah sim. */

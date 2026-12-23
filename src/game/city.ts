@@ -1,10 +1,10 @@
 import { CityScene } from '../render/city/cityScene';
-import { QUALITY, startingTier } from '../render/quality';
 import type { SegmentGrid } from '../sim/collide';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import type { RoadHit } from '../world/roadIndex';
 import type { DriveWorld, Pose } from './driveSession';
+import { worldClock } from './worldClock';
 
 const FIRST_VIEW_RADIUS = 1;
 /** Sebagian besar unduhan awal adalah graf dan dinding. */
@@ -50,15 +50,17 @@ function driveWorld(map: CityMap, streamer: ChunkStreamer): DriveWorld {
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;
     },
     visit: (x, y) => streamer.update(x, y),
+    setReach(chunkRadius) {
+      streamer.radius = chunkRadius;
+    },
   };
 }
 
 /** Dinding, jalan, dan pemandangan pertama siap sebelum fungsi ini selesai. */
 export async function loadCity(onProgress: (share: number) => void): Promise<City> {
-  const { chunkRadius } = QUALITY[startingTier()];
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
-  const scene = new CityScene(chunkRadius);
-  const streamer = new ChunkStreamer(map.chunks, scene, chunkRadius);
+  const scene = new CityScene(() => worldClock.hours());
+  const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
   const world = driveWorld(map, streamer);
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
   onProgress(1);

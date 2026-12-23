@@ -6,6 +6,8 @@ const SIZE_M: Record<VehicleClass, readonly [halfLength: number, halfWidth: numb
   car: [2.35, 1.2],
 };
 const SEGMENTS = 24;
+/** Tipis saja kalau bayangan matahari ikut digambar. */
+export const BLOB_OPACITY = { alone: 1, withSun: 0.45 } as const;
 const DARKNESS = 0.55;
 const HEIGHT_M = 0.03;
 
