@@ -1,6 +1,6 @@
 import { Color, type Scene, Vector3 } from 'three';
 import type { ImpactSide } from '../../sim/collide';
-import type { ControlInput, Surface, VehicleClass } from '../../sim/types';
+import type { Condition, ControlInput, Surface, VehicleClass } from '../../sim/types';
 import { toScene } from '../coords';
 import type { VehicleMotion } from '../motion';
 import { Particles, type Puff } from './particles';
@@ -21,6 +21,14 @@ const SMOKE: Puff = {
   lifeS: 0.9,
   fallMS2: -0.5,
 };
+const ENGINE_SMOKE: Puff = {
+  color: new Color('#5c5f63'),
+  opacity: 0.42,
+  fromM: 0.25,
+  toM: 1.5,
+  lifeS: 1.5,
+  fallMS2: -0.7,
+};
 const SPARK: Puff = {
   color: new Color('#ffc15a'),
   opacity: 1,
@@ -35,6 +43,13 @@ const DUST_PER_M = 1.6;
 const MAX_DUST_PER_S = 24;
 const SLIDE_FROM_MS = 1.6;
 const SMOKE_PER_S = 30;
+const SMOKING_ENGINE = 0.3;
+const ENGINE_SMOKE_PER_S = { least: 5, most: 13 } as const;
+/** Letak mesin dari tengah kendaraan. */
+const ENGINE_M: Record<VehicleClass, { ahead: number; height: number }> = {
+  bike: { ahead: -0.3, height: 0.45 },
+  car: { ahead: 1.6, height: 0.95 },
+};
 const SPARK_FROM_MS = 2;
 const SPARKS_PER_MS = 1.6;
 const MAX_SPARKS = 18;
@@ -50,6 +65,7 @@ export interface EffectFrame {
   /** Tumbukan terkeras sejak frame sebelumnya. */
   hit: number;
   hitSide: ImpactSide;
+  condition: Condition;
 }
 
 const spread = (size: number) => (Math.random() - 0.5) * 2 * size;
@@ -60,6 +76,7 @@ export class VehicleEffects {
   private readonly at = new Vector3();
   private readonly velocity = new Vector3();
   private owed = 0;
+  private engineOwed = 0;
 
   constructor(scene: Scene) {
     scene.add(this.particles.mesh);
@@ -78,6 +95,7 @@ export class VehicleEffects {
     const smokeRate = isSliding ? SMOKE_PER_S : 0;
     this.owed = Math.min(4, this.owed + (isDusty ? dustRate : smokeRate) * dt);
     for (; this.owed >= 1; this.owed--) this.trail(isDusty ? DUST : SMOKE, motion, cls, light);
+    this.smokeEngine(frame, cls, light, dt);
     if (hit > SPARK_FROM_MS) this.burst(frame, cls);
     this.particles.update(dt);
   }
@@ -94,6 +112,25 @@ export class VehicleEffects {
     const drift = speed * 0.18;
     toScene(this.velocity, c * drift + spread(0.5), s * drift + spread(0.5), 0.5 + Math.random() * 0.6);
     this.particles.emit(puff, this.at, this.velocity, light);
+  }
+
+  private smokeEngine(
+    { motion, condition }: EffectFrame,
+    cls: VehicleClass,
+    light: number,
+    dt: number,
+  ): void {
+    const harm = 1 - condition.engine / SMOKING_ENGINE;
+    if (harm <= 0) return;
+    const { least, most } = ENGINE_SMOKE_PER_S;
+    this.engineOwed = Math.min(2, this.engineOwed + (least + (most - least) * harm) * dt);
+    const { ahead, height } = ENGINE_M[cls];
+    const [x, y] = [motion.x + Math.cos(motion.yaw) * ahead, motion.y + Math.sin(motion.yaw) * ahead];
+    for (; this.engineOwed >= 1; this.engineOwed--) {
+      toScene(this.at, x + spread(0.15), y + spread(0.15), height);
+      toScene(this.velocity, spread(0.25), spread(0.25), 0.7 + Math.random() * 0.5);
+      this.particles.emit(ENGINE_SMOKE, this.at, this.velocity, light);
+    }
   }
 
   private burst({ motion, hit, hitSide }: EffectFrame, cls: VehicleClass): void {

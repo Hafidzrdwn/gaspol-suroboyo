@@ -25,7 +25,22 @@ export interface Blend {
   weight: (p: Vector3) => number;
 }
 
+/** Bagian yang miring, lalu lepas, saat bodi makin rusak. */
+interface Loose {
+  /** Kemiringan dalam radian terhadap titik pasangnya. */
+  sag: Vec3;
+  sagsBelow: number;
+  fallsBelow: number;
+}
+
 const WORN = new Color('#6b6459');
+const SCRATCH = new Color('#b9b5ac');
+/** Bagian bidang bercat yang tergores saat bodi habis. */
+const MAX_SCRATCHED = 0.3;
+const SCRATCH_DEPTH = 0.55;
+const GOLDEN_RATIO = 0.618034;
+/** Bukan nol, supaya arah cahayanya tetap terhitung. */
+const GONE_SCALE = 1e-4;
 const MAX_WEAR = 0.45;
 
 function plain(source: BufferGeometry): BufferGeometry {
@@ -42,6 +57,7 @@ export class RigBuilder {
   private readonly bones: Bone[] = [];
   private readonly parts: BufferGeometry[] = [];
   private readonly shades: number[] = [];
+  private readonly loose: Array<Loose & { bone: Bone }> = [];
 
   addBone(at: Vec3, parent: Object3D = this.root): Bone {
     const bone = new Bone();
@@ -49,6 +65,13 @@ export class RigBuilder {
     parent.add(bone);
     bone.updateWorldMatrix(true, false);
     this.bones.push(bone);
+    return bone;
+  }
+
+  /** Tulang untuk bagian yang bisa lepas. `at` adalah titik pasangnya. */
+  addLoose(at: Vec3, parent: Bone, loose: Loose): Bone {
+    const bone = this.addBone(at, parent);
+    this.loose.push({ ...loose, bone });
     return bone;
   }
 
@@ -85,7 +108,16 @@ export class RigBuilder {
     this.root.add(mesh);
     mesh.bind(new Skeleton(this.bones));
     mesh.frustumCulled = false;
-    return { mesh, ...paintControls(mesh, this.shades) };
+    const { setPaint, setWear } = paintControls(mesh, this.shades);
+    const setCondition = (condition: number) => {
+      setWear(1 - condition);
+      for (const { bone, sag, sagsBelow, fallsBelow } of this.loose) {
+        if (condition < sagsBelow) bone.rotation.set(...sag);
+        else bone.rotation.set(0, 0, 0);
+        bone.scale.setScalar(condition < fallsBelow ? GONE_SCALE : 1);
+      }
+    };
+    return { mesh, setPaint, setCondition };
   }
 }
 
@@ -95,8 +127,12 @@ function paintControls(mesh: SkinnedMesh, shades: readonly number[]) {
   const apply = () => {
     const colors = mesh.geometry.getAttribute('color');
     const mixed = paint.clone().lerp(WORN, wear * MAX_WEAR);
+    const scratched = mixed.clone().lerp(SCRATCH, SCRATCH_DEPTH);
     shades.forEach((shade, i) => {
-      if (shade > 0) colors.setXYZ(i, mixed.r * shade, mixed.g * shade, mixed.b * shade);
+      if (shade === 0) return;
+      const face = Math.floor(i / 3);
+      const { r, g, b } = (face * GOLDEN_RATIO) % 1 < wear * MAX_SCRATCHED ? scratched : mixed;
+      colors.setXYZ(i, r * shade, g * shade, b * shade);
     });
     colors.needsUpdate = true;
   };
@@ -105,8 +141,8 @@ function paintControls(mesh: SkinnedMesh, shades: readonly number[]) {
       paint.set(hex);
       apply();
     },
-    setCondition(body: number) {
-      wear = 1 - body;
+    setWear(amount: number) {
+      wear = amount;
       apply();
     },
   };

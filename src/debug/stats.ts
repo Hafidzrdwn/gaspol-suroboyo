@@ -38,8 +38,6 @@ export function addStats(gui: GUI, drive: Drive, city: City | null): () => void 
     frames++;
     slowest = Math.max(slowest, now - previous);
     previous = now;
-    // Bensin dijaga penuh supaya penyetelan tidak terputus.
-    drive.session.state.energy = 1;
     place['tumbukan m/s'] = Number(Math.max(place['tumbukan m/s'], drive.session.impact.speed).toFixed(1));
     if (now - last < REFRESH_MS) return;
     show(now - last);

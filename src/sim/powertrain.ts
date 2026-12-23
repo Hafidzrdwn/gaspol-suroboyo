@@ -40,6 +40,8 @@ function overallRatio(spec: VehicleSpec, s: VehicleState, throttle: number, whee
   return clamp(targetRpm / Math.max(wheelRpm, 1), d.ratioHigh * d.final, d.ratioLow * d.final);
 }
 
+export const isRunning = ({ energy, condition }: VehicleState) => energy > 0 && condition.engine > 0;
+
 export function driveForce(
   spec: VehicleSpec,
   s: VehicleState,
@@ -49,7 +51,7 @@ export function driveForce(
   updateGear(spec, s, input, ctx);
   const wheelRpm = (Math.max(s.speed, 0) / spec.wheelRadiusM) * RAD_S_TO_RPM;
   const ratio = overallRatio(spec, s, input.throttle, wheelRpm);
-  const running = s.energy > 0 && s.condition.engine > 0;
+  const running = isRunning(s);
   const launchRpm = spec.idleRpm + input.throttle * (spec.redlineRpm * LAUNCH_RPM_AT - spec.idleRpm);
   s.rpm = running ? clamp(Math.max(wheelRpm * ratio, launchRpm), spec.idleRpm, spec.redlineRpm) : 0;
   if (!running || s.shiftTimer > 0) return 0;

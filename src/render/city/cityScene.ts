@@ -1,6 +1,7 @@
-import { BufferAttribute, BufferGeometry, Mesh, type PerspectiveCamera } from 'three';
+import { BufferAttribute, BufferGeometry, type InstancedMesh, Mesh, type PerspectiveCamera } from 'three';
 import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
+import { isInSite, type Site } from '../../world/placeSites';
 import { chunkMatrix } from '../coords';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
@@ -9,9 +10,12 @@ import { type CityUniforms, createCityMaterial } from './cityMaterial';
 import { packChunk } from './packChunk';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
+import { addSiteMeshes } from './siteField';
 
 /** Kabut penuh sebelum tepi chunk terjauh, supaya chunk tidak terlihat muncul. */
 const FOG_MARGIN_M = 12;
+/** Tajuk pohon di luar petak masih bisa menembus kanopi. */
+const TREE_REACH_M = 1.8;
 
 export class CityScene extends Daylight {
   private readonly uniforms: CityUniforms & PropUniforms = {
@@ -30,10 +34,17 @@ export class CityScene extends Daylight {
   private readonly material = createCityMaterial(this.uniforms);
   private readonly meshes = new Map<string, Mesh>();
   private readonly props = new PropField(this.scene, this.uniforms);
+  private siteMeshes: InstancedMesh[] = [];
 
   override setQuality(quality: Quality): void {
     super.setQuality(quality);
-    for (const mesh of this.meshes.values()) mesh.castShadow = this.castsShadow;
+    for (const mesh of [...this.meshes.values(), ...this.siteMeshes]) mesh.castShadow = this.castsShadow;
+  }
+
+  /** SPBU dan bengkel. Dipanggil sebelum chunk pertama, supaya petaknya bersih dari pohon. */
+  addSites(sites: readonly Site[]): void {
+    this.siteMeshes = addSiteMeshes(this.scene, sites, this.props.solid);
+    this.props.isTaken = (x, y) => sites.some((site) => isInSite(site, x, y, TREE_REACH_M));
   }
 
   add(key: string, chunk: DecodedChunk): void {

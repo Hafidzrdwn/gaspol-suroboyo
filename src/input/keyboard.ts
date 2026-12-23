@@ -7,6 +7,7 @@ const KEYS = {
   right: ['KeyD', 'ArrowRight'],
   handbrake: ['Space'],
   behind: ['KeyB'],
+  action: ['KeyF'],
 } as const;
 const HELD: ReadonlySet<string> = new Set(Object.values(KEYS).flat());
 
@@ -57,6 +58,7 @@ export function createKeyboard(): KeyboardInput {
       source.brake = Number(isDown(KEYS.brake));
       source.handbrake = isDown(KEYS.handbrake);
       source.behind = isDown(KEYS.behind);
+      source.action = isDown(KEYS.action);
       source.active = down.size > 0;
     },
     dispose() {

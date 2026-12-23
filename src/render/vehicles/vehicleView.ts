@@ -1,9 +1,11 @@
 import { type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
+import type { ImpactSide } from '../../sim/collide';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
 import type { VehicleMotion } from '../motion';
 import { BLOB_OPACITY, createBlobShadow } from './blobShadow';
+import { FallPose } from './fallPose';
 import type { VehicleModel } from './vehicleModel';
 
 interface Sway {
@@ -21,6 +23,8 @@ const MAX_SWAY_RAD = 0.09;
 const SPRING_STEP_S = 1 / 120;
 const STEERING_WHEEL_RATIO = 6;
 const BRAKE_GLOW = { off: 0.25, lamps: 1, on: 2.4 } as const;
+/** Warna bodi ditulis ulang hanya kalau bedanya terlihat. */
+const VISIBLE_WEAR = 0.01;
 const HEAD_GLOW = { off: 0.5, lamps: 3 } as const;
 
 function setGlow({ material }: Mesh, glow: number): void {
@@ -48,6 +52,8 @@ export class VehicleView {
   private readonly spec: VehicleSpec;
   private readonly shadow: Mesh;
   private readonly restHeight: number;
+  private readonly fall: FallPose | null;
+  private shownBody = 1;
   private spin = 0;
 
   constructor(model: VehicleModel, spec: VehicleSpec) {
@@ -61,6 +67,19 @@ export class VehicleView {
       if (node instanceof Mesh) node.castShadow = node.receiveShadow = true;
     });
     model.root.add(this.shadow);
+    this.fall = model.rider && new FallPose(model, model.rider);
+  }
+
+  /** `body` 0 sampai 1, dari hancur sampai utuh. */
+  setCondition(body: number): void {
+    if (Math.abs(body - this.shownBody) < VISIBLE_WEAR && body !== 1) return;
+    if (body === this.shownBody) return;
+    this.shownBody = body;
+    this.model.setCondition(body);
+  }
+
+  setFall(down: number, side: 1 | -1, hitSide: ImpactSide): void {
+    this.fall?.set(down, side, hitSide);
   }
 
   setSunShadow(on: boolean): void {
@@ -72,7 +91,8 @@ export class VehicleView {
     const isBike = this.spec.cls === 'bike';
     placeInScene(root, motion.x, motion.y, motion.yaw);
     root.rotation.x = -motion.lean;
-    this.shadow.rotation.x = motion.lean;
+    this.fall?.apply(dt);
+    this.shadow.rotation.x = -root.rotation.x;
     this.spin = (this.spin + (motion.speed / this.spec.wheelRadiusM) * dt) % (2 * Math.PI);
     for (const { node, steers } of wheels) {
       node.rotation.y = steers ? motion.steerAngle : 0;

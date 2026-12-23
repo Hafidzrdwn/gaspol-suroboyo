@@ -8,6 +8,9 @@ export function shouldFall(spec: VehicleSpec, s: VehicleState, impact: Impact): 
   return spec.cls === 'bike' && s.fallTimer === 0 && impact.speed > FALL_IMPACT_MS;
 }
 
+/** 1 saat baru jatuh, turun ke 0 saat siap bangkit. */
+export const downShare = (s: VehicleState) => s.fallTimer / FALL_S;
+
 export function startFall(s: VehicleState): void {
   s.fallTimer = FALL_S;
   stopMotion(s);

@@ -1,4 +1,4 @@
-import { type Bone, SphereGeometry, type Vector3 } from 'three';
+import { type Bone, type Object3D, SphereGeometry, Vector3 } from 'three';
 import type { RigBuilder } from './rig';
 import { box, loft, mirrored, rod, type Vec3 } from './shapes';
 
@@ -19,6 +19,13 @@ export interface RiderPose {
   foot: Vec3;
   elbow: Vec3;
   grip: Vec3;
+}
+
+export interface Rider {
+  /** Seluruh badan, berputar di pinggul. */
+  node: Object3D;
+  /** Tangan menempel di setang, atau ikut badan saat jatuh. */
+  hold(on: boolean): void;
 }
 
 const flip = ([x, y, z]: Vec3, side: number): Vec3 => [x, y, z * side];
@@ -66,15 +73,15 @@ function addHead(rig: RigBuilder, body: Bone, [x, y, z]: Vec3): void {
 }
 
 /** Bahu ikut badan, tangan ikut setang, sehingga lengan menyesuaikan sendiri saat setang diputar. */
-function addArm(rig: RigBuilder, body: Bone, steering: Bone, pose: RiderPose, side: number): void {
+function addArm(rig: RigBuilder, body: Bone, hands: Bone, pose: RiderPose, side: number): void {
   const shoulder = flip([pose.shoulder[0], pose.shoulder[1] - 0.03, 0.19], side);
   const elbow = flip(pose.elbow, side);
   const grip = flip(pose.grip, side);
   const share = (p: Vector3) => (p.x - elbow[0]) / (grip[0] - elbow[0]);
-  const blend = { bone: steering, weight: (p: Vector3) => Math.min(1, Math.max(0, share(p))) };
+  const blend = { bone: hands, weight: (p: Vector3) => Math.min(1, Math.max(0, share(p))) };
   rig.add(body, JACKET, rod(shoulder, elbow, 0.068, 0.052));
   rig.add(body, JACKET, rod(elbow, grip, 0.052, 0.04), blend);
-  rig.add(steering, GLOVES, box([0.09, 0.07, 0.1], [grip[0] + 0.02, grip[1], grip[2]]));
+  rig.add(hands, GLOVES, box([0.09, 0.07, 0.1], [grip[0] + 0.02, grip[1], grip[2]]));
 }
 
 function addLeg(rig: RigBuilder, body: Bone, pose: RiderPose, side: number): void {
@@ -86,11 +93,22 @@ function addLeg(rig: RigBuilder, body: Bone, pose: RiderPose, side: number): voi
   rig.add(body, SHOES, box([0.25, 0.08, 0.095], [foot[0] + 0.06, foot[1] - 0.03, foot[2]]));
 }
 
-export function addRider(rig: RigBuilder, body: Bone, steering: Bone, pose: RiderPose): void {
-  addTorso(rig, body, pose);
-  addHead(rig, body, pose.head);
+export function addRider(rig: RigBuilder, body: Bone, steering: Bone, pose: RiderPose): Rider {
+  const node = rig.addBone(pose.hip, body);
+  const bar = steering.getWorldPosition(new Vector3());
+  const hands = rig.addBone([bar.x, bar.y, bar.z], steering);
+  addTorso(rig, node, pose);
+  addHead(rig, node, pose.head);
   for (const side of [1, -1]) {
-    addArm(rig, body, steering, pose, side);
-    addLeg(rig, body, pose, side);
+    addArm(rig, node, hands, pose, side);
+    addLeg(rig, node, pose, side);
   }
+  return {
+    node,
+    hold(on) {
+      (on ? steering : node).add(hands);
+      if (on) hands.position.set(0, 0, 0);
+      else hands.position.copy(bar).sub(new Vector3(...pose.hip));
+    },
+  };
 }

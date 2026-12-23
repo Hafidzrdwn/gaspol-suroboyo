@@ -1,25 +1,30 @@
 import type { ComponentChildren } from 'preact';
 import { destination, remainingM } from '../../game/guide';
-import { clockText } from '../../game/telemetry';
+import { clockText, isDown } from '../../game/telemetry';
 import { lastDevice } from '../../input/driverInput';
+import type { TouchPads } from '../../input/touch/touchInput';
 import { Digits } from '../components/Digits';
 import { formatDistance } from '../formatDistance';
 import { releaseThen } from '../releaseThen';
 import { HintLine } from './HintLine';
 import styles from './Hud.module.css';
 import { RoadSign } from './RoadSign';
+import { ServicePrompt } from './ServicePrompt';
 import { Speedometer } from './Speedometer';
 
 interface HudProps {
   miniMap?: ComponentChildren;
   onMenu?: () => void;
+  /** Kosong di dunia tanpa SPBU dan bengkel. */
+  pads?: TouchPads;
 }
 
 /** Semua keterangan di tepi layar. Tengah layar milik jalan. */
-export function Hud({ miniMap, onMenu }: HudProps) {
+export function Hud({ miniMap, onMenu, pads }: HudProps) {
   const goal = destination.value;
   return (
     <div class={styles.hud} data-device={lastDevice}>
+      <div class={styles.dim} data-shown={isDown} />
       <div class={`${styles.clock} ${styles.tag}`}>
         <Digits text={clockText.value} /> WIB
       </div>
@@ -40,7 +45,10 @@ export function Hud({ miniMap, onMenu }: HudProps) {
       <div class={styles.speed}>
         <Speedometer />
       </div>
-      <HintLine />
+      <div class={styles.center}>
+        {pads && <ServicePrompt pads={pads} />}
+        <HintLine />
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import type { ImpactSide } from '../sim/collide';
+import { clearShare } from '../sim/raycast';
 import type { ControlInput, VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
 import { type CameraRide, CameraRig } from './camera/cameraRig';
@@ -15,6 +17,8 @@ import type { VehicleModel } from './vehicles/vehicleModel';
 import { VehicleView } from './vehicles/vehicleView';
 
 const BRAKING_MS = 0.3;
+/** Ruang yang dibutuhkan motor dan pengendara saat rebah ke samping. */
+const FALL_ROOM_M = 2.4;
 
 export interface VehicleLook {
   paint: string;
@@ -27,6 +31,8 @@ export interface VehicleLook {
 export interface StageFrame extends CameraRide, EffectFrame {
   control: ControlInput;
   reading: Reading;
+  /** 1 saat baru jatuh, 0 saat berdiri. */
+  down: number;
 }
 
 /** Kendaraan pemain di dunia: model luar, kokpit, dan kamera. */
@@ -44,6 +50,9 @@ export class VehicleStage {
   private cls: VehicleClass;
   private body: VehicleView;
   private cockpit: CockpitStage | null = null;
+  private isDown = false;
+  private fallSide: 1 | -1 = -1;
+  private fallHit: ImpactSide = 'front';
 
   constructor(view: View, world: Daylight, look: VehicleLook, spec: VehicleSpec) {
     this.view = view;
@@ -100,6 +109,7 @@ export class VehicleStage {
 
   /** Dipanggil setelah kendaraan dipindah. */
   snap(motion: CameraRide['motion']): void {
+    this.isDown = false;
     this.setMode(this.mode, motion);
     this.rig.snap(motion, this.cls);
   }
@@ -108,13 +118,15 @@ export class VehicleStage {
     const { motion, control } = frame;
     const { world, cls } = this;
     const slowing = control.brake > 0 && motion.speed > BRAKING_MS;
+    this.showFall(frame);
+    this.body.setCondition(frame.condition.body);
     this.body.update(motion, slowing || control.handbrake, world.lamps, dt);
     this.rig.update(frame, this.look.eye, dt);
     this.headlight.update(motion, cls, world.lamps);
     this.effects.setLimit(world.effects.particles ? this.particleLimit : 0);
     this.effects.update(frame, cls, world.brightness, dt);
     world.update(this.view.camera, motion, dt);
-    const cockpit = this.mode === 'rider' ? this.cockpit : null;
+    const cockpit = this.mode === 'rider' && !this.isDown ? this.cockpit : null;
     if (cockpit) {
       const brake = slowing ? control.brake : 0;
       this.grip.throttle = control.throttle;
@@ -142,6 +154,20 @@ export class VehicleStage {
     this.effects.dispose();
     this.cockpit?.dispose();
     this.body.dispose();
+  }
+
+  /** Jatuh selalu dilihat dari luar. Kamera pilihan pemain kembali lewat `snap` saat bangkit. */
+  private showFall({ motion, grid, down, hitSide }: StageFrame): void {
+    if (down > 0 && !this.isDown) {
+      this.isDown = true;
+      if (this.mode === 'rider' || this.mode === 'wheel') this.rig.setMode('chase', motion);
+      this.body.model.root.visible = true;
+      const { x, y, yaw } = motion;
+      const [left, up] = [x - Math.sin(yaw) * FALL_ROOM_M, y + Math.cos(yaw) * FALL_ROOM_M];
+      this.fallSide = clearShare(grid, x, y, left, up) === 1 ? -1 : 1;
+      this.fallHit = hitSide;
+    }
+    this.body.setFall(down, this.fallSide, this.fallHit);
   }
 
   private addBody(spec: VehicleSpec): VehicleView {

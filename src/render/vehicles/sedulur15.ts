@@ -79,8 +79,18 @@ function addBody(rig: RigBuilder, body: Bone): void {
   rig.add(body, DARK, box([3.5, 0.42, 1.24], [0.05, 0.45, 0]));
   rig.add(body, DARK, taper(slab(GRILLE_OUTLINE, 1.16, 0.02)));
   rig.add(body, DARK, box([0.03, 0.04, 0.66], [2.022, 0.69, 0]));
-  rig.add(body, TRIM, taper(slab(REAR_BUMPER_OUTLINE, 1.5, 0.02)));
-  rig.add(body, PLATE, box([0.02, 0.12, 0.4], [2.068, 0.4, 0]));
+  const bumper = rig.addLoose([-1.8, 0.42, 0.7], body, {
+    sag: [-0.13, 0, 0],
+    sagsBelow: 0.6,
+    fallsBelow: 0.25,
+  });
+  rig.add(bumper, TRIM, taper(slab(REAR_BUMPER_OUTLINE, 1.5, 0.02)));
+  const plate = rig.addLoose([2.068, 0.45, 0.18], body, {
+    sag: [0.45, 0, 0],
+    sagsBelow: 0.75,
+    fallsBelow: 0.4,
+  });
+  rig.add(plate, PLATE, box([0.02, 0.12, 0.4], [2.068, 0.4, 0]));
   rig.add(body, PLATE, box([0.02, 0.12, 0.4], [-1.9, 0.62, 0]));
 }
 
@@ -90,7 +100,12 @@ function addSideDetails(rig: RigBuilder, body: Bone, side: number): void {
   rig.add(body, TRIM, box([1.72, 0.09, 0.05], [0, 0.24, 0.835 * side]));
   rig.add(body, DARK, seam(0.78)).add(body, DARK, seam(-0.22));
   rig.add(body, TRIM, handle(0, 0.84)).add(body, TRIM, handle(-0.92, 0.85));
-  rig.add(body, { paint: 0.95 }, slab(MIRROR_OUTLINE, 0.16, 0.02).translate(0, 0, 0.86 * side));
+  const mirror = rig.addLoose([0.74, 1.02, 0.78 * side], body, {
+    sag: [0.8 * side, 0, 0],
+    sagsBelow: side > 0 ? 0.7 : 0.45,
+    fallsBelow: side > 0 ? 0.35 : 0.1,
+  });
+  rig.add(mirror, { paint: 0.95 }, slab(MIRROR_OUTLINE, 0.16, 0.02).translate(0, 0, 0.86 * side));
 }
 
 function lamps(): { front: BufferGeometry[]; rear: BufferGeometry[] } {
@@ -134,6 +149,7 @@ export function buildSedulur15(paint: string): VehicleModel {
     body,
     steering,
     fork: null,
+    rider: null,
     headlights: attach(body, front, lampMaterial('#fff4d6', 0.5)),
     brakeLights: attach(body, rear, lampMaterial('#c8372d', 0.25)),
     setPaint,

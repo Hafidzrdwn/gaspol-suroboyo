@@ -27,7 +27,7 @@ const QUALITIES: Record<QualityMode, string> = {
 };
 
 function DrivingSettings() {
-  const { shifting, cameraShake } = settings.value;
+  const { shifting, cameraShake, wearAndFuel } = settings.value;
   const device = lastDevice.value;
   const chooseShifting = (choice: Shifting) =>
     changeSettings({ shifting: { ...shifting, car: { ...shifting.car, [device]: choice } } });
@@ -35,6 +35,11 @@ function DrivingSettings() {
     <section class={styles.group}>
       <h3>Berkendara</h3>
       <Choice label="Gigi mobil" value={shifting.car[device]} options={SHIFTING} onChange={chooseShifting} />
+      <Toggle
+        label="Bensin dan kerusakan"
+        checked={wearAndFuel}
+        onChange={(checked) => changeSettings({ wearAndFuel: checked })}
+      />
       <Toggle
         label="Guncangan kamera"
         checked={cameraShake}

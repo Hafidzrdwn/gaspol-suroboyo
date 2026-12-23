@@ -9,7 +9,7 @@ const POLE = '#5d666d';
 const LAMP = '#fff1cf';
 
 /** Warna rata, atau menanjak dari `low` ke `high` menurut tinggi. `glow` menyala di malam hari. */
-function painted(source: BufferGeometry, low: string, high = low, glow = 0): BufferGeometry {
+export function painted(source: BufferGeometry, low: string, high = low, glow = 0): BufferGeometry {
   const geometry = source.index ? source.toNonIndexed() : source;
   geometry.deleteAttribute('uv');
   geometry.computeBoundingBox();

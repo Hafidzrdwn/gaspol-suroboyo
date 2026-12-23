@@ -2,7 +2,9 @@ import { CityScene } from '../render/city/cityScene';
 import type { SegmentGrid } from '../sim/collide';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
+import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
+import { RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
 
@@ -16,6 +18,9 @@ export interface City {
   world: DriveWorld;
   scene: CityScene;
   streamer: ChunkStreamer;
+  network: RoadNetwork;
+  /** SPBU dan bengkel yang sudah dapat tempat di tepi jalan. */
+  sites: Site[];
   /** Titik mulai bawaan, selalu di jaringan jalan utama. */
   start: Pose;
 }
@@ -46,11 +51,14 @@ function startOf({ manifests }: CityMap): Pose {
   return start;
 }
 
-function driveWorld(map: CityMap, streamer: ChunkStreamer, start: Pose): DriveWorld {
+function driveWorld(map: CityMap, sites: readonly Site[], streamer: ChunkStreamer, start: Pose): DriveWorld {
   return {
     grid: map.walls,
     start,
-    surfaceAt: (x, y) => map.roads.surfaceAt(x, y),
+    surfaceAt(x, y) {
+      const surface = map.roads.surfaceAt(x, y);
+      return surface === 'dirt' && sites.some((site) => isInSite(site, x, y)) ? 'paving' : surface;
+    },
     recover({ x, y, yaw }) {
       const hit = map.roads.nearest(x, y);
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;
@@ -69,11 +77,14 @@ function driveWorld(map: CityMap, streamer: ChunkStreamer, start: Pose): DriveWo
 export async function loadCity(onProgress: (share: number) => void, last: Pose | null): Promise<City> {
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
   const scene = new CityScene(() => worldClock.hours());
-  const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
   const start = startOf(map);
+  const network = new RoadNetwork(map.allRoads, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
+  const sites = placeSites(map, network);
+  scene.addSites(sites);
+  const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
   const hit = last && map.roads.nearest(last.x, last.y);
-  const world = driveWorld(map, streamer, hit ? poseOnRoad(hit, last.yaw, map.walls) : start);
+  const world = driveWorld(map, sites, streamer, hit ? poseOnRoad(hit, last.yaw, map.walls) : start);
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
   onProgress(1);
-  return { map, world, scene, streamer, start };
+  return { map, world, scene, streamer, network, sites, start };
 }

@@ -59,7 +59,7 @@ function disc(pen: Pen, x: number, y: number, radius: number, fill: string): voi
 
 export const drawGoal = (pen: Pen, x: number, y: number, radius: number) => disc(pen, x, y, radius, STOP);
 
-export function drawSpot(pen: Pen, { kind }: Spot, x: number, y: number, radius: number): void {
+export function drawSpot(pen: Pen, { kind }: Pick<Spot, 'kind'>, x: number, y: number, radius: number): void {
   const { fill, text, letter } = SPOT_STYLE[kind];
   disc(pen, x, y, radius, fill);
   if (!letter) return;

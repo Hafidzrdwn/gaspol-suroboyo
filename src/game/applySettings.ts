@@ -6,11 +6,12 @@ import { settings } from './saveGame';
 /** Menerapkan pengaturan ke permainan setiap kali ada yang berubah. */
 export function applySettings({ graphics, stage, session, input }: Drive): () => void {
   return effect(() => {
-    const { quality, cameraShake, camera, shifting, touchLayout } = settings.value;
+    const { quality, cameraShake, camera, shifting, touchLayout, wearAndFuel } = settings.value;
     if (graphics.mode !== quality) graphics.choose(quality);
     stage.feel.shake = Number(cameraShake);
     stage.useModes(camera, session.visual);
     session.manualShift = shifting[session.spec.cls][lastDevice.value] === 'manual';
+    session.useConsequences(wearAndFuel);
     input.touch.layout = touchLayout;
   });
 }

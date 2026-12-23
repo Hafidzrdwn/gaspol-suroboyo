@@ -1,16 +1,18 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { CityGame } from '../../game/cityGame';
 import { destination } from '../../game/guide';
+import { isEnergyLow } from '../../sim/energy';
 import { releaseThen } from '../releaseThen';
 import { type CityDrawing, clearPaper } from './cityDrawing';
 import styles from './MiniMap.module.css';
-import { drawGoal, drawPlayer, drawRoute } from './marks';
+import { drawGoal, drawPlayer, drawRoute, drawSpot } from './marks';
 
 const SHEET_PX_PER_M = 0.75;
 const VIEW_RADIUS_M = 150;
 /** Pemain sedikit di bawah tengah, supaya jalan di depan lebih banyak terlihat. */
 const PLAYER_DOWN = 0.2;
 const RIM = 0.86;
+const SPOT_SIZE = 0.06;
 
 /** Seluruh kota digambar sekali. Setelah itu lembarnya tinggal digeser dan diputar. */
 function drawSheet({ bounds, paint }: CityDrawing): HTMLCanvasElement {
@@ -57,12 +59,23 @@ function draw(
   pen.restore();
   if (game.guide.route) drawRoute(pen, game.guide.route.points, size / canvas.clientWidth / scale);
   pen.setTransform(1, 0, 0, 1, 0, 0);
-  const goal = destination.value;
-  if (goal) {
-    const [dx, dy] = [goal.x - x, goal.y - y];
+  /** Letak di layar. Yang di luar lingkaran ditahan di tepinya. */
+  const place = (at: { x: number; y: number }) => {
+    const [dx, dy] = [at.x - x, at.y - y];
     const [right, below] = [dx * c - dy * s, down - dx * s - dy * c];
     const fit = Math.min(1, (half * RIM) / Math.hypot(right, below));
-    drawGoal(pen, half + right * fit, half + below * fit, size * 0.045);
+    return { right: half + right * fit, below: half + below * fit, isInside: fit === 1 };
+  };
+  const { help, city, drive } = game;
+  const station = isEnergyLow(drive.session.state) ? help.nearest('fuel', drive.session.visual) : null;
+  for (const site of city.sites) {
+    const { right, below, isInside } = place(site);
+    if (isInside || site === station) drawSpot(pen, site, right, below, size * SPOT_SIZE);
+  }
+  const goal = destination.value;
+  if (goal) {
+    const { right, below } = place(goal);
+    drawGoal(pen, right, below, size * 0.045);
   }
   drawPlayer(pen, half, half + down, 0, size * 0.07);
 }

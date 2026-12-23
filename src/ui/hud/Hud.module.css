@@ -49,9 +49,27 @@
   justify-self: end;
 }
 
-.hint {
+.center {
+  display: flex;
+  flex-direction: column;
   grid-area: hint;
+  align-items: center;
   align-self: end;
+  gap: var(--space-3);
+}
+
+/* Gelap menjelang bangkit, menutupi perpindahan ke jalan, lalu terang lagi. */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 350ms ease-out;
+}
+
+.dim[data-shown="true"] {
+  opacity: 0.8;
+  transition: opacity 450ms ease-in 850ms;
 }
 
 .hud[data-device="touch"] {
@@ -67,7 +85,7 @@
   align-self: start;
 }
 
-.hud[data-device="touch"] .hint {
+.hud[data-device="touch"] .center {
   position: absolute;
   top: calc(max(var(--space-3), env(safe-area-inset-top)) + 56px);
   left: 50%;

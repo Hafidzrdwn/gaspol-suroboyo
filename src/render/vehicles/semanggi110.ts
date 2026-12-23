@@ -71,7 +71,12 @@ function addFront(rig: RigBuilder, body: Bone): void {
   rig.add(body, DARK, box([0.02, 0.4, 0.24], [0.33, 0.56, 0]));
   rig.add(body, DARK, slab(NOSE_VENT_OUTLINE, 0.14, 0.015));
   rig.add(body, DARK, slab(DECK_OUTLINE, 0.32, 0.02));
-  rig.add(body, { paint: 0.9 }, slab(BELLY_OUTLINE, 0.25, 0.02));
+  const belly = rig.addLoose([0.33, 0.25, 0], body, {
+    sag: [0.05, 0, 0.16],
+    sagsBelow: 0.6,
+    fallsBelow: 0.3,
+  });
+  rig.add(belly, { paint: 0.9 }, slab(BELLY_OUTLINE, 0.25, 0.02));
 }
 
 function addTail(rig: RigBuilder, body: Bone): void {
@@ -116,8 +121,13 @@ function addMachinery(rig: RigBuilder, body: Bone): void {
   rig.add(body, METAL, box([0.2, 0.16, 0.16], [-0.27, 0.3, 0]));
   rig.add(body, METAL, rod([-0.42, 0.28, 0.13], [-0.88, 0.4, 0.15], 0.042, 0.055, 8));
   rig.add(body, DARK, rod([-0.66, 0.3, -0.12], [-0.6, 0.58, -0.12], 0.028));
-  rig.add(body, DARK, slab(MUDGUARD_OUTLINE, 0.15, 0.01));
-  rig.add(body, PLATE, rod([-0.9, 0.62, 0], [-0.925, 0.52, 0], 0.09, 0.09, 4));
+  const guard = rig.addLoose([-0.84, 0.69, 0], body, {
+    sag: [0.4, 0, 0.35],
+    sagsBelow: 0.7,
+    fallsBelow: 0.2,
+  });
+  rig.add(guard, DARK, slab(MUDGUARD_OUTLINE, 0.15, 0.01));
+  rig.add(guard, PLATE, rod([-0.9, 0.62, 0], [-0.925, 0.52, 0], 0.09, 0.09, 4));
 }
 
 /** Satu lampu lebar yang mengikuti lengkung tameng. */
@@ -145,7 +155,7 @@ export function buildSemanggi110(paint: string): VehicleModel {
   addMachinery(rig, body);
   addHandlebar(rig, steering);
   addFork(rig, fork, AXLE_X);
-  addRider(rig, body, steering, RIDER);
+  const rider = addRider(rig, body, steering, RIDER);
   const { setPaint, setCondition } = rig.build();
   setPaint(paint);
   const tailLamp = box([0.04, 0.05, 0.15], [-0.945, 0.77, 0]);
@@ -155,6 +165,7 @@ export function buildSemanggi110(paint: string): VehicleModel {
     body,
     steering,
     fork,
+    rider,
     headlights: attach(body, [headlightLens()], lampMaterial('#fff4d6', 0.5)),
     brakeLights: attach(body, [tailLamp], lampMaterial('#c8372d', 0.25)),
     setPaint,

@@ -55,9 +55,5 @@ export function HintLine() {
     return () => clearTimeout(timer);
   }, [message]);
   const text = message || (hint.value && hintText(hint.value));
-  return (
-    <div class={styles.hint} role="status">
-      {text && <span class={styles.tag}>{text}</span>}
-    </div>
-  );
+  return <div role="status">{text && <span class={styles.tag}>{text}</span>}</div>;
 }

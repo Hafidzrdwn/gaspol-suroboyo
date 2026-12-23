@@ -71,6 +71,7 @@ function Cockpit({ game }: { game: CityGame }) {
       <Hud
         miniMap={<MiniMap game={game} drawing={drawing} onOpen={openMap} />}
         onMenu={() => togglePanel('menu')}
+        pads={game.drive.input.touch.pads}
       />
       {panel.value === null && <TouchControls touch={game.drive.input.touch} />}
       {panel.value === 'menu' && <PauseMenu onRecover={() => game.drive.recover()} />}

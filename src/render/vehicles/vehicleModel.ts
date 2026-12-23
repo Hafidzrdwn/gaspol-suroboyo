@@ -1,4 +1,5 @@
 import type { Group, Mesh, Object3D } from 'three';
+import type { Rider } from './rider';
 
 export interface VehicleModel {
   root: Group;
@@ -8,6 +9,8 @@ export interface VehicleModel {
   steering: Object3D;
   /** Garpu dan spatbor motor, berputar di as roda depan. */
   fork: Object3D | null;
+  /** Hanya motor. Pengemudi mobil tidak terlihat dari luar. */
+  rider: Rider | null;
   headlights: Mesh;
   brakeLights: Mesh;
   setPaint(hex: string): void;

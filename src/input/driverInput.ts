@@ -4,7 +4,7 @@ import { createGamepad } from './gamepad';
 import type { InputDevice, InputSource } from './inputSource';
 import { createKeyboard } from './keyboard';
 import { createLook, type LookState } from './lookInput';
-import { createTouch, type TouchInput } from './touch/touchInput';
+import { createTouch, idlePads, type TouchInput } from './touch/touchInput';
 
 export type DriverRequest = 'reset' | 'camera' | 'menu' | 'map';
 
@@ -12,6 +12,8 @@ export interface DriverInput {
   control: ControlInput;
   touch: TouchInput;
   look: LookState;
+  /** Tombol layanan sedang ditahan. */
+  readonly isActing: boolean;
   /** Membaca semua alat sekali per frame. */
   update(dt: number): void;
   /** Dipanggil setelah satu langkah sim memakai permintaan pindah gigi. */
@@ -57,6 +59,9 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
     control,
     touch,
     look: look.state,
+    get isActing() {
+      return sources.some(({ action }) => action);
+    },
     update(dt) {
       for (const device of devices) {
         device.update(dt);
@@ -78,7 +83,7 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
     },
     setDriving(on) {
       keyboard.enabled = on;
-      Object.assign(touch.pads, { steer: 0, throttle: false, brake: false, handbrake: false, behind: false });
+      Object.assign(touch.pads, idlePads());
     },
     dispose() {
       removeEventListener('pointerdown', onTouch);

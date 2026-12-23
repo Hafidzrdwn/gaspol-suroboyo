@@ -16,6 +16,8 @@ export interface Settings {
   touchMirrored: boolean;
   time: TimeChoice;
   quality: QualityMode;
+  /** Bensin berkurang, benturan merusak, dan motor bisa jatuh. */
+  wearAndFuel: boolean;
   hintsDone: boolean;
 }
 
@@ -79,6 +81,7 @@ function readSettings(value: unknown): Settings {
     touchMirrored: booleanOr(fields.touchMirrored, false),
     time: oneOf(fields.time, ['auto', 'subuh', 'siang', 'sore', 'malam'], 'auto'),
     quality: oneOf(fields.quality, ['auto', 'low', 'medium', 'high'], 'auto'),
+    wearAndFuel: booleanOr(fields.wearAndFuel, true),
     hintsDone: booleanOr(fields.hintsDone, false),
   };
 }

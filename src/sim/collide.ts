@@ -27,7 +27,7 @@ export class SegmentGrid {
     for (const seg of segments) this.insert(seg);
   }
 
-  private insert(seg: Segment): void {
+  insert(seg: Segment): void {
     const x0 = Math.floor(Math.min(seg.ax, seg.bx) / CELL_M);
     const x1 = Math.floor(Math.max(seg.ax, seg.bx) / CELL_M);
     const y0 = Math.floor(Math.min(seg.ay, seg.by) / CELL_M);

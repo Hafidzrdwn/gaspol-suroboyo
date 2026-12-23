@@ -1,4 +1,6 @@
 import { createImpact, resolveWalls, type SegmentGrid } from '../sim/collide';
+import { applyImpact, wearTires } from '../sim/damage';
+import { shouldFall, standUp, startFall, stepFall } from '../sim/fall';
 import { lag } from '../sim/math';
 import { createVehicle, stepVehicle } from '../sim/stepVehicle';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from '../sim/types';
@@ -52,6 +54,7 @@ export class DriveSession {
   spec: VehicleSpec;
   state: VehicleState;
   manualShift = false;
+  private hasConsequences = true;
   readonly impact = createImpact();
   readonly visual: VisualState;
   private readonly previous: VisualState;
@@ -75,26 +78,68 @@ export class DriveSession {
     return this.spec.drive.kind === 'geared';
   }
 
-  /** Memindahkan kendaraan, atau menggantinya kalau `spec` diisi. */
+  get isDown(): boolean {
+    return this.state.fallTimer > 0;
+  }
+
+  /** Sakelar "Bensin dan kerusakan". Saat mati, kendaraan selalu utuh dan penuh. */
+  useConsequences(on: boolean): void {
+    this.hasConsequences = on;
+    if (!on) Object.assign(this.state, { energy: 1, condition: { engine: 1, tires: 1, body: 1 } });
+  }
+
+  /** Memindahkan kendaraan. Bensin dan kondisi tetap, kecuali kendaraannya diganti. */
   respawn({ x, y, yaw }: Pose, spec = this.spec): void {
+    const { energy, condition } = this.state;
+    const isSame = spec.id === this.spec.id;
     this.spec = spec;
     this.state = createVehicle(spec, x, y, yaw);
-    for (const visual of [this.previous, this.current, this.visual])
-      Object.assign(visual, visualOf(this.state));
+    if (isSame) Object.assign(this.state, { energy, condition });
+    this.settle();
   }
 
   step(input: ControlInput): void {
     const { spec, state, world, context, current } = this;
     Object.assign(this.previous, current);
+    if (this.isDown) {
+      this.waitToStand();
+      return;
+    }
     const speedBefore = state.speed;
     context.surface = world.surfaceAt(state.x, state.y);
     context.autoShift = !(this.manualShift && this.canShift);
     stepVehicle(spec, state, input, context);
     resolveWalls(spec, state, world.grid, this.impact);
+    if (this.hasConsequences) this.applyConsequences();
+    else state.energy = 1;
     for (const key of VISUAL_KEYS) if (key in state) current[key] = state[key as keyof Pose];
     const accel = (state.speed - speedBefore) / STEP_S;
     current.forwardAccel = lag(current.forwardAccel, accel, STEP_S, ACCEL_SMOOTH_S);
     current.lateralAccel = state.speed * state.yawRate;
+  }
+
+  private applyConsequences(): void {
+    const { spec, state, impact } = this;
+    applyImpact(state.condition, impact);
+    wearTires(state.condition, state.slip, STEP_S);
+    if (shouldFall(spec, state, impact)) startFall(state);
+  }
+
+  private waitToStand(): void {
+    const { state, world, current } = this;
+    this.impact.speed = 0;
+    current.forwardAccel = 0;
+    current.lateralAccel = 0;
+    if (!stepFall(state, STEP_S)) return;
+    const { x, y, yaw } = world.recover(state);
+    standUp(state, x, y, yaw);
+    this.settle();
+  }
+
+  /** Setelah dipindah, tidak ada gerak yang perlu dihaluskan. */
+  private settle(): void {
+    for (const visual of [this.previous, this.current, this.visual])
+      Object.assign(visual, visualOf(this.state));
   }
 
   interpolate(alpha: number): VisualState {

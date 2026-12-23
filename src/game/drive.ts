@@ -4,6 +4,7 @@ import { createView, type View } from '../render/renderer';
 import type { Daylight } from '../render/sky/daylight';
 import { type StageFrame, VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
+import { downShare } from '../sim/fall';
 import type { VehicleSpec } from '../sim/types';
 import { CityTour } from './cityTour';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
@@ -57,6 +58,8 @@ export class Drive implements LoopHooks {
       surface: 'asphalt',
       hit: 0,
       hitSide: 'front',
+      condition: this.session.state.condition,
+      down: 0,
     };
     this.graphics = new Graphics((quality, pixelRatio) => {
       this.view.setMaxPixelRatio(pixelRatio);
@@ -107,7 +110,9 @@ export class Drive implements LoopHooks {
 
   step(): void {
     if (this.phase !== 'drive') return;
+    const wasDown = this.session.isDown;
     this.session.step(this.input.control);
+    if (wasDown && !this.session.isDown) this.stage.snap(this.session.visual);
     this.input.shiftUsed();
     const { impact } = this.session;
     if (impact.speed > this.frame.hit) {
@@ -130,6 +135,8 @@ export class Drive implements LoopHooks {
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
     session.world.visit?.(x, y);
     frame.surface = session.surface;
+    frame.condition = session.state.condition;
+    frame.down = downShare(session.state);
     readInstruments(session, frame.reading);
     publishTelemetry(session, frame.reading, stage.mode, frameSeconds);
     if (isRunning) this.onTick(frameSeconds);

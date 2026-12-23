@@ -4,6 +4,7 @@ import { createSource, type InputSource } from './inputSource';
 const BUTTON = {
   a: 0,
   b: 1,
+  x: 2,
   y: 3,
   leftBumper: 4,
   rightBumper: 5,
@@ -77,6 +78,7 @@ export function createGamepad(): GamepadInput {
       source.brake = trigger(BUTTON.leftTrigger);
       source.handbrake = pressed(BUTTON.a);
       source.behind = pressed(BUTTON.rightStick);
+      source.action = pressed(BUTTON.x);
       lookStick.x = shapeStick(pad.axes[2] ?? 0);
       lookStick.y = shapeStick(pad.axes[3] ?? 0);
       readPresses(pressed, held, source);

@@ -11,8 +11,13 @@ export function addHandlebar(rig: RigBuilder, steering: Bone): void {
   for (const side of [1, -1]) {
     rig.add(steering, DARK, rod([0.34, 0.965, 0.2 * side], [0.31, 0.975, 0.335 * side], 0.02));
     rig.add(steering, METAL, rod([0.38, 0.965, 0.18 * side], [0.375, 0.955, 0.32 * side], 0.008));
-    rig.add(steering, DARK, rod([0.36, 0.98, 0.17 * side], [0.34, 1.13, 0.25 * side], 0.008));
-    rig.add(steering, DARK, box([0.02, 0.08, 0.12], [0.34, 1.14, 0.29 * side]));
+    const mirror = rig.addLoose([0.36, 0.98, 0.17 * side], steering, {
+      sag: [0.7 * side, 0, -0.4],
+      sagsBelow: side > 0 ? 0.75 : 0.5,
+      fallsBelow: side > 0 ? 0.4 : 0.1,
+    });
+    rig.add(mirror, DARK, rod([0.36, 0.98, 0.17 * side], [0.34, 1.13, 0.25 * side], 0.008));
+    rig.add(mirror, DARK, box([0.02, 0.08, 0.12], [0.34, 1.14, 0.29 * side]));
   }
   const cowl = (x: number, low: number, high: number, half: number) =>
     mirrored(x, [

@@ -19,6 +19,8 @@ export const energyShare = signal(1);
 export const clockText = signal('');
 /** Misalnya "Mesin 62%, ban 50%". Kosong kalau semua masih baik. */
 export const wear = signal('');
+/** Pengendara sedang tergeletak. */
+export const isDown = signal(false);
 
 let waited = 0;
 
@@ -61,5 +63,6 @@ export function publishTelemetry(
   cameraMode.value = mode;
   energyShare.value = Math.round(reading.energy * 100) / 100;
   clockText.value = formatHours(worldClock.hours());
+  isDown.value = session.isDown;
   wear.value = describeWear(session.state.condition);
 }

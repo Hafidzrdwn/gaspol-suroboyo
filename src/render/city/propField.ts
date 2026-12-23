@@ -71,14 +71,21 @@ class PropKindField {
   }
 }
 
+type IsTaken = (x: number, y: number) => boolean;
+
 /** Diacak merata, jadi memakai sebagian dari depan tetap tersebar di seluruh chunk. */
-function shuffledMatrices({ instances }: DecodedProps, centerX: number, centerY: number): Float32Array {
-  const count = instances.length / 4;
-  const matrices = new Float32Array(count * MATRIX_SIZE);
-  const matrix = new Matrix4();
-  const order = Array.from({ length: count }, (_, i) => i).sort(
-    (a, b) => ((a * GOLDEN_RATIO) % 1) - ((b * GOLDEN_RATIO) % 1),
+function shuffledMatrices(
+  { instances }: DecodedProps,
+  centerX: number,
+  centerY: number,
+  isTaken: IsTaken,
+): Float32Array {
+  const free = Array.from({ length: instances.length / 4 }, (_, i) => i).filter(
+    (i) => !isTaken(instances[i * 4]! + centerX, instances[i * 4 + 1]! + centerY),
   );
+  const matrices = new Float32Array(free.length * MATRIX_SIZE);
+  const matrix = new Matrix4();
+  const order = free.sort((a, b) => ((a * GOLDEN_RATIO) % 1) - ((b * GOLDEN_RATIO) % 1));
   order.forEach((from, to) => {
     const [x, y, yaw, scale] = instances.subarray(from * 4, from * 4 + 4) as unknown as [
       number,
@@ -93,7 +100,9 @@ function shuffledMatrices({ instances }: DecodedProps, centerX: number, centerY:
 }
 
 export class PropField {
-  private readonly solid: Material;
+  readonly solid: Material;
+  /** Petak yang tidak boleh ditumbuhi pohon atau tiang. Diisi sebelum chunk pertama. */
+  isTaken: IsTaken = () => false;
   private readonly pool: Material;
   private readonly kinds = new Map<PropKind, PropKindField>();
   private readonly scene: Scene;
@@ -107,7 +116,10 @@ export class PropField {
 
   add(key: string, { cx, cy, props }: DecodedChunk): void {
     for (const part of props)
-      this.fieldOf(part.kind).set(key, shuffledMatrices(part, chunkCenter(cx), chunkCenter(cy)));
+      this.fieldOf(part.kind).set(
+        key,
+        shuffledMatrices(part, chunkCenter(cx), chunkCenter(cy), this.isTaken),
+      );
   }
 
   remove(key: string): void {

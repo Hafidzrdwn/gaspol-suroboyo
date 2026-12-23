@@ -1,6 +1,6 @@
 import { consumeEnergy } from './energy';
 import { approach, clamp, lag } from './math';
-import { driveForce } from './powertrain';
+import { driveForce, isRunning } from './powertrain';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from './types';
 
 const G = 9.81;
@@ -40,7 +40,7 @@ function lateralLimit(spec: VehicleSpec, s: VehicleState, surface: Surface): num
 
 function longitudinal(spec: VehicleSpec, s: VehicleState, input: ControlInput, ctx: StepContext): number {
   const grip = spec.gripMu * SURFACE_GRIP[ctx.surface] * G;
-  if (input.brake > 0 && s.speed <= 0.3 && input.throttle === 0) {
+  if (input.brake > 0 && s.speed <= 0.3 && input.throttle === 0 && isRunning(s)) {
     return s.speed > -REVERSE_MAX_MS ? -REVERSE_ACCEL * input.brake : 0;
   }
   const drive = driveForce(spec, s, input, ctx) / spec.massKg;
