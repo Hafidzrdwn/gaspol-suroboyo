@@ -5,8 +5,11 @@ import { PALETTE } from './palette';
 import { ROAD_HEAD, UNPACK_TRAITS } from './roadShader';
 import { WALL_HEAD } from './wallShader';
 
-/** Selisih kedalaman antar urutan tumpuk, sekitar empat langkah kedalaman 24 bit. */
-const DEPTH_PER_RANK = '5e-7';
+/**
+ * Selisih kedalaman antar urutan tumpuk. GPU membulatkan sudut segitiga ke 1/256 piksel, dan di jalan
+ * yang dilihat dari ketinggian mata itu menggeser kedalaman sampai 5e-6.
+ */
+const DEPTH_PER_RANK = '6e-6';
 
 export const VERTEX_HEAD = /* glsl */ `
 attribute vec4 detail;

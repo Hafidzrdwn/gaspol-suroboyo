@@ -1,15 +1,14 @@
 import { BufferAttribute, BufferGeometry, type Material, Mesh, type Vector3 } from 'three';
-import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
 import { chunkMatrix } from '../coords';
-import { packChunk } from './packChunk';
+import type { ReadyChunk } from './readyChunk';
 
 /** Satu chunk kota. Ornamen kecil ada di akhir daftar segitiga, jadi bisa dilewati tanpa mesh kedua. */
 export class ChunkMesh extends Mesh<BufferGeometry, Material> {
   private readonly farCount: number;
 
-  constructor(chunk: DecodedChunk, material: Material) {
-    const { position, normal, detail, index, farCount } = packChunk(chunk);
+  constructor({ cx, cy, mesh }: ReadyChunk, material: Material) {
+    const { position, normal, detail, index, farCount } = mesh;
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(position, 4));
     geometry.setAttribute('normal', new BufferAttribute(normal, 4, true));
@@ -19,7 +18,7 @@ export class ChunkMesh extends Mesh<BufferGeometry, Material> {
     this.farCount = farCount;
     this.matrixAutoUpdate = false;
     this.receiveShadow = true;
-    chunkMatrix(this.matrix, chunkCenter(chunk.cx), chunkCenter(chunk.cy));
+    chunkMatrix(this.matrix, chunkCenter(cx), chunkCenter(cy));
   }
 
   /** Ornamen digambar kalau tepi chunk lebih dekat dari `reachM`. */

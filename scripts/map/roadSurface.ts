@@ -31,7 +31,6 @@ const CLASS_RANK: Record<RoadClass, number> = {
   trunk: 7,
   motorway: 7,
 };
-export const RED_BOX_RANK = 8;
 const STRAIGHT_ON_COS = Math.cos((30 * Math.PI) / 180);
 
 /** Gang kampung tanpa tag hampir selalu berpaving, sesuai tetangganya yang bertag. */

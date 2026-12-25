@@ -1,6 +1,6 @@
 import type { Material, Scene } from 'three';
 import { isSolidKind, type Solid, type SolidGrid, type SolidKind } from '../../sim/solidProps';
-import type { DecodedChunk, DecodedProps } from '../../world/decodeChunk';
+import type { DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter } from '../../world/mapFormat';
 import { CROWN_M, isTreeKind } from '../../world/treeKinds';
 import type { TreeField } from '../trees/treeField';
@@ -8,6 +8,7 @@ import { solidMatrix } from './knockPose';
 import { type Layer, PropLayers } from './propLayers';
 import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUniforms } from './propMaterial';
 import { buildPropShape } from './propShapes';
+import type { ReadyChunk } from './readyChunk';
 
 /** Jarak bebas tiang dan benda kecil dari SPBU dan bengkel. */
 const PROP_REACH_M = 1.8;
@@ -31,7 +32,7 @@ export class PropField {
     this.pool = createPoolMaterial(uniforms);
   }
 
-  add(key: string, chunk: DecodedChunk): void {
+  add(key: string, chunk: ReadyChunk): void {
     for (const part of chunk.props) {
       if (!isSolidKind(part.kind)) continue;
       const solids = this.solidsOf(key, part.kind, part, chunk);
@@ -61,7 +62,7 @@ export class PropField {
     for (const layers of this.kinds.values()) layers.flush();
   }
 
-  private solidsOf(key: string, kind: SolidKind, { instances }: DecodedProps, chunk: DecodedChunk): Solid[] {
+  private solidsOf(key: string, kind: SolidKind, { instances }: DecodedProps, chunk: ReadyChunk): Solid[] {
     const solids: Solid[] = [];
     // Tajuk pohon di luar petak masih bisa menembus kanopi.
     const reachM = isTreeKind(kind) ? CROWN_M[kind] : PROP_REACH_M;

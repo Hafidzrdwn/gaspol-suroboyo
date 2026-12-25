@@ -1,4 +1,6 @@
+import { ChunkReader } from '../render/city/chunkReader';
 import { CityScene } from '../render/city/cityScene';
+import type { ReadyChunk } from '../render/city/readyChunk';
 import { raiseTrees } from '../render/trees/raiseTrees';
 import type { SegmentGrid } from '../sim/collide';
 import { SolidGrid } from '../sim/solidProps';
@@ -20,7 +22,7 @@ export interface City {
   map: CityMap;
   world: DriveWorld;
   scene: CityScene;
-  streamer: ChunkStreamer;
+  streamer: ChunkStreamer<ReadyChunk>;
   network: RoadNetwork;
   /** SPBU dan bengkel yang sudah dapat tempat di tepi jalan. */
   sites: Site[];
@@ -104,7 +106,7 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   const network = new RoadNetwork(open, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
   const sites = placeSites(map, network);
   scene.addSites(sites);
-  const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
+  const streamer = new ChunkStreamer(map.chunks, scene, new ChunkReader(sites), FIRST_VIEW_RADIUS);
   const hit = last && map.roads.nearest(last.x, last.y);
   const world = driveWorld(
     { map, sites, scene, streamer },

@@ -5,6 +5,7 @@ import type { RoadIndex } from './junctions';
 import { type KerbSample, MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
 import { LEVEL_M, TINT } from './palette';
 import { wayAt, wrapStart } from './roadMesh';
+import type { RoadOrder } from './roadOrder';
 import type { RoadEdge, RoadGraph } from './roads';
 
 const KERB_WIDTH_M = 0.22;
@@ -17,12 +18,13 @@ interface Panel {
   layer: 'kerb' | 'sidewalk';
   tint: number;
   traits: number;
+  order: number;
 }
 
 /** Bidang segi empat yang menghadap `normal`, apa pun urutan sudutnya. */
 function addPanel(
   out: ChunkMeshes,
-  { layer, tint, traits }: Panel,
+  { layer, tint, traits, order }: Panel,
   corners: readonly Corner[],
   normal: Vec3,
 ) {
@@ -39,7 +41,9 @@ function addPanel(
     index: facing > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2],
     normal,
     tint,
-    way: corners.flatMap(([sample, r]) => wayAt(Math.min(r, sample.reach), sample.along - start, traits, 0)),
+    way: corners.flatMap(([sample, r]) =>
+      wayAt(Math.min(r, sample.reach), sample.along - start, traits, order),
+    ),
   });
 }
 
@@ -83,22 +87,29 @@ function walkTint(edge: RoadEdge, { isMedian, reach }: KerbSample): number {
 }
 
 /** Kerb, trotoar yang ditinggikan, dan median di antara dua jalan searah. */
-export function addKerbs(out: ChunkMeshes, graph: RoadGraph, roads: RoadIndex): void {
+export function addKerbs(
+  out: ChunkMeshes,
+  graph: RoadGraph,
+  roads: RoadIndex,
+  orders: Map<RoadEdge, RoadOrder>,
+): void {
   for (const edge of graph.edges) {
     if (!hasSidewalk(edge.cls)) continue;
+    const order = orders.get(edge)!.over;
     const isStriped = STRIPED.has(edge.cls);
     // Shader mengenali kerb bercat dari jumlah lajurnya yang bukan nol.
     const kerb: Panel = {
       layer: 'kerb',
       tint: isStriped ? TINT.stripedKerb : TINT.kerb,
       traits: packTraits({ widthM: 0, lanes: Number(isStriped), tone: 0, hold: 0 }),
+      order,
     };
     for (const run of [1, -1].flatMap((side) => raisedEdges(edge, side as 1 | -1, roads))) {
       const first = run[0]!;
-      const bare: Panel = { layer: 'kerb', tint: TINT.kerb, traits: 0 };
+      const bare: Panel = { layer: 'kerb', tint: TINT.kerb, traits: 0, order };
       const traits = packTraits({ widthM: 0, lanes: first.isMedian ? 0 : edge.lanes, tone: 0, hold: 0 });
       for (let i = 1; i < run.length; i++) {
-        const walk: Panel = { layer: 'sidewalk', tint: walkTint(edge, run[i - 1]!), traits };
+        const walk: Panel = { layer: 'sidewalk', tint: walkTint(edge, run[i - 1]!), traits, order };
         addPiece(out, run[i - 1]!, run[i]!, kerb, walk);
       }
       addCap(out, first, run[1]!, bare);

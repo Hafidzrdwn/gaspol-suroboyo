@@ -1,7 +1,6 @@
 import { type InstancedMesh, type PerspectiveCamera, Vector2, Vector3 } from 'three';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
-import type { DecodedChunk } from '../../world/decodeChunk';
-import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
+import { CHUNK_SIZE_M } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
 import { isInSite, type Site } from '../../world/placeSites';
 import type { GroundFocus } from '../motion';
@@ -13,9 +12,9 @@ import { TreeField } from '../trees/treeField';
 import type { TreeUniforms } from '../trees/treeMaterials';
 import { ChunkMesh } from './chunkMesh';
 import { type CityUniforms, createCityMaterial } from './cityMaterial';
-import { openDriveways } from './driveways';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
+import type { ReadyChunk } from './readyChunk';
 import { SignalField } from './signalField';
 import { addSiteMeshes } from './siteField';
 
@@ -51,7 +50,6 @@ export class CityScene extends Daylight {
   private readonly signals: SignalField;
   private seconds = 0;
   private hasSurfaces = false;
-  private sites: readonly Site[] = [];
   private siteMeshes: InstancedMesh[] = [];
 
   constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid) {
@@ -94,26 +92,16 @@ export class CityScene extends Daylight {
 
   /** SPBU dan bengkel. Dipanggil sebelum chunk pertama, supaya petaknya bersih dari pohon. */
   addSites(sites: readonly Site[]): void {
-    this.sites = sites;
     this.siteMeshes = addSiteMeshes(this.scene, sites, this.props.solid);
     this.props.isTaken = (x, y, reachM) => sites.some((site) => isInSite(site, x, y, reachM));
   }
 
-  add(key: string, chunk: DecodedChunk): void {
-    const mesh = new ChunkMesh(this.withDriveways(chunk), this.material);
+  add(key: string, chunk: ReadyChunk): void {
+    const mesh = new ChunkMesh(chunk, this.material);
     mesh.castShadow = this.castsShadow;
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
     this.props.add(key, chunk);
-  }
-
-  /** Trotoar tinggi dipotong di depan SPBU dan bengkel. */
-  private withDriveways(chunk: DecodedChunk): DecodedChunk {
-    const [cx, cy] = [chunkCenter(chunk.cx), chunkCenter(chunk.cy)];
-    const near = this.sites.filter(({ x, y }) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < CHUNK_SIZE_M);
-    if (near.length === 0) return chunk;
-    const isOpen = (x: number, y: number) => near.some((site) => isInSite(site, cx + x / 100, cy + y / 100));
-    return { ...chunk, meshes: chunk.meshes.map((mesh) => openDriveways(mesh, isOpen)) };
   }
 
   remove(key: string): void {

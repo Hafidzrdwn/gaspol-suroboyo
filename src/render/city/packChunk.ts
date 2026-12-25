@@ -1,5 +1,6 @@
 import type { DecodedChunk, DecodedMesh } from '../../world/decodeChunk';
 import { FLOOR_M } from '../../world/facades';
+import { MARKING_ORDER } from '../../world/roadTraits';
 import { addFacadeParts, type Sheets } from './facadeParts';
 import { LOOK } from './looks';
 import { PartSheet } from './partSheet';
@@ -71,8 +72,6 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
   metal: [LOOK.metal, {}],
   roof: [LOOK.metal, { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 20: LOOK.concrete }],
 };
-/** Marka selalu di atas permukaan jalan mana pun. */
-const MARKING_RANK = 20;
 
 function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {
   const { layer, position, tint, way } = mesh;
@@ -81,7 +80,7 @@ function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {
     const at = (base + v) * 4;
     for (let axis = 0; axis < 3; axis++) out.position[at + axis] = position[v * 3 + axis]!;
     const look = byTint[tint[v]!] ?? usual;
-    const rank = layer === 'marking' ? MARKING_RANK : (way?.[v * 4 + 3] ?? 0);
+    const rank = layer === 'marking' ? MARKING_ORDER : (way?.[v * 4 + 3] ?? 0);
     out.detail[at + 2] = tint[v]! + look * LOOK_STEP + rank * RANK_STEP;
     if (!way) continue;
     out.detail[at] = way[v * 4]!;

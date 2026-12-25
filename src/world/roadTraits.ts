@@ -6,6 +6,9 @@ export const KERB_HEIGHT_M = 0.12;
 export const LATERAL_ZERO = 32768;
 export const MAX_TONE = 7;
 export const MAX_HOLD = 7;
+/** Urutan tumpuk. Jalan memakai 1 sampai di bawah kotak merah, marka selalu paling atas. */
+export const RED_BOX_ORDER = 62;
+export const MARKING_ORDER = 63;
 const MAX_HALF_DM = 127;
 const MAX_LANES = 7;
 

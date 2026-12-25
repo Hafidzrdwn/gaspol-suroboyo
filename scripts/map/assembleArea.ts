@@ -37,8 +37,10 @@ import { growBounds, projectBounds, type Rect } from './project';
 import type { Planted } from './propPlacer';
 import { addProps } from './props';
 import { addRoads } from './roadMesh';
+import { orderRoads } from './roadOrder';
 import { buildRoadGraph, type RoadGraph } from './roads';
 import { type PlacedSignal, placeSignals, polesOf } from './signals';
+import { trimToRoads } from './trimToRoads';
 import { addFlatArea, addGround, type FlatArea, parseParks, parseWater } from './water';
 
 const MARGIN_M = 60;
@@ -117,7 +119,9 @@ function readWorld(input: AreaInput): World {
   const roads = new RoadIndex(graph);
   const ordinary = footprints.filter((building) => !isLandmarkFootprint(building, landmarks));
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
-  const buildings = ordinary.filter((building) => !blocked.includes(building));
+  const buildings = ordinary
+    .filter((building) => !blocked.includes(building))
+    .flatMap((building) => trimToRoads(building, roads));
   const water = parseWater(data, zone);
   const parks = parseParks(data, zone);
   return { zone, graph, roads, landmarks, buildings, blocked, water, parks };
@@ -133,8 +137,9 @@ function buildMeshes(
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
   for (const pool of world.water) addFlatArea(out, 'water', pool, LEVEL_M.water, TINT.water);
-  addRoads(out, world.graph);
-  addKerbs(out, world.graph, world.roads);
+  const orders = orderRoads(world.graph, world.roads);
+  addRoads(out, world.graph, orders);
+  addKerbs(out, world.graph, world.roads, orders);
   const reserved = addCrossMarks(out, signals, signalData, world.roads);
   addLaneLines(out, world.graph, world.roads, reserved);
   const styles = new BuildingStyles(world.buildings, world.roads);

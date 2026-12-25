@@ -1,13 +1,19 @@
-import { type DecodedChunk, decodeChunk } from './decodeChunk';
 import { chunkCoord } from './mapFormat';
 import { type ChunkRef, fetchBytes } from './mapLoader';
 
 const MAX_DOWNLOADS = 4;
-const MAX_ADDED_PER_FRAME = 2;
+/** Mengirim chunk ke GPU menahan utas utama, jadi satu saja tiap frame. */
+const MAX_ADDED_PER_FRAME = 1;
 const RETRY_AFTER_MS = 4000;
 
-export interface ChunkSink {
-  add(key: string, chunk: DecodedChunk): void;
+/** Membuka berkas chunk menjadi bentuk yang siap ditampilkan. */
+export interface ChunkSource<Chunk> {
+  read(bytes: ArrayBuffer): Promise<Chunk>;
+  close(): void;
+}
+
+export interface ChunkSink<Chunk> {
+  add(key: string, chunk: Chunk): void;
   remove(key: string): void;
 }
 
@@ -15,21 +21,28 @@ const ringOf = ({ cx, cy }: ChunkRef, px: number, py: number) =>
   Math.max(Math.abs(cx - px), Math.abs(cy - py));
 
 /** Memuat chunk di sekitar pemain dan melepas yang sudah jauh. */
-export class ChunkStreamer {
+export class ChunkStreamer<Chunk> {
   radius: number;
   private readonly chunks: readonly ChunkRef[];
-  private readonly sink: ChunkSink;
+  private readonly sink: ChunkSink<Chunk>;
+  private readonly source: ChunkSource<Chunk>;
   private readonly shown = new Set<string>();
   private readonly loading = new Set<string>();
-  private readonly ready = new Map<string, DecodedChunk>();
+  private readonly ready = new Map<string, Chunk>();
   private readonly retryAt = new Map<string, number>();
   private closed = false;
   /** Selama tempat baru disiapkan, posisi lama tidak boleh melepasnya lagi. */
   private filling = false;
 
-  constructor(chunks: readonly ChunkRef[], sink: ChunkSink, radius: number) {
+  constructor(
+    chunks: readonly ChunkRef[],
+    sink: ChunkSink<Chunk>,
+    source: ChunkSource<Chunk>,
+    radius: number,
+  ) {
     this.chunks = chunks;
     this.sink = sink;
+    this.source = source;
     this.radius = radius;
   }
 
@@ -65,7 +78,7 @@ export class ChunkStreamer {
     try {
       await Promise.all(
         near.map(async ({ key, url }) => {
-          const data = this.ready.get(key) ?? (await decodeChunk(await fetchBytes(url)));
+          const data = this.ready.get(key) ?? (await this.source.read(await fetchBytes(url)));
           if (!this.closed) this.show(key, data);
         }),
       );
@@ -76,6 +89,7 @@ export class ChunkStreamer {
 
   close(): void {
     this.closed = true;
+    this.source.close();
     this.ready.clear();
   }
 
@@ -86,7 +100,7 @@ export class ChunkStreamer {
   private async load({ key, url }: ChunkRef): Promise<void> {
     this.loading.add(key);
     try {
-      const data = await decodeChunk(await fetchBytes(url));
+      const data = await this.source.read(await fetchBytes(url));
       if (!this.closed) this.ready.set(key, data);
       this.retryAt.delete(key);
     } catch {
@@ -96,7 +110,7 @@ export class ChunkStreamer {
     this.loading.delete(key);
   }
 
-  private show(key: string, data: DecodedChunk): void {
+  private show(key: string, data: Chunk): void {
     this.ready.delete(key);
     this.shown.add(key);
     this.sink.add(key, data);
