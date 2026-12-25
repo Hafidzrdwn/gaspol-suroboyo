@@ -1,4 +1,4 @@
-export const MAP_FORMAT_VERSION = 2;
+export const MAP_FORMAT_VERSION = 3;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -7,7 +7,7 @@ export interface BufferRef {
   count: number;
 }
 
-export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'marking' | 'water' | 'building' | 'roof';
+export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'kerb' | 'marking' | 'water' | 'building' | 'roof';
 export type PropKind = 'tree' | 'palm' | 'streetLamp' | 'bench' | 'cone' | 'stall';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
@@ -17,6 +17,11 @@ export interface ChunkMesh {
   normal: BufferRef;
   tint: BufferRef;
   facade: BufferRef | null;
+  /**
+   * Jalan, trotoar, dan kerb: empat angka per titik, yaitu jarak ke samping dan jarak memanjang (cm),
+   * ciri dari `packTraits`, dan urutan tumpuk.
+   */
+  way: BufferRef | null;
   index: BufferRef;
 }
 

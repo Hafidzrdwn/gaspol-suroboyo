@@ -56,6 +56,7 @@ export class Drive implements LoopHooks {
       grid: world.grid,
       reading: emptyReading(),
       surface: 'asphalt',
+      ground: 0,
       hit: 0,
       hitSide: 'front',
       condition: this.session.state.condition,
@@ -134,6 +135,7 @@ export class Drive implements LoopHooks {
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
     session.world.visit?.(x, y, session.seconds);
+    frame.ground = session.world.heightAt?.(x, y) ?? 0;
     frame.surface = session.surface;
     frame.condition = session.state.condition;
     frame.down = downShare(session.state);

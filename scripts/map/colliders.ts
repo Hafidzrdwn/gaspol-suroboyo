@@ -4,7 +4,7 @@ import { distance, lerpPoint } from './geometry';
 import type { RoadIndex } from './junctions';
 import { LEVEL_M, TINT } from './palette';
 import type { Point, Rect } from './project';
-import { offsetLine } from './roadMesh';
+import { offsetLine } from './roadLine';
 import type { RoadGraph } from './roads';
 import { type FlatArea, isInAny } from './water';
 

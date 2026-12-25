@@ -26,7 +26,13 @@ export function encodeGraph(graph: RoadGraph, signals: readonly PlacedSignal[]):
     })),
     signals: signals.map(({ phases, approaches }) => ({
       phases,
-      approaches: approaches.map(({ edge, ...rest }) => ({ ...rest, edge: edgeAt.get(edge)! })),
+      approaches: approaches.map(({ edge, atEnd, phase, stopAlongM, pole }) => ({
+        edge: edgeAt.get(edge)!,
+        atEnd,
+        phase,
+        stopAlongM,
+        pole,
+      })),
     })),
   };
   return writer.encode(header);

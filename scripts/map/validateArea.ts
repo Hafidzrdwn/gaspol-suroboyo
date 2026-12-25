@@ -13,10 +13,13 @@ const asBlobPart = (bytes: Uint8Array) => bytes as Uint8Array<ArrayBuffer>;
 
 async function checkChunk(name: string, bytes: Uint8Array): Promise<string[]> {
   const chunk = await decodeChunk(asBlobPart(bytes));
-  const problems = chunk.meshes.flatMap(({ layer, position, normal, tint, facade, index }) => {
+  const problems = chunk.meshes.flatMap(({ layer, position, normal, tint, facade, way, index }) => {
     const count = position.length / 3;
     const matched =
-      normal.length === count * 4 && tint.length === count && (!facade || facade.length === count * 2);
+      normal.length === count * 4 &&
+      tint.length === count &&
+      (!facade || facade.length === count * 2) &&
+      (!way || way.length === count * 4);
     return [
       ...(matched ? [] : [`${name}/${layer}: jumlah titik antar buffer tidak sama`]),
       ...(index.every((i) => i < count) ? [] : [`${name}/${layer}: segitiga menunjuk titik yang tidak ada`]),

@@ -1,5 +1,20 @@
-import { type Color, type IUniform, MeshLambertMaterial, ShaderChunk, type Vector3 } from 'three';
-import { FRAGMENT_COLOR, FRAGMENT_GLOW, FRAGMENT_HEAD, VERTEX_BODY, VERTEX_HEAD } from './cityShader';
+import {
+  type Color,
+  type DataArrayTexture,
+  type IUniform,
+  MeshLambertMaterial,
+  ShaderChunk,
+  type Vector3,
+} from 'three';
+import {
+  FRAGMENT_COLOR,
+  FRAGMENT_GLOW,
+  FRAGMENT_HEAD,
+  FRAGMENT_NORMAL,
+  VERTEX_BODY,
+  VERTEX_DEPTH,
+  VERTEX_HEAD,
+} from './cityShader';
 import { PALETTE } from './palette';
 
 /** Sakelar bernilai 0 atau 1, warna dibaca langsung dari langit. */
@@ -12,6 +27,7 @@ export interface CityUniforms {
   uSkyBottom: IUniform<Color>;
   uLight: IUniform<Color>;
   uToLight: IUniform<Vector3>;
+  uSurfaces: IUniform<DataArrayTexture>;
 }
 
 const SHADOW_SHARE = 'directionalLightShadow.shadowIntensity';
@@ -25,10 +41,13 @@ export function createCityMaterial(uniforms: CityUniforms): MeshLambertMaterial 
   const material = new MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms, { uPalette: { value: PALETTE } });
-    shader.vertexShader = `${VERTEX_HEAD}${shader.vertexShader.replace('#include <begin_vertex>', VERTEX_BODY)}`;
+    shader.vertexShader = `${VERTEX_HEAD}${shader.vertexShader
+      .replace('#include <begin_vertex>', VERTEX_BODY)
+      .replace('#include <project_vertex>', VERTEX_DEPTH)}`;
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_HEAD}\nvoid main() {`)
       .replace('#include <color_fragment>', FRAGMENT_COLOR)
+      .replace('#include <normal_fragment_maps>', FRAGMENT_NORMAL)
       .replace('#include <emissivemap_fragment>', FRAGMENT_GLOW)
       .replace('#include <lights_fragment_begin>', FADED_LIGHTS);
   };

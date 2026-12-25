@@ -5,6 +5,7 @@ import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
+import { hasSidewalk, KERB_HEIGHT_M, SIDEWALK_M } from '../world/roadTraits';
 import { RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
@@ -64,6 +65,11 @@ function driveWorld(
     surfaceAt(x, y) {
       const surface = map.roads.surfaceAt(x, y);
       return surface === 'dirt' && sites.some((site) => isInSite(site, x, y)) ? 'paving' : surface;
+    },
+    heightAt(x, y) {
+      const hit = map.roads.nearest(x, y);
+      if (!hit || hit.clearance <= 0 || hit.clearance > SIDEWALK_M || !hasSidewalk(hit.road.cls)) return 0;
+      return sites.some((site) => isInSite(site, x, y)) ? 0 : KERB_HEIGHT_M;
     },
     recover({ x, y, yaw }) {
       const hit = map.roads.nearest(x, y);

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { signalCrossings } from './crossings';
+import { RoadIndex } from './junctions';
 import type { Point } from './project';
 import type { RoadEdge, RoadGraph } from './roads';
 import { isDoubled, placeSignals, polesOf } from './signals';
@@ -18,7 +19,18 @@ const NODES = new Map<number, Point>([
 function road(from: number, to: number, oneway: boolean, lanes: number): RoadEdge {
   const points = [NODES.get(from)!, NODES.get(to)!];
   const kind = { cls: 'primary', name: 'Jalan Uji', wayId: from * 10 + to } as const;
-  return { ...kind, from, to, points, lanes, oneway, width: lanes * 3.2, bridge: false, covered: false };
+  return {
+    ...kind,
+    from,
+    to,
+    points,
+    lanes,
+    oneway,
+    width: lanes * 3.2,
+    surface: 'asphalt',
+    bridge: false,
+    covered: false,
+  };
 }
 
 /** Jalan bermedian (dua jalur searah) memotong jalan dua arah: dua simpul, satu persimpangan. */
@@ -34,12 +46,12 @@ const GRAPH: RoadGraph = {
     road(2, 8, false, 2),
   ],
 };
-const isFree = () => true;
+const site = { isFree: () => true, roads: new RoadIndex(GRAPH) };
 
 test('persimpangan bermedian mendapat satu lampu untuk tiap arah datang', () => {
   const crossings = signalCrossings(GRAPH, null);
   expect(crossings).toHaveLength(1);
-  const [signal] = placeSignals(crossings, isFree);
+  const [signal] = placeSignals(crossings, site);
   expect(signal!.phases).toBe(2);
   expect(signal!.approaches).toHaveLength(4);
   const poles = polesOf([signal!]);
@@ -47,14 +59,16 @@ test('persimpangan bermedian mendapat satu lampu untuk tiap arah datang', () => 
   expect(poles.some((a, i) => poles.some((b, j) => j > i && isDoubled(a, b)))).toBe(false);
   const westbound = signal!.approaches.find(({ edge }) => edge.from === 4)!;
   expect(westbound.pole!.y).toBeLessThan(-westbound.edge.width / 2);
-  expect(westbound.stopAlongM).toBeGreaterThan(110);
+  // Setengah jalan melintang 3,2 m, lalu zebra dan celahnya.
+  expect(westbound.stopAlongM).toBeCloseTo(120 - 3.5 - 5.2, 0);
+  expect(westbound.turns).toEqual({ left: true, straight: true, right: true });
 });
 
 test('titik OSM memilih persimpangan, dan tiang tanpa tempat sah tidak dipasang', () => {
   expect(signalCrossings(GRAPH, [[500, 500]])).toHaveLength(0);
   const crossings = signalCrossings(GRAPH, [[4, 6]]);
   expect(crossings).toHaveLength(1);
-  const [signal] = placeSignals(crossings, () => false);
+  const [signal] = placeSignals(crossings, { ...site, isFree: () => false });
   expect(signal!.approaches).toHaveLength(4);
   expect(polesOf([signal!])).toHaveLength(0);
 });

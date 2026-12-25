@@ -1,4 +1,5 @@
 import type { ImpactSide } from '../sim/collide';
+import { lag } from '../sim/math';
 import { clearShare } from '../sim/raycast';
 import type { ControlInput, VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
@@ -17,6 +18,8 @@ import type { VehicleModel } from './vehicles/vehicleModel';
 import { VehicleView } from './vehicles/vehicleView';
 
 const BRAKING_MS = 0.3;
+/** Lama ban naik ke trotoar. */
+const KERB_CLIMB_S = 0.06;
 /** Ruang yang dibutuhkan motor dan pengendara saat rebah ke samping. */
 const FALL_ROOM_M = 2.4;
 
@@ -31,6 +34,8 @@ export interface VehicleLook {
 export interface StageFrame extends CameraRide, EffectFrame {
   control: ControlInput;
   reading: Reading;
+  /** Tinggi tanah di bawah kendaraan dalam meter. */
+  ground: number;
   /** 1 saat baru jatuh, 0 saat berdiri. */
   down: number;
 }
@@ -51,6 +56,7 @@ export class VehicleStage {
   private body: VehicleView;
   private cockpit: CockpitStage | null = null;
   private isDown = false;
+  private ground = 0;
   private fallSide: 1 | -1 = -1;
   private fallHit: ImpactSide = 'front';
 
@@ -122,6 +128,9 @@ export class VehicleStage {
     this.body.setCondition(frame.condition.body);
     this.body.update(motion, slowing || control.handbrake, world.lamps, dt);
     this.rig.update(frame, this.look.eye, dt);
+    this.ground = lag(this.ground, frame.ground, dt, KERB_CLIMB_S);
+    this.body.model.root.position.y = this.ground;
+    this.view.camera.position.y += this.ground;
     this.headlight.update(motion, cls, world.lamps);
     this.effects.setLimit(world.effects.particles ? this.particleLimit : 0);
     this.effects.update(frame, cls, world.brightness, dt);

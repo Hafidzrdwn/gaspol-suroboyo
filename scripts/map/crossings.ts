@@ -1,5 +1,5 @@
 import type { RoadClass } from '../../src/world/mapFormat';
-import { distance, lerpPoint } from './geometry';
+import { axisGap, distance, lerpPoint } from './geometry';
 import { edgeLength } from './junctions';
 import type { Point } from './project';
 import type { RoadEdge, RoadGraph } from './roads';
@@ -12,6 +12,8 @@ const MAPPED_SIGNAL_REACH_M = 30;
 const MIN_BIG_ROADS = 3;
 const SAME_AXIS_RAD = (35 * Math.PI) / 180;
 const HEADING_OVER_M = 8;
+const STRAIGHT_RAD = (40 * Math.PI) / 180;
+const U_TURN_RAD = (150 * Math.PI) / 180;
 
 /** Satu jalan yang masuk ke persimpangan. `heading` adalah arah laju saat masuk. */
 export interface Approach {
@@ -19,12 +21,21 @@ export interface Approach {
   atEnd: boolean;
   heading: number;
   phase: number;
+  turns: Turns;
+}
+
+export interface Turns {
+  left: boolean;
+  straight: boolean;
+  right: boolean;
 }
 
 export interface Crossing {
   nodes: Point[];
   approaches: Approach[];
   phases: number;
+  /** Jalan pendek di dalam persimpangan. */
+  inner: RoadEdge[];
 }
 
 /** Titik di sumbu jalan, `back` meter sebelum ujung yang masuk ke persimpangan. */
@@ -67,11 +78,6 @@ function clusterNodes({ nodes, edges }: RoadGraph): Array<Set<number>> {
   return [...new Set(clusterOf.values())];
 }
 
-const axisGap = (a: number, b: number) => {
-  const turn = Math.abs(a - b) % Math.PI;
-  return Math.min(turn, Math.PI - turn);
-};
-
 /** Arah yang sejajar atau berlawanan menyala bersama. */
 function assignPhases(approaches: Array<Omit<Approach, 'phase'>>): Pick<Crossing, 'approaches' | 'phases'> {
   const axes: number[] = [];
@@ -83,6 +89,16 @@ function assignPhases(approaches: Array<Omit<Approach, 'phase'>>): Pick<Crossing
   return { approaches: phased, phases: axes.length };
 }
 
+/** Arah yang tersedia, dilihat dari kendaraan yang datang. */
+function turnsFrom(heading: number, exits: readonly number[]): Turns {
+  const turns = exits.map((exit) => Math.atan2(Math.sin(exit - heading), Math.cos(exit - heading)));
+  return {
+    left: turns.some((turn) => turn > STRAIGHT_RAD && turn < U_TURN_RAD),
+    straight: turns.some((turn) => Math.abs(turn) <= STRAIGHT_RAD),
+    right: turns.some((turn) => turn < -STRAIGHT_RAD && turn > -U_TURN_RAD),
+  };
+}
+
 function readCrossing(
   ids: ReadonlySet<number>,
   { nodes, edges }: RoadGraph,
@@ -90,12 +106,17 @@ function readCrossing(
   const outer = edges.filter(
     ({ cls, from, to }) => APPROACH_CLASSES.has(cls) && ids.has(from) !== ids.has(to),
   );
-  const incoming = outer
-    .map((edge) => ({ edge, atEnd: ids.has(edge.to) }))
+  const ends = outer.map((edge) => ({ edge, atEnd: ids.has(edge.to) }));
+  const exits = ends
+    .filter(({ edge, atEnd }) => !atEnd || !edge.oneway)
+    .map((at) => headingBefore(at, 0) + Math.PI);
+  const incoming = ends
     .filter(({ edge, atEnd }) => atEnd || !edge.oneway)
-    .map((at) => ({ ...at, heading: headingBefore(at, 0) }));
+    .map((at) => ({ ...at, heading: headingBefore(at, 0) }))
+    .map((at) => ({ ...at, turns: turnsFrom(at.heading, exits) }));
   return {
     nodes: [...ids].map((id) => nodes.get(id)!),
+    inner: edges.filter(({ from, to }) => ids.has(from) && ids.has(to)),
     bigRoads: outer.filter(({ cls }) => BIG_CLASSES.has(cls)).length,
     ...assignPhases(incoming),
   };

@@ -1,7 +1,9 @@
 import type { RoadClass } from '../../src/world/mapFormat';
 import { inRect, lerpPoint } from './geometry';
+import { isOneway, laneBookOf, usualLanes } from './lanes';
 import { type OsmData, type OsmWay, toPoints } from './osm';
 import type { Point, Rect } from './project';
+import { type RoadSurface, readSurface } from './roadSurface';
 
 export interface RoadEdge {
   wayId: number;
@@ -11,6 +13,7 @@ export interface RoadEdge {
   cls: RoadClass;
   width: number;
   lanes: number;
+  surface: RoadSurface;
   oneway: boolean;
   bridge: boolean;
   /** Terowongan atau jalan beratap boleh lewat di bawah gedung. */
@@ -61,21 +64,23 @@ function readWidth(tags: Record<string, string>, cls: RoadClass, lanes: number):
   return Math.max(MIN_WIDTH_M, (isLaneWidth ? 0 : tagged) || lanes * LANE_M || fallback);
 }
 
+type LaneBook = ReturnType<typeof laneBookOf>;
 type RoadTraits = Omit<RoadEdge, 'from' | 'to' | 'points'>;
 
-function readTraits(way: OsmWay): RoadTraits | null {
+function readTraits(way: OsmWay, laneBook: LaneBook): RoadTraits | null {
   const tags = way.tags ?? {};
   const cls = (tags.highway ?? '').replace('_link', '') as RoadClass;
   if (!(cls in DEFAULT_WIDTH_M) || tags.area === 'yes' || INDOOR_SERVICE.has(tags.service ?? '')) return null;
-  const taggedLanes = Number.parseInt(tags.lanes ?? '', 10) || 0;
-  const width = readWidth(tags, cls, taggedLanes);
+  const knownLanes = Number.parseInt(tags.lanes ?? '', 10) || laneBook(tags);
+  const width = readWidth(tags, cls, knownLanes);
   return {
     wayId: way.id,
     name: tags.name ?? '',
     cls,
     width,
-    lanes: taggedLanes || Math.max(1, Math.round(width / LANE_M)),
-    oneway: ['yes', '-1', '1', 'true'].includes(tags.oneway ?? '') || tags.junction === 'roundabout',
+    lanes: knownLanes || usualLanes(cls, tags, width),
+    surface: readSurface(tags.surface, cls),
+    oneway: isOneway(tags),
     bridge: tags.bridge !== undefined && tags.bridge !== 'no',
     covered: (tags.tunnel ?? 'no') !== 'no' || (tags.covered ?? 'no') !== 'no',
   };
@@ -137,8 +142,9 @@ function countUses(runs: ReadonlyArray<readonly Stop[]>): Map<number, number> {
 }
 
 export function buildRoadGraph(data: OsmData, zone: Rect): RoadGraph {
+  const laneBook = laneBookOf(data);
   const roads = data.elements.flatMap((element) => {
-    const traits = element.type === 'way' ? readTraits(element) : null;
+    const traits = element.type === 'way' ? readTraits(element, laneBook) : null;
     return traits ? clipWay(element as OsmWay, zone).map((run) => ({ traits, run })) : [];
   });
   const uses = countUses(roads.map(({ run }) => run));

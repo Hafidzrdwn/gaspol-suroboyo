@@ -8,6 +8,12 @@ export const lerpPoint = (a: Point, b: Point, t: number): Point => [
 ];
 export const inRect = ([x, y]: Point, r: Rect) => x >= r.minX && x <= r.maxX && y >= r.minY && y <= r.maxY;
 
+/** Selisih dua arah garis, 0 sampai 90 derajat. Berlawanan arah dianggap sejajar. */
+export function axisGap(a: number, b: number): number {
+  const turn = Math.abs(a - b) % Math.PI;
+  return Math.min(turn, Math.PI - turn);
+}
+
 export function rectOf(points: readonly Point[], margin = 0): Rect {
   const rect = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   for (const [x, y] of points) {

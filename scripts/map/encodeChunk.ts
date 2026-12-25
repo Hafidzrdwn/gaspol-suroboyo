@@ -50,6 +50,7 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
     normal: writer.add(Int8Array.from(mesh.normal, (n) => Math.round(n * 127))),
     tint: writer.add(Uint8Array.from(mesh.tint)),
     facade: mesh.facade.length > 0 ? writer.add(Uint16Array.from(mesh.facade)) : null,
+    way: mesh.way.length > 0 ? writer.add(Uint16Array.from(mesh.way)) : null,
     index: writer.add(Uint32Array.from(mesh.index)),
   }));
   const props = [...draft.props].map(([kind, values]) => ({

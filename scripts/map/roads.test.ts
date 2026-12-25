@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { FIXTURE, FIXTURE_AREA } from './fixture';
 import { mainGraphShare } from './junctions';
+import type { OsmElement } from './osm';
 import { projectBounds } from './project';
 import { buildRoadGraph } from './roads';
 
@@ -23,6 +24,19 @@ test('jalan yang terpotong batas petak tersambung lewat ID yang sama', () => {
   const cuts = [...west.nodes.keys()].filter((id) => id < 0);
   expect(cuts).toHaveLength(1);
   expect(east.nodes.get(cuts[0]!)).toEqual(west.nodes.get(cuts[0]!));
+});
+
+test('lajur tanpa tag mengikuti ruas bernama sama, lalu bawaan kelasnya', () => {
+  const [east, north] = FIXTURE.elements as [OsmElement, OsmElement];
+  const { lanes: _, ...untagged } = east.tags!;
+  const elements = [
+    { ...east, tags: { ...untagged, lanes: '5', oneway: 'yes' } },
+    { ...north, tags: { ...untagged, oneway: 'yes' } },
+  ];
+  const lanesOf = (parts: OsmElement[]) =>
+    buildRoadGraph({ ...FIXTURE, elements: parts }, zone).edges.map(({ lanes }) => lanes);
+  expect(new Set(lanesOf(elements))).toEqual(new Set([5]));
+  expect(new Set(lanesOf(elements.slice(1)))).toEqual(new Set([3]));
 });
 
 test('lebar satu lajur di jalan besar dihitung ulang dari jumlah lajur', () => {

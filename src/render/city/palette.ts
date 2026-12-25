@@ -22,6 +22,12 @@ const PALETTE_HEX = [
   '#C44F42',
   '#4F7F45',
   '#6E9A4C',
+  '#8E8B82',
+  '#8A7F76',
+  '#C4AD90',
+  '#8C4B42',
+  '#F2F2EE',
+  '#A8A59C',
 ] as const;
 
 export const PALETTE = PALETTE_HEX.map((hex) => new Color(hex));

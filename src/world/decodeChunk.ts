@@ -18,6 +18,7 @@ export interface DecodedMesh {
   normal: Int8Array;
   tint: Uint8Array;
   facade: Uint16Array | null;
+  way: Uint16Array | null;
   index: Uint32Array;
 }
 
@@ -66,6 +67,7 @@ export async function decodeChunk(compressed: BlobPart): Promise<DecodedChunk> {
       normal: new Int8Array(...at(mesh.normal)),
       tint: new Uint8Array(...at(mesh.tint)),
       facade: mesh.facade && new Uint16Array(...at(mesh.facade)),
+      way: mesh.way && new Uint16Array(...at(mesh.way)),
       index: new Uint32Array(...at(mesh.index)),
     })),
     props: header.props.map(({ kind, instances }) => ({ kind, instances: readFloats(file, instances) })),

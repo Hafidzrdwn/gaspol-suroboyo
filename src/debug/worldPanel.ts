@@ -48,6 +48,7 @@ export function addWorldControls(gui: GUI, { view, scene, graphics }: Drive): vo
   folder.add(effects, 'haze').name('2 Kabut');
   folder.add(effects, 'grounding').name('3 Dinding menapak');
   folder.add(effects, 'asphalt').name('4 Tekstur aspal');
+  folder.add(scene, 'surfacesMs').name('Tekstur (ms)').listen().disable();
   folder.add(effects, 'sheen').name('5 Pantulan');
   folder.add(effects, 'sway').name('6 Pohon bergoyang');
   folder

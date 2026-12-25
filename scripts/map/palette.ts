@@ -9,6 +9,12 @@ export const TINT = {
   roofs: [12, 13, 14],
   accents: [15, 16, 17],
   park: 19,
+  concrete: 20,
+  paving: 21,
+  patternedTiles: 22,
+  redAsphalt: 23,
+  stripedKerb: 24,
+  kerb: 25,
 } as const;
 
 /** Tinggi bidang datar terhadap aspal, dalam meter. Selisihnya mencegah kedipan. */
@@ -18,6 +24,7 @@ export const LEVEL_M = {
   water: -0.04,
   sidewalk: -0.02,
   road: 0,
+  redBox: 0.01,
   marking: 0.02,
 } as const;
 

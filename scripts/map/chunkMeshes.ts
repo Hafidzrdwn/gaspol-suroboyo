@@ -1,4 +1,5 @@
 import { chunkCenter, chunkCoord, type MeshLayer, type PropKind } from '../../src/world/mapFormat';
+import { LATERAL_ZERO } from '../../src/world/roadTraits';
 import type { Point } from './project';
 
 export type Vec3 = readonly [x: number, y: number, z: number];
@@ -8,6 +9,7 @@ export interface MeshDraft {
   normal: number[];
   tint: number[];
   facade: number[];
+  way: number[];
   index: number[];
 }
 
@@ -26,8 +28,11 @@ export interface Face {
   tint: number;
   /** Jarak sepanjang dinding (dm) tiap titik dan benih jendela. */
   facade?: { along: readonly number[]; seed: number };
+  /** Empat angka per titik untuk jalan, trotoar, dan kerb. */
+  way?: readonly number[];
 }
 
+const WAY_LAYERS: ReadonlySet<MeshLayer> = new Set(['road', 'sidewalk', 'kerb']);
 const UP: Vec3 = [0, 0, 1];
 const QUAD = [0, 1, 2, 0, 2, 3];
 
@@ -49,7 +54,7 @@ export class ChunkMeshes {
     const chunk = this.chunkAt(anchor);
     let mesh = chunk.layers.get(face.layer);
     if (!mesh) {
-      mesh = { position: [], normal: [], tint: [], facade: [], index: [] };
+      mesh = { position: [], normal: [], tint: [], facade: [], way: [], index: [] };
       chunk.layers.set(face.layer, mesh);
     }
     const base = mesh.tint.length;
@@ -59,16 +64,25 @@ export class ChunkMeshes {
       mesh.tint.push(face.tint);
       if (face.layer === 'building') mesh.facade.push(face.facade?.along[i] ?? 0, face.facade?.seed ?? 0);
     });
+    if (WAY_LAYERS.has(face.layer)) {
+      mesh.way.push(...(face.way ?? face.vertices.flatMap(() => [LATERAL_ZERO, 0, 0, 0])));
+    }
     for (const i of face.index) mesh.index.push(base + i);
   }
 
   /** Bidang datar segi empat berlawanan jarum jam. */
-  addFlatQuad(layer: MeshLayer, corners: readonly Point[], z: number, tint: number): void {
+  addFlatQuad(
+    layer: MeshLayer,
+    corners: readonly Point[],
+    z: number,
+    tint: number,
+    way?: readonly number[],
+  ): void {
     const center: Point = [
       corners.reduce((sum, [x]) => sum + x, 0) / corners.length,
       corners.reduce((sum, [, y]) => sum + y, 0) / corners.length,
     ];
-    this.addFlat(center, layer, corners, QUAD, z, tint);
+    this.addFlat(center, layer, corners, QUAD, z, tint, way);
   }
 
   addFlat(
@@ -78,8 +92,10 @@ export class ChunkMeshes {
     index: readonly number[],
     z: number,
     tint: number,
+    way?: readonly number[],
   ): void {
-    this.addFace(anchor, { layer, vertices: points.map(([x, y]) => [x, y, z]), index, normal: UP, tint });
+    const vertices = points.map(([x, y]): Vec3 => [x, y, z]);
+    this.addFace(anchor, { layer, vertices, index, normal: UP, tint, way });
   }
 
   addProp(kind: PropKind, [x, y]: Point, yaw: number, scale: number): void {

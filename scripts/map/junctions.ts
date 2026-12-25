@@ -1,4 +1,4 @@
-import { distance, distanceToSegment, rectOf } from './geometry';
+import { axisGap, distance, distanceToSegment, rectOf } from './geometry';
 import type { Point } from './project';
 import type { RoadEdge, RoadGraph } from './roads';
 import { SpatialIndex } from './spatialIndex';
@@ -44,6 +44,11 @@ export function mainGraphShare(graph: RoadGraph): number {
   return total === 0 ? 0 : Math.max(...groups) / total;
 }
 
+/** Setengah lebar jalan terlebar. */
+const CROSS_SEARCH_M = 12;
+/** Di bawah sudut ini dua jalan dianggap menyatu, bukan melintang. */
+const CROSSING_RAD = (25 * Math.PI) / 180;
+
 export interface RoadSegment {
   a: Point;
   b: Point;
@@ -73,6 +78,32 @@ export class RoadIndex {
       best = Math.min(best, distanceToSegment(p, a, b) - edge.width / 2);
     }
     return best;
+  }
+
+  /** Benar kalau titik berada di aspal jalan lain yang melintang dan diterima `accept`. */
+  crosses(
+    p: Point,
+    heading: number,
+    own: RoadEdge,
+    accept: (edge: RoadEdge) => boolean = () => true,
+  ): boolean {
+    for (const { a, b, edge } of this.near([p], CROSS_SEARCH_M)) {
+      if (edge === own || distanceToSegment(p, a, b) > edge.width / 2 || !accept(edge)) continue;
+      if (axisGap(Math.atan2(b[1] - a[1], b[0] - a[0]), heading) > CROSSING_RAD) return true;
+    }
+    return false;
+  }
+
+  /** Benar kalau titik lebih dari `margin` meter di dalam aspal, tanpa menghitung lengkung di ujung ruas. */
+  isInside(p: Point, margin: number, accept: (edge: RoadEdge) => boolean): boolean {
+    for (const { a, b, edge } of this.near([p], CROSS_SEARCH_M)) {
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const length = Math.hypot(dx, dy) || 1;
+      const ahead = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length;
+      const aside = Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / length;
+      if (ahead > 0 && ahead < length && aside < edge.width / 2 - margin && accept(edge)) return true;
+    }
+    return false;
   }
 
   nearest(p: Point, radius: number, accept: (edge: RoadEdge) => boolean = () => true): RoadSegment | null {

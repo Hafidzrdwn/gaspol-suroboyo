@@ -1,11 +1,11 @@
 import type { PropKind } from '../../src/world/mapFormat';
+import { hasSidewalk } from '../../src/world/roadTraits';
 import type { ChunkMeshes } from './chunkMeshes';
 import { type FreeSpot, freeSpotCheck, type OpenLand, Spacing } from './freeSpot';
 import { distance, hash01, insideRings, lerpPoint, signedArea } from './geometry';
 import type { OsmData } from './osm';
 import { centerOf } from './osm';
 import type { Point } from './project';
-import { hasSidewalk } from './roadMesh';
 import type { RoadEdge, RoadGraph } from './roads';
 import type { FlatArea } from './water';
 
@@ -94,7 +94,7 @@ class PropPlacer {
 }
 
 function addRoadside(edge: RoadEdge, placer: PropPlacer): void {
-  if (!hasSidewalk(edge)) return;
+  if (!hasSidewalk(edge.cls)) return;
   alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw));
   if (!GREEN.has(edge.cls)) return;
   const kind = edge.cls === 'trunk' || edge.cls === 'primary' ? 'palm' : 'tree';

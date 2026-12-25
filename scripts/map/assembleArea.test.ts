@@ -26,7 +26,9 @@ test('fixture menjadi chunk yang utuh', async () => {
   const files = [...build.files].filter(([name]) => name.startsWith('c_'));
   const chunks = await Promise.all(files.map(([, bytes]) => decodeChunk(bytes as Uint8Array<ArrayBuffer>)));
   const layers = new Set(chunks.flatMap(({ meshes }) => meshes.map(({ layer }) => layer)));
-  expect(layers).toEqual(new Set(['ground', 'water', 'road', 'sidewalk', 'marking', 'building', 'roof']));
+  expect(layers).toEqual(
+    new Set(['ground', 'water', 'road', 'sidewalk', 'kerb', 'marking', 'building', 'roof']),
+  );
 });
 
 test('jembatan berpagar, jalannya tetap terbuka, dan titik mulai di lajur kiri', () => {

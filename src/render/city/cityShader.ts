@@ -1,7 +1,10 @@
-import { CELL_SCALE, LATERAL_ZERO } from './packChunk';
+import { LATERAL_ZERO } from '../../world/roadTraits';
+import { CELL_SCALE, LOOK_STEP, RANK_STEP } from './packChunk';
 import { PALETTE } from './palette';
+import { LOOK, ROAD_HEAD, UNPACK_TRAITS } from './roadShader';
 
-const KIND = { plain: '0.0', wall: '1.0', road: '2.0' } as const;
+/** Selisih kedalaman antar urutan tumpuk, sekitar empat langkah kedalaman 24 bit. */
+const DEPTH_PER_RANK = '5e-7';
 
 export const VERTEX_HEAD = /* glsl */ `
 attribute vec4 detail;
@@ -9,16 +12,23 @@ uniform vec3 uPalette[${PALETTE.length}];
 varying vec3 vTone;
 varying vec3 vPlace;
 varying vec4 vDetail;
+varying vec4 vRoad;
 `;
 
 export const VERTEX_BODY = /* glsl */ `
 #include <begin_vertex>
-vTone = uPalette[int(detail.z)];
+float look = mod(floor(detail.z / ${LOOK_STEP}.0), ${RANK_STEP / LOOK_STEP}.0);
+vTone = uPalette[int(mod(detail.z, ${LOOK_STEP}.0))];
 vPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;
-if (detail.w > 0.5) vDetail = vec4(detail.xy / ${CELL_SCALE}.0, detail.w / 65536.0, ${KIND.wall});
-else if (detail.z < 0.5 && detail.y > 0.5)
-  vDetail = vec4((detail.x - ${LATERAL_ZERO}.0) * 0.01, detail.y * 0.01, 0.0, ${KIND.road});
-else vDetail = vec4(0.0, 0.0, 0.0, detail.z < 0.5 ? ${KIND.road} : ${KIND.plain});
+if (look > 0.5 && look < 1.5) vDetail = vec4(detail.xy / ${CELL_SCALE}.0, detail.w / 65536.0, look);
+else vDetail = vec4((detail.x - ${LATERAL_ZERO}.0) * 0.01, detail.y * 0.01, 0.0, look);
+${UNPACK_TRAITS}
+`;
+
+/** Permukaan jalan yang saling menindih diurutkan lewat kedalaman, bukan ketinggian. */
+export const VERTEX_DEPTH = /* glsl */ `
+#include <project_vertex>
+gl_Position.z -= floor(detail.z / ${RANK_STEP}.0) * ${DEPTH_PER_RANK} * gl_Position.w;
 `;
 
 export const FRAGMENT_HEAD = /* glsl */ `
@@ -40,6 +50,7 @@ struct CitySurface {
   vec3 glow;
   float glass;
   float gloss;
+  vec2 bump;
 };
 
 float hash21(vec2 p) {
@@ -86,28 +97,7 @@ void paintWall(inout CitySurface city, vec2 cells, vec2 blur, float seed) {
   city.glass = mix(0.24 * hasWindow, isGlass * mask, sharp);
 }
 
-// Tambalan, jalur ban, noda oli, dan butiran.
-void paintAsphalt(inout CitySurface city, vec2 place, vec2 lane, float distanceToEye) {
-  float near = 1.0 - smoothstep(25.0, 90.0, distanceToEye);
-  float wear = softNoise(place * 0.07);
-  float shade = 0.92 + 0.16 * wear;
-  shade *= 1.0 - 0.13 * smoothstep(0.7, 0.73, softNoise(place * 0.19 + 41.0));
-  if (lane.y > 1.5) {
-    float lanes = max(1.0, floor(lane.y / 1.6 + 0.5));
-    float inLane = (fract((lane.x + lane.y) / (2.0 * lane.y) * lanes) - 0.5) * (2.0 * lane.y / lanes);
-    float track = exp(-pow((abs(inLane) - 0.72) * 4.2, 2.0));
-    shade *= 1.0 - 0.09 * track * near * (0.5 + softNoise(place * 0.31));
-  }
-  vec2 spotCell = floor(place / 5.0);
-  vec2 spot = vec2(hash21(spotCell), hash21(spotCell + 17.0)) * 3.6 + 0.7;
-  float size = 0.15 + 0.4 * hash21(spotCell + 5.0);
-  float oil = step(0.82, hash21(spotCell + 9.0));
-  shade *= 1.0 - 0.3 * oil * near * (1.0 - smoothstep(size * 0.4, size, distance(place - spotCell * 5.0, spot)));
-  shade *= 1.0 + 0.16 * (hash21(floor(place * 22.0)) - 0.5) * (1.0 - smoothstep(6.0, 28.0, distanceToEye));
-  city.tone *= shade;
-  city.gloss = 0.6 + 0.4 * wear;
-}
-
+${ROAD_HEAD}
 // Tepi luar peta bayangan memudar, jadi batasnya tidak terlihat bergeser bersama pemain.
 float shadowFade(vec4 coord) {
   vec2 fromCenter = abs(coord.xy * 2.0 - 1.0);
@@ -117,16 +107,22 @@ float shadowFade(vec4 coord) {
 
 export const FRAGMENT_COLOR = /* glsl */ `
 #include <color_fragment>
-vec2 cellBlur = fwidth(vDetail.xy);
-CitySurface city = CitySurface(vTone, vec3(0.0), 0.0, 0.0);
-if (vDetail.w > 1.5) {
-  city.gloss = 0.8;
-  if (uAsphalt > 0.5) paintAsphalt(city, vPlace.xz, vDetail.xy, length(vViewPosition));
+Spot place = Spot(vPlace.xz, dFdx(vPlace.xz), dFdy(vPlace.xz));
+Spot way = Spot(vDetail.xy, dFdx(vDetail.xy), dFdy(vDetail.xy));
+CitySurface city = CitySurface(vTone, vec3(0.0), 0.0, 0.0, vec2(0.0));
+if (vDetail.w > ${LOOK.wall}.5) {
+  if (uAsphalt > 0.5) paintGround(city, vDetail.w, place, way, vPlace.y);
 } else if (vDetail.w > 0.5) {
-  paintWall(city, vDetail.xy, cellBlur, vDetail.z);
+  paintWall(city, vDetail.xy, abs(way.dx) + abs(way.dy), vDetail.z);
   city.tone *= 1.0 - 0.42 * uGrounding * (1.0 - smoothstep(0.0, 1.5, vPlace.y));
 }
 diffuseColor.rgb *= city.tone;
+`;
+
+/** Butir permukaan membelokkan cahaya. Hanya untuk bidang datar. */
+export const FRAGMENT_NORMAL = /* glsl */ `
+#include <normal_fragment_maps>
+normal = normalize(normal + (viewMatrix * vec4(city.bump.x, 0.0, city.bump.y, 0.0)).xyz);
 `;
 
 // Pantulan memakai warna langit di arah pantul, tanpa menggambar ulang dunia.

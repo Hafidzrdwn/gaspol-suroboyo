@@ -1,4 +1,4 @@
-import { chunkFile, MAP_FORMAT_VERSION, type MapManifest, type SignalPole } from '../../src/world/mapFormat';
+import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
 import type { Area } from './areas';
 import { addBuilding } from './buildingMesh';
 import { type Building, blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
@@ -13,10 +13,12 @@ import {
   type Wall,
 } from './colliders';
 import { signalCrossings } from './crossings';
+import { addCrossMarks } from './crossMarks';
 import { encodeChunk } from './encodeChunk';
 import { encodeColliders, encodeGraph } from './encodeNetwork';
 import { freeSpotCheck } from './freeSpot';
 import { RoadIndex } from './junctions';
+import { addKerbs } from './kerbs';
 import {
   isLandmarkFootprint,
   type LandmarkEntry,
@@ -26,6 +28,7 @@ import {
   resolveStart,
   type StartEntry,
 } from './landmarks';
+import { addLaneLines } from './laneLines';
 import { centerOf, type OsmData } from './osm';
 import { LEVEL_M, TINT } from './palette';
 import { growBounds, projectBounds, type Rect } from './project';
@@ -115,25 +118,29 @@ function readWorld(input: AreaInput): World {
 }
 
 function buildMeshes(
-  data: OsmData,
+  { data, signalData }: AreaInput,
   world: World,
   barriers: readonly Wall[],
-  poles: SignalPole[],
+  signals: readonly PlacedSignal[],
 ): ChunkMeshes {
   const out = new ChunkMeshes();
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
   for (const pool of world.water) addFlatArea(out, 'water', pool, LEVEL_M.water, TINT.water);
   addRoads(out, world.graph);
+  addKerbs(out, world.graph, world.roads);
+  const reserved = addCrossMarks(out, signals, signalData, world.roads);
+  addLaneLines(out, world.graph, world.roads, reserved);
   for (const building of world.buildings) addBuilding(out, building, world.roads);
   for (const barrier of barriers) addBarrier(out, barrier);
-  addProps(out, { data, poles: poles.map(({ x, y }) => [x, y]), ...world });
+  addProps(out, { data, poles: polesOf(signals).map(({ x, y }) => [x, y]), ...world });
   return out;
 }
 
 function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
   const mapped = signalData?.elements.filter(({ tags }) => tags?.highway === 'traffic_signals').map(centerOf);
-  return placeSignals(signalCrossings(world.graph, mapped ?? null), freeSpotCheck(world));
+  const site = { isFree: freeSpotCheck(world), roads: world.roads };
+  return placeSignals(signalCrossings(world.graph, mapped ?? null), site);
 }
 
 export function assembleArea(input: AreaInput): AreaBuild {
@@ -142,7 +149,7 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const bounds = projectBounds(input.area.bounds);
   const { walls, seams, visible } = collectWalls(input, world, roads);
   const signals = findSignals(input, world);
-  const chunks = [...buildMeshes(input.data, world, visible, polesOf(signals)).chunks.values()];
+  const chunks = [...buildMeshes(input, world, visible, signals).chunks.values()];
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
   files.set('graph.gspl', encodeGraph(world.graph, signals));
   files.set('colliders.gspl', encodeColliders(walls, seams));

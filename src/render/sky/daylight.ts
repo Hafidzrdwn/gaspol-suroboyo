@@ -34,6 +34,8 @@ export class Daylight {
   readonly sky = new HemisphereLight(WHITE, GROUND_BOUNCE);
   readonly toLight = new Vector3();
   readonly effects = allEffects();
+  /** Lama membuat tekstur permukaan, untuk panel debug. */
+  surfacesMs = 0;
   /** 0 mati, 1 menyala: lampu jalan, jendela, dan kendaraan. */
   lamps = 0;
   protected quality = QUALITY.high;

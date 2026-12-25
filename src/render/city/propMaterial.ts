@@ -81,7 +81,8 @@ export const createPoolMaterial = ({ uLamps, uFogFar }: PropUniforms) =>
     depthWrite: false,
   });
 
-const POOL = { centerX: 2.6, height: 0.06, halfAcrossM: 6, halfAlongM: 9.5 } as const;
+/** Sedikit di atas trotoar yang ditinggikan. */
+const POOL = { centerX: 2.6, height: 0.15, halfAcrossM: 6, halfAlongM: 9.5 } as const;
 
 /** Bidang datar di bawah lampu, memanjang searah jalan. */
 export function createPoolShape(): BufferGeometry {

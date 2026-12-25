@@ -21,6 +21,8 @@ export interface DriveWorld {
   solids?: SolidGrid;
   start: Pose;
   surfaceAt(x: number, y: number): Surface;
+  /** Tinggi tanah untuk tampilan, misalnya trotoar. Tidak memengaruhi fisika. */
+  heightAt?(x: number, y: number): number;
   /** Tempat aman terdekat saat pemain menekan pulihkan. */
   recover(from: Pose): Pose;
   /** Dipanggil tiap frame dengan posisi pemain dan jam sim, untuk memperbarui dunia di sekitarnya. */

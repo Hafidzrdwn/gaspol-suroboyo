@@ -8,7 +8,9 @@ import { chunkMatrix } from '../coords';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { Daylight } from '../sky/daylight';
+import { createBlankSurfaces, createSurfaces } from '../textures/surfaceTexture';
 import { type CityUniforms, createCityMaterial } from './cityMaterial';
+import { openDriveways } from './driveways';
 import { packChunk } from './packChunk';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
@@ -30,6 +32,7 @@ export class CityScene extends Daylight {
     uSkyBottom: { value: this.colors.bottom },
     uLight: { value: this.colors.light },
     uToLight: { value: this.toLight },
+    uSurfaces: { value: createBlankSurfaces() },
     uTime: { value: 0 },
     uSway: { value: 1 },
     uFogFar: { value: 1 },
@@ -40,6 +43,8 @@ export class CityScene extends Daylight {
   private readonly props: PropField;
   private readonly signals: SignalField;
   private seconds = 0;
+  private hasSurfaces = false;
+  private sites: readonly Site[] = [];
   private siteMeshes: InstancedMesh[] = [];
 
   constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid) {
@@ -47,6 +52,14 @@ export class CityScene extends Daylight {
     this.solids = solids;
     this.props = new PropField(this.scene, this.uniforms, solids);
     this.signals = new SignalField(this.scene, this.props.solid, solids, lights);
+    void this.loadSurfaces();
+  }
+
+  private async loadSurfaces(): Promise<void> {
+    const { texture, tookMs } = await createSurfaces();
+    this.uniforms.uSurfaces.value = texture;
+    this.hasSurfaces = true;
+    this.surfacesMs = Math.round(tookMs);
   }
 
   /** Jam sim untuk giliran lampu merah. */
@@ -61,12 +74,13 @@ export class CityScene extends Daylight {
 
   /** SPBU dan bengkel. Dipanggil sebelum chunk pertama, supaya petaknya bersih dari pohon. */
   addSites(sites: readonly Site[]): void {
+    this.sites = sites;
     this.siteMeshes = addSiteMeshes(this.scene, sites, this.props.solid);
     this.props.isTaken = (x, y) => sites.some((site) => isInSite(site, x, y, TREE_REACH_M));
   }
 
   add(key: string, chunk: DecodedChunk): void {
-    const { position, normal, detail, index } = packChunk(chunk);
+    const { position, normal, detail, index } = packChunk(this.withDriveways(chunk));
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(position, 4));
     geometry.setAttribute('normal', new BufferAttribute(normal, 4, true));
@@ -82,6 +96,15 @@ export class CityScene extends Daylight {
     this.props.add(key, chunk);
   }
 
+  /** Trotoar tinggi dipotong di depan SPBU dan bengkel. */
+  private withDriveways(chunk: DecodedChunk): DecodedChunk {
+    const [cx, cy] = [chunkCenter(chunk.cx), chunkCenter(chunk.cy)];
+    const near = this.sites.filter(({ x, y }) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < CHUNK_SIZE_M);
+    if (near.length === 0) return chunk;
+    const isOpen = (x: number, y: number) => near.some((site) => isInSite(site, cx + x / 100, cy + y / 100));
+    return { ...chunk, meshes: chunk.meshes.map((mesh) => openDriveways(mesh, isOpen)) };
+  }
+
   remove(key: string): void {
     const mesh = this.meshes.get(key);
     if (!mesh) return;
@@ -95,7 +118,7 @@ export class CityScene extends Daylight {
     super.update(camera, focus, dt);
     const { uniforms, effects, quality } = this;
     uniforms.uGrounding.value = Number(effects.grounding);
-    uniforms.uAsphalt.value = Number(effects.asphalt);
+    uniforms.uAsphalt.value = Number(effects.asphalt && this.hasSurfaces);
     uniforms.uSheen.value = Number(effects.sheen && quality.sheen);
     uniforms.uSway.value = Number(effects.sway && quality.sway);
     uniforms.uLamps.value = this.lamps;
