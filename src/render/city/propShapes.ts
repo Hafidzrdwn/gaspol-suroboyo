@@ -2,7 +2,19 @@ import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidProps';
 import { box, rod } from '../vehicles/shapes';
+import {
+  barrier,
+  bench,
+  bin,
+  bollard,
+  gardenLamp,
+  planter,
+  stickCone,
+  utilityPole,
+  waterBarrier,
+} from './furnitureShapes';
 import { flag, roadSign } from './postShapes';
+import { becak, cart, parkedBike, tent } from './stallShapes';
 
 const POLE = '#5d666d';
 const LAMP = '#fff1cf';
@@ -33,7 +45,9 @@ const streetLamp = () => [
   painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
 ];
 
-const cone = () => [
+const cone = (form: number) => (form === 1 ? stickCone() : pointedCone());
+
+const pointedCone = () => [
   painted(box([0.38, 0.04, 0.38], [0, 0.02, 0]), '#2b2f33'),
   painted(rod([0, 0.04, 0], [0, 0.34, 0], 0.15, 0.092, 8), '#e8662a'),
   painted(rod([0, 0.34, 0], [0, 0.48, 0], 0.092, 0.066, 8), '#f4efe6'),
@@ -45,6 +59,18 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   cone,
   roadSign,
   flag,
+  bench,
+  gardenLamp,
+  bin,
+  planter,
+  bollard,
+  barrier,
+  waterBarrier,
+  utilityPole,
+  cart,
+  tent,
+  becak,
+  parkedBike,
 };
 
 /** `null` untuk jenis yang digambar di tempat lain. */

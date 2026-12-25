@@ -19,14 +19,15 @@ export type FreeSpot = (p: Point, wallGap: number, roadGap: number) => boolean;
 
 /** Mencatat letak benda yang sudah dipasang, supaya yang berikutnya tidak menimpanya. */
 export class Spacing {
-  private readonly placed = new SpatialIndex<Point>();
+  private readonly placed = new SpatialIndex<{ at: Point; radius: number }>();
 
   isApart(p: Point, gap: number): boolean {
-    return ![...this.placed.near(rectOf([p], gap))].some((other) => distance(p, other) < gap);
+    return ![...this.placed.near(rectOf([p], gap))].some(({ at, radius }) => distance(p, at) < gap + radius);
   }
 
-  add(p: Point): void {
-    this.placed.add(rectOf([p]), p);
+  /** `radius` ruang tambahan di sekeliling benda besar. */
+  add(p: Point, radius = 0): void {
+    this.placed.add(rectOf([p], radius), { at: p, radius });
   }
 }
 

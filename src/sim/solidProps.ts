@@ -14,7 +14,19 @@ export type SolidKind =
   | 'cone'
   | 'roadSign'
   | 'signPole'
-  | 'flag';
+  | 'flag'
+  | 'bench'
+  | 'gardenLamp'
+  | 'bin'
+  | 'planter'
+  | 'bollard'
+  | 'barrier'
+  | 'waterBarrier'
+  | 'utilityPole'
+  | 'cart'
+  | 'tent'
+  | 'becak'
+  | 'parkedBike';
 
 /** Jatuh atau terpental searah `heading`. */
 export interface Knock {
@@ -58,6 +70,18 @@ export const SOLID_RULES: Record<SolidKind, SolidRule> = {
   /** Tiang palang iklan pada skala 1. Tiang spanduk dan papan penunjuk memakai skala kecil. */
   signPole: { radiusM: 0.3, toppleNs: Number.POSITIVE_INFINITY },
   flag: { radiusM: 0.05, toppleNs: 1200 },
+  bench: { radiusM: 0.55, toppleNs: 4500 },
+  gardenLamp: { radiusM: 0.1, toppleNs: 5000 },
+  bin: { radiusM: 0.4, toppleNs: 1400 },
+  planter: { radiusM: 0.4, toppleNs: 6000 },
+  bollard: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  barrier: { radiusM: 0.5, toppleNs: Number.POSITIVE_INFINITY },
+  waterBarrier: { radiusM: 0.5, toppleNs: 1600 },
+  utilityPole: { radiusM: 0.17, toppleNs: Number.POSITIVE_INFINITY },
+  cart: { radiusM: 0.65, toppleNs: 2200 },
+  tent: { radiusM: 1.1, toppleNs: 3000 },
+  becak: { radiusM: 0.65, toppleNs: 1800 },
+  parkedBike: { radiusM: 0.42, toppleNs: 1500 },
 };
 const CELL_M = 16;
 /** Selesai bergerak, tinggal tergeletak. */

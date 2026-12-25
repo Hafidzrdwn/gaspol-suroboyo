@@ -11,6 +11,8 @@ export interface Quality {
   treeSimpleM: number;
   /** Kanopi, lis, AC, dan tandon digambar untuk chunk sedekat ini. */
   partsM: number;
+  /** Bangku, pot, gerobak, dan benda setinggi orang digambar sampai sejauh ini. */
+  propsM: number;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
   sway: boolean;
@@ -26,6 +28,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeFullM: 25,
     treeSimpleM: 60,
     partsM: 30,
+    propsM: 60,
     sheen: false,
     sway: false,
     particles: 20,
@@ -38,6 +41,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeFullM: 45,
     treeSimpleM: 110,
     partsM: 90,
+    propsM: 100,
     sheen: true,
     sway: true,
     particles: 40,
@@ -50,6 +54,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeFullM: 80,
     treeSimpleM: 180,
     partsM: 200,
+    propsM: 170,
     sheen: true,
     sway: true,
     particles: 60,

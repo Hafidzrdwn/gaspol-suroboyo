@@ -20,3 +20,4 @@ dist/
 
 # Video acuan milik orang lain, hanya disimpan lokal
 /references/
+__pycache__/

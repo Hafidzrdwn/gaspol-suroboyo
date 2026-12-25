@@ -17,6 +17,19 @@ const NEIGHBOR_M = 24;
 const TWIN_M = 15;
 const BLOOM_SHARE = 0.15;
 
+/** Ruang tambahan untuk benda yang jauh lebih besar daripada tiang, dalam meter. */
+const BULK_M: Partial<Record<PropKind, number>> = {
+  tent: 1.6,
+  cart: 0.5,
+  becak: 0.6,
+  bench: 0.35,
+  bin: 0.2,
+  barrier: 0.3,
+  waterBarrier: 0.3,
+  planter: 0.15,
+};
+const bulkOf = (kind: PropKind | undefined) => (kind && BULK_M[kind]) ?? 0;
+
 interface Planting {
   /** Jarak batang ke dinding dan ke pohon lain, dalam meter. */
   wallM: number;
@@ -73,12 +86,13 @@ export class PropPlacer {
     if (this.all.isApart(p, CONE_SPACING_M) && this.isFree(p, 0.4, roadGap)) this.put('cone', 0, p, 0, 1);
   }
 
-  canStand(p: Point, roadGap: number, wallGap = 0.2): boolean {
-    return this.all.isApart(p, CLEAR_OF_POST_M) && this.isFree(p, wallGap, roadGap);
+  /** `kind` hanya perlu disebut untuk benda besar. */
+  canStand(p: Point, roadGap: number, wallGap = 0.2, kind?: PropKind): boolean {
+    return this.all.isApart(p, CLEAR_OF_POST_M + bulkOf(kind)) && this.isFree(p, wallGap, roadGap);
   }
 
-  /** Tiang papan, rambu, dan umbul-umbul. Letaknya sudah diperiksa `canStand`. */
-  stand(kind: 'roadSign' | 'signPole' | 'flag', form: number, p: Point, yaw: number, scale = 1): void {
+  /** Letaknya sudah diperiksa `canStand`. */
+  stand(kind: PropKind, form: number, p: Point, yaw: number, scale = 1): void {
     this.put(kind, form, p, yaw, scale);
   }
 
@@ -136,6 +150,6 @@ export class PropPlacer {
 
   private put(kind: PropKind, form: number, p: Point, yaw: number, scale: number): void {
     this.out.addProp({ kind, form }, p, yaw, scale);
-    this.all.add(p);
+    this.all.add(p, bulkOf(kind));
   }
 }

@@ -2,7 +2,9 @@ import { hasSidewalk } from '../../src/world/roadTraits';
 import { AdvertPlacer } from './adverts';
 import type { ChunkMeshes } from './chunkMeshes';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
+import { FurniturePlacer } from './furniture';
 import { distance, hash01, lerpPoint } from './geometry';
+import { KampungPlacer } from './kampung';
 import type { OsmData } from './osm';
 import type { Point } from './project';
 import { type Planted, PropPlacer } from './propPlacer';
@@ -65,21 +67,29 @@ function addCones(edge: RoadEdge, placer: PropPlacer): void {
 }
 
 /** Rambu dan papan lebih dulu, lalu iklan. Lampu jalan dan pohon mengisi sisanya. */
-function addSigns(out: ChunkMeshes, { graph, signals, names }: PropWorld, placer: PropPlacer): void {
+function addSigns(
+  out: ChunkMeshes,
+  { graph, signals, names }: PropWorld,
+  placer: PropPlacer,
+  kampung: KampungPlacer,
+): void {
   const traffic = new TrafficSignPlacer(out, placer, names);
   const adverts = new AdvertPlacer(out, placer);
   for (const signal of signals) traffic.crossing(signal);
   for (const edge of graph.edges) if (BUSY.has(edge.cls)) traffic.line(edge);
+  for (const edge of graph.edges) kampung.line(edge);
   for (const edge of graph.edges) adverts.line(edge);
 }
 
 export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   const { graph, roads, parks, signals } = world;
   const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
-  const placer = new PropPlacer(out, freeSpotCheck(world), poles, world.across);
+  const isFree = freeSpotCheck(world);
+  const placer = new PropPlacer(out, isFree, poles, world.across);
   addTaggedTrees(world.data, placer);
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
-  addSigns(out, world, placer);
+  const kampung = new KampungPlacer(out, placer, isFree, graph);
+  addSigns(out, world, placer, kampung);
   for (const edge of walkable) {
     alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2));
     addMedianPlants(edge, roads, placer);
@@ -89,5 +99,9 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   parks.forEach((park, i) => {
     addParkTrees(park, i, placer);
   });
+  // Perabot mengisi ruang yang tersisa di antara tiang dan pohon.
+  const furniture = new FurniturePlacer(out, placer, roads);
+  for (const edge of graph.edges) furniture.line(edge);
+  for (const park of parks) furniture.park(park);
   return placer.planted;
 }

@@ -1,4 +1,5 @@
 import { gzipSync } from 'node:zlib';
+import { BUMP_KINDS } from '../../src/sim/roughRoad';
 import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION, SIGN_MOUNTS } from '../../src/world/mapFormat';
 import type { ChunkDraft } from './chunkMeshes';
 
@@ -63,6 +64,14 @@ const packSigns = ({ signs }: ChunkDraft) =>
     ]),
   );
 
+const packBumps = ({ bumps }: ChunkDraft) =>
+  Int16Array.from(
+    bumps.flatMap(({ x, y, yaw, halfLengthM, halfWidthM, kind }) => [
+      ...toCentimetres([x, y, Math.atan2(Math.sin(yaw), Math.cos(yaw)), halfLengthM, halfWidthM]),
+      BUMP_KINDS.indexOf(kind),
+    ]),
+  );
+
 export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const writer = new BufferWriter();
   const meshes = [...draft.layers].map(([layer, mesh]) => ({
@@ -82,6 +91,7 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const { cx, cy } = draft;
   const decks = writer.add(packDecks(draft));
   const signs = writer.add(packSigns(draft));
-  const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx, cy, meshes, props, decks, signs };
+  const bumps = writer.add(packBumps(draft));
+  const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx, cy, meshes, props, decks, signs, bumps };
   return writer.encode(header);
 }

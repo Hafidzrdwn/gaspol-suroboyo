@@ -6,6 +6,7 @@ import { addFacadeParts, type Sheets } from './facadeParts';
 import { LOOK } from './looks';
 import { PartSheet } from './partSheet';
 import { addRoofParts } from './roofParts';
+import { roughMeshes } from './roughParts';
 import { columnsOf, eachWall } from './walls';
 
 /** Satu chunk digabung menjadi satu mesh. Posisi dalam sentimeter dari pusat chunk, sumbu sim. */
@@ -45,7 +46,7 @@ function addWindows(walls: DecodedMesh, detail: Uint16Array, base: number): void
 }
 
 /** Lapisan dari peta ditambah ornamen yang dibuat saat chunk dibuka. */
-type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal' | 'sign';
+type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal' | 'sign' | 'hump' | 'hole';
 type PackMesh = Omit<DecodedMesh, 'layer'> & { layer: PackLayer };
 
 const emptySheets = () => ({ trim: new PartSheet(), metal: new PartSheet(), sign: new PartSheet() });
@@ -56,13 +57,13 @@ const toMeshes = ({ trim, metal, sign }: Sheets): PackMesh[] => [
 ];
 
 /** Mahkota menara terlihat dari jauh. Lis, kanopi, tandon, dan rangka papan hanya dari dekat. */
-function ornamentsOf({ meshes, decks, signs }: DecodedChunk): { far: PackMesh[]; near: PackMesh[] } {
+function ornamentsOf({ meshes, decks, signs, bumps }: DecodedChunk): { far: PackMesh[]; near: PackMesh[] } {
   const [far, near] = [emptySheets(), emptySheets()];
   const walls = meshes.find(({ layer }) => layer === 'building');
   if (walls) addFacadeParts(walls, near);
   addRoofParts(decks, near, far);
   addSignParts(signs, near, far);
-  return { far: toMeshes(far), near: toMeshes(near) };
+  return { far: toMeshes(far), near: [...toMeshes(near), ...roughMeshes(bumps)] };
 }
 
 const indexCount = (meshes: readonly PackMesh[]) => meshes.reduce((sum, { index }) => sum + index.length, 0);
@@ -78,6 +79,8 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
   trim: [LOOK.plaster, {}],
   metal: [LOOK.metal, {}],
   sign: [LOOK.sign, {}],
+  hump: [LOOK.kerb, {}],
+  hole: [LOOK.hole, {}],
   roof: [LOOK.metal, { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 20: LOOK.concrete }],
 };
 

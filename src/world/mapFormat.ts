@@ -1,6 +1,6 @@
 import type { TreeKind } from './treeKinds';
 
-export const MAP_FORMAT_VERSION = 6;
+export const MAP_FORMAT_VERSION = 7;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -11,8 +11,21 @@ export interface BufferRef {
 
 export type MeshLayer =
   'ground' | 'road' | 'sidewalk' | 'kerb' | 'marking' | 'water' | 'building' | 'gable' | 'roof';
-export type PropKind =
-  TreeKind | 'streetLamp' | 'bench' | 'cone' | 'stall' | 'roadSign' | 'signPole' | 'flag';
+/** Perabot trotoar, kampung, dan tepi jalan. */
+export type FurnitureKind =
+  | 'bench'
+  | 'gardenLamp'
+  | 'bin'
+  | 'planter'
+  | 'bollard'
+  | 'barrier'
+  | 'waterBarrier'
+  | 'utilityPole'
+  | 'cart'
+  | 'tent'
+  | 'becak'
+  | 'parkedBike';
+export type PropKind = TreeKind | FurnitureKind | 'streetLamp' | 'cone' | 'roadSign' | 'signPole' | 'flag';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
 export interface ChunkMesh {
@@ -41,6 +54,8 @@ export interface ChunkHeader {
   decks: BufferRef;
   /** Papan dan spanduk, `SIGN_FIELDS` angka per papan. Urutannya sama dengan `Sign`. */
   signs: BufferRef;
+  /** Polisi tidur dan lubang, `BUMP_FIELDS` angka: x, y (cm), arah (0,01 rad), setengah panjang dan lebar (cm), jenis. */
+  bumps: BufferRef;
 }
 
 /** Rambu di tiang sendiri. Urutannya menjadi `form` benda `roadSign`. */
@@ -49,12 +64,24 @@ export type PostSign = (typeof POST_SIGNS)[number];
 
 export const DECK_FIELDS = 7;
 export const SIGN_FIELDS = 9;
+export const BUMP_FIELDS = 6;
 
 /**
  * Cara papan terpasang. `board` rata di dinding, `blade` menjorok dari dinding, `banner` kain di antara
- * dua tiang, `billboard` di atas tiang besar, `guide` di lengan tiang, `flat` hanya gambarnya.
+ * dua tiang, `billboard` di atas tiang besar, `guide` di lengan tiang, `flat` hanya gambarnya, `gate` di atas gapura,
+ * `cable` dan `lights` rentangan kabel dengan `height` sebagai lengkungannya.
  */
-export const SIGN_MOUNTS = ['board', 'blade', 'banner', 'billboard', 'guide', 'flat'] as const;
+export const SIGN_MOUNTS = [
+  'board',
+  'blade',
+  'banner',
+  'billboard',
+  'guide',
+  'flat',
+  'gate',
+  'cable',
+  'lights',
+] as const;
 export type SignMount = (typeof SIGN_MOUNTS)[number];
 
 /** Letak titik tengah dan ukuran dalam meter. `yaw` arah hadap muka papan. */

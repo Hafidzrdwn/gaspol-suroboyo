@@ -29,7 +29,7 @@ float look = mod(floor(detail.z / ${LOOK_STEP}.0), ${RANK_STEP / LOOK_STEP}.0);
 vTone = uPalette[int(mod(detail.z, ${LOOK_STEP}.0))];
 vPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;
 if (look > 0.5 && look < 1.5) vDetail = vec4(detail.xy / ${CELL_SCALE}.0, detail.w, look);
-else if (look > ${LOOK.yard}.5) vDetail = vec4(detail.xy / vec2(${ATLAS.width * TEXEL_STEP}.0, ${ATLAS.height * TEXEL_STEP}.0), detail.w * 0.01, look);
+else if (look > ${LOOK.yard}.5 && look < ${LOOK.sign}.5) vDetail = vec4(detail.xy / vec2(${ATLAS.width * TEXEL_STEP}.0, ${ATLAS.height * TEXEL_STEP}.0), detail.w * 0.01, look);
 else vDetail = vec4((detail.x - ${LATERAL_ZERO}.0) * 0.01, detail.y * 0.01, 0.0, look);
 ${UNPACK_TRAITS}
 `;
@@ -103,7 +103,7 @@ vec3 placeDx = dFdx(vPlace);
 vec3 placeDy = dFdy(vPlace);
 bool isBuilt = vDetail.w > ${LOOK.grass}.5 && vDetail.w < ${LOOK.metal}.5;
 isBuilt = isBuilt || (vDetail.w > 0.5 && vDetail.w < ${LOOK.wall}.5);
-if (vDetail.w > ${LOOK.yard}.5) {
+if (vDetail.w > ${LOOK.yard}.5 && vDetail.w < ${LOOK.sign}.5) {
   paintSign(city, way, vPlace, vDetail.z);
 } else if (isBuilt) {
   vec3 outward = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);

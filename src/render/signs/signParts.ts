@@ -2,6 +2,7 @@ import { SIGN_FIELDS, SIGN_MOUNTS, type Sign, type SignMount } from '../../world
 import { artOf, BILLBOARDS, cellOf } from '../../world/signArt';
 import type { Sheets } from '../city/facadeParts';
 import type { Frame } from '../city/partSheet';
+import { hangCable, hangGate, hangLights } from './spanParts';
 
 const STEEL = 31;
 const WHITE = 29;
@@ -20,17 +21,20 @@ const GLOW: Record<SignMount, number> = {
   billboard: 75,
   guide: 14,
   flat: 0,
+  gate: 20,
+  cable: 0,
+  lights: 0,
 };
 /** Tempelan digambar di atas dinding di belakangnya. */
 const PASTED_ORDER = 24;
 
-const flipped = ({ along, out, ...at }: Frame): Frame => ({
+export const flipped = ({ along, out, ...at }: Frame): Frame => ({
   ...at,
   along: [-along[0], -along[1]],
   out: [-out[0], -out[1]],
 });
 
-interface Hung {
+export interface Hung {
   sign: Sign;
   frame: Frame;
   z: readonly [low: number, high: number];
@@ -110,6 +114,9 @@ const HANG: Record<SignMount, (hung: Hung) => void> = {
         true,
       );
   },
+  gate: hangGate,
+  cable: hangCable,
+  lights: hangLights,
   flat({ sign, frame, z, near }) {
     const u = [-sign.width / 2, sign.width / 2] as const;
     // Tulisan papan penunjuk menempel di muka papan, bukan di dinding.

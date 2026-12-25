@@ -65,10 +65,25 @@ float mullions(vec2 at, vec2 size, vec2 panes, vec2 blur) {
   return max(across, seam(toNearest(at.y, step2.y), 0.07, blur.y));
 }
 
-// Rolling door, etalase, atau toko terbuka. Tiap kotak punya nasib sendiri.
+// Pintu lipat besi khas ruko Jawa: bilah tegak bercat oranye, biru, atau hijau, dan rangka silangnya.
+vec3 foldingGate(vec2 at, vec2 blur, float chance) {
+  float pick = fract(chance * 23.0);
+  vec3 coat = mix(vec3(0.46, 0.13, 0.03), vec3(0.05, 0.15, 0.33), step(0.5, pick));
+  coat = mix(coat, vec3(0.04, 0.2, 0.13), step(0.72, pick));
+  coat = mix(coat, vec3(0.36, 0.35, 0.32), step(0.88, pick));
+  float fold = abs(fract(at.x / 0.13) - 0.5) * 2.0;
+  float shade = mix(0.5 + 0.65 * fold, 0.82, smoothstep(0.03, 0.12, blur.x));
+  float rail = seam(toNearest(at.y - 0.12, 1.05), 0.05, blur.y);
+  float grime = 0.75 + 0.35 * softNoise(vec2(at.x * 1.6, at.y * 0.7) + chance * 50.0);
+  float rust = smoothstep(0.62, 0.85, softNoise(at * vec2(2.4, 1.1) + chance * 90.0)) * (1.0 - smoothstep(0.1, 1.3, at.y));
+  return mix(coat, vec3(0.16, 0.07, 0.03), 0.7 * rust) * shade * grime * (1.0 - 0.45 * rail);
+}
+
+// Pintu lipat, rolling door, etalase, atau toko terbuka. Tiap kotak punya nasib sendiri.
 Opening shopFront(vec2 inside, vec2 at, vec2 blur, float chance, vec3 paint) {
   float slat = 0.75 + 0.35 * smoothstep(0.02, 0.07, toNearest(at.y, 0.11) + blur.y);
-  if (chance < 0.42) return Opening(0.0, paint * slat);
+  if (chance < 0.34) return Opening(0.0, foldingGate(at, blur, chance));
+  if (chance < 0.44) return Opening(0.0, paint * slat);
   float shelf = 0.5 + 0.5 * hash21(floor(vec2(at.x * 2.2, at.y * 1.6)) + floor(chance * 97.0));
   vec3 goods = mix(vec3(0.09, 0.07, 0.055), vec3(0.26, 0.2, 0.13), shelf) * (0.45 + 0.55 * inside.y);
   float isOpen = step(0.8, chance);

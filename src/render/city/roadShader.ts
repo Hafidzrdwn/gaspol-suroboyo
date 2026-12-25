@@ -1,4 +1,5 @@
 import { MAX_HOLD, MAX_TONE } from '../../world/roadTraits';
+import { HOLE_HEAD } from './holeShader';
 import { LOOK, sampleOf } from './looks';
 import { YARD_HEAD } from './yardShader';
 
@@ -150,6 +151,7 @@ void paintMarking(inout CitySurface city, Spot place) {
 }
 
 ${YARD_HEAD}
+${HOLE_HEAD}
 void paintGround(inout CitySurface city, float look, Spot place, Spot way, float height) {
   vec2 blur = abs(way.dx) + abs(way.dy);
   if (look < ${LOOK.asphalt}.5) paintAsphalt(city, place, way.at, blur);
@@ -160,6 +162,7 @@ void paintGround(inout CitySurface city, float look, Spot place, Spot way, float
   else if (look < ${LOOK.kerb}.5) paintKerb(city, way, height, blur);
   else if (look < ${LOOK.marking}.5) paintMarking(city, place);
   else if (look < ${LOOK.grass}.5) paintGrass(city, place);
-  else paintYard(city, place);
+  else if (look < ${LOOK.yard}.5) paintYard(city, place);
+  else paintHole(city, place, way.at);
 }
 `;

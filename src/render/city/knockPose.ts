@@ -1,5 +1,5 @@
 import { Matrix4 } from 'three';
-import type { Solid } from '../../sim/solidProps';
+import type { Solid, SolidKind } from '../../sim/solidProps';
 import { KERB_HEIGHT_M } from '../../world/roadTraits';
 import { knockOver, placementMatrix } from '../coords';
 
@@ -9,6 +9,20 @@ const LYING_RAD = 1.5;
 const GRAVITY = 9.81;
 const MAX_THROW_MS = 16;
 const RESTING_UP_M = 0.16;
+/** Selalu dipasang di trotoar yang ditinggikan. Bentuk untuk kampung dan taman sudah diturunkan sendiri. */
+const ON_SIDEWALK: ReadonlySet<SolidKind> = new Set([
+  'cone',
+  'bench',
+  'bin',
+  'planter',
+  'bollard',
+  'barrier',
+  'waterBarrier',
+  'cart',
+  'tent',
+  'becak',
+  'parkedBike',
+]);
 const matrix = new Matrix4();
 
 /** Terpental melengkung sambil berguling, lalu tergeletak. */
@@ -26,8 +40,7 @@ function thrown(out: Matrix4, { heading, speed, ageS }: NonNullable<Solid['knock
 /** Letak benda sekarang, termasuk saat roboh atau terpental. Matriksnya dipakai ulang. */
 export function solidMatrix({ kind, x, y, yaw, scale, knock }: Solid): Matrix4 {
   placementMatrix(matrix, x, y, yaw, scale);
-  // Kerucut selalu dipasang di trotoar yang ditinggikan.
-  if (kind === 'cone') matrix.elements[13] = KERB_HEIGHT_M;
+  if (ON_SIDEWALK.has(kind)) matrix.elements[13] = KERB_HEIGHT_M;
   if (!knock) return matrix;
   if (kind === 'cone') return thrown(matrix, knock);
   return knockOver(matrix, knock.heading, LYING_RAD * Math.min(1, knock.ageS / TOPPLE_S) ** 2, 0, 0);

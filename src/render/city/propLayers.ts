@@ -1,7 +1,9 @@
-import { type BufferGeometry, InstancedMesh, type Material, type Matrix4, type Scene } from 'three';
+import { type BufferGeometry, InstancedMesh, type Material, type Matrix4, type Scene, Vector3 } from 'three';
 
 const GROWTH = 1.5;
 const MATRIX_SIZE = 16;
+/** Daftar benda dekat disusun ulang setelah kamera bergeser sejauh ini. */
+const RESORT_M = 4;
 
 export interface Layer {
   geometry: BufferGeometry;
@@ -15,6 +17,8 @@ export class PropLayers {
   private readonly layers: readonly Layer[];
   private readonly placed = new Map<string, Float32Array>();
   private dirty = false;
+  private reachM = Infinity;
+  private readonly seenFrom = new Vector3();
 
   constructor(scene: Scene, layers: readonly Layer[]) {
     this.scene = scene;
@@ -41,26 +45,40 @@ export class PropLayers {
   }
 
   /** Hanya kelompok di `shown` yang dikirim ke GPU. `isRegrouped` benar kalau isinya baru berubah. */
-  flush(shown: ReadonlySet<string>, isRegrouped: boolean): void {
-    if (!this.dirty && !isRegrouped) return;
+  flush(shown: ReadonlySet<string>, isRegrouped: boolean, eye = this.seenFrom, reachM = Infinity): void {
+    const hasMoved = this.seenFrom.distanceTo(eye) > RESORT_M || reachM !== this.reachM;
+    if (!this.dirty && !isRegrouped && !hasMoved) return;
     this.dirty = false;
+    this.reachM = reachM;
+    this.seenFrom.copy(eye);
     let length = 0;
     for (const [key, part] of this.placed) if (shown.has(key)) length += part.length;
-    const count = length / MATRIX_SIZE;
-    this.makeRoom(count);
+    this.makeRoom(length / MATRIX_SIZE);
     const matrices = this.meshes[0]?.instanceMatrix;
     if (!matrices) return;
     let at = 0;
     for (const [key, part] of this.placed) {
-      if (!shown.has(key)) continue;
-      matrices.array.set(part, at);
-      at += part.length;
+      if (shown.has(key)) at = this.copyNear(part, matrices.array as Float32Array, at);
     }
+    const count = at / MATRIX_SIZE;
     matrices.needsUpdate = true;
     for (const mesh of this.meshes) {
       mesh.count = count;
       mesh.visible = count > 0;
     }
+  }
+
+  /** Menyalin benda yang masih terlihat jelas dari `seenFrom`. Mengembalikan letak isian berikutnya. */
+  private copyNear(part: Float32Array, out: Float32Array, start: number): number {
+    const { seenFrom, reachM } = this;
+    let at = start;
+    for (let i = 0; i < part.length; i += MATRIX_SIZE) {
+      const [dx, dz] = [part[i + 12]! - seenFrom.x, part[i + 14]! - seenFrom.z];
+      if (dx * dx + dz * dz > reachM * reachM) continue;
+      for (let n = 0; n < MATRIX_SIZE; n++) out[at + n] = part[i + n]!;
+      at += MATRIX_SIZE;
+    }
+    return at;
   }
 
   private makeRoom(count: number): void {

@@ -17,6 +17,7 @@ export const LOOK = {
   metal: 12,
   yard: 13,
   sign: 14,
+  hole: 15,
 } as const;
 
 export const sampleOf = (layer: SurfaceLayer, at: string) => {

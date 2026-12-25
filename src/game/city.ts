@@ -3,6 +3,7 @@ import { CityScene } from '../render/city/cityScene';
 import type { ReadyChunk } from '../render/city/readyChunk';
 import { raiseTrees } from '../render/trees/raiseTrees';
 import type { SegmentGrid } from '../sim/collide';
+import { RoughRoad } from '../sim/roughRoad';
 import { SolidGrid } from '../sim/solidProps';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
@@ -58,12 +59,13 @@ function startOf({ manifests }: CityMap): Pose {
 
 function driveWorld(
   { map, sites, scene, streamer }: Pick<City, 'map' | 'sites' | 'scene' | 'streamer'>,
-  solids: SolidGrid,
+  { solids, rough }: Pick<DriveWorld, 'solids' | 'rough'>,
   start: Pose,
 ): DriveWorld {
   return {
     grid: map.walls,
     solids,
+    rough,
     start,
     surfaceAt(x, y) {
       const surface = map.roads.surfaceAt(x, y);
@@ -97,8 +99,10 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   const nursery = raiseTrees();
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
   const solids = new SolidGrid();
-  const scene = new CityScene(() => worldClock.hours(), map.signals, solids);
-  void scene.loadSigns(map.manifests[0]?.streets ?? []);
+  const rough = new RoughRoad();
+  const scene = new CityScene(() => worldClock.hours(), map.signals, solids, rough);
+  // Tanpa gambar pun papan tetap ada, hanya polos.
+  scene.loadSigns().catch(() => undefined);
   const start = startOf(map);
   const open = openRoads(
     map.allRoads,
@@ -111,7 +115,7 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   const hit = last && map.roads.nearest(last.x, last.y);
   const world = driveWorld(
     { map, sites, scene, streamer },
-    solids,
+    { solids, rough },
     hit ? poseOnRoad(hit, last.yaw, map.walls) : start,
   );
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);

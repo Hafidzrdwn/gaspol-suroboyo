@@ -1,11 +1,13 @@
 import { type InstancedMesh, type PerspectiveCamera, Vector2, Vector3 } from 'three';
+import type { RoughRoad } from '../../sim/roughRoad';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
+import { readBumps } from '../../world/bumps';
 import { CHUNK_SIZE_M } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
 import { isInSite, type Site } from '../../world/placeSites';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
-import { createBlankSigns, createSigns } from '../signs/signTexture';
+import { createBlankSigns, loadSignSheet } from '../signs/signTexture';
 import { Daylight } from '../sky/daylight';
 import { createBlankSurfaces, createSurfaces } from '../textures/surfaceTexture';
 import type { Nursery } from '../trees/growTrees';
@@ -49,6 +51,7 @@ export class CityScene extends Daylight {
   private readonly material = createCityMaterial(this.uniforms);
   private readonly meshes = new Map<string, ChunkMesh>();
   private readonly solids: SolidGrid;
+  private readonly rough: RoughRoad;
   private readonly trees: TreeField;
   private readonly props: PropField;
   private readonly signals: SignalField;
@@ -56,8 +59,9 @@ export class CityScene extends Daylight {
   private hasSurfaces = false;
   private siteMeshes: InstancedMesh[] = [];
 
-  constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid) {
+  constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid, rough: RoughRoad) {
     super(readHours);
+    this.rough = rough;
     this.solids = solids;
     this.trees = new TreeField(this.scene, this.uniforms);
     this.props = new PropField(this.scene, this.uniforms, solids, this.trees);
@@ -72,8 +76,8 @@ export class CityScene extends Daylight {
     this.surfacesMs = Math.round(tookMs);
   }
 
-  async loadSigns(streets: readonly string[]): Promise<void> {
-    this.uniforms.uSigns.value = await createSigns(streets);
+  async loadSigns(): Promise<void> {
+    this.uniforms.uSigns.value = await loadSignSheet();
   }
 
   growTrees(nursery: Nursery): void {
@@ -110,6 +114,7 @@ export class CityScene extends Daylight {
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
     this.props.add(key, chunk);
+    this.rough.add(key, readBumps(chunk.bumps, chunk.cx, chunk.cy));
   }
 
   remove(key: string): void {
@@ -119,6 +124,7 @@ export class CityScene extends Daylight {
     this.scene.remove(mesh);
     this.meshes.delete(key);
     this.props.remove(key);
+    this.rough.remove(key);
   }
 
   override update(camera: PerspectiveCamera, focus: GroundFocus, dt: number): void {
@@ -137,7 +143,7 @@ export class CityScene extends Daylight {
     this.updateLeafShade();
     this.solids.forEachMoved(this.move);
     this.signals.update(this.seconds);
-    this.props.update(this.lamps > 0, camera.position, hiddenM);
+    this.props.update(this.lamps > 0, camera.position, hiddenM, quality.propsM);
     this.trees.update();
   }
 

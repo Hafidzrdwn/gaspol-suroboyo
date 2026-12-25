@@ -13,6 +13,7 @@ export interface ReadyChunk {
   cy: number;
   mesh: PackedChunk;
   props: DecodedProps[];
+  bumps: Int16Array;
 }
 
 /** Papan di atas petak SPBU dan bengkel ikut hilang bersama tiangnya. */
@@ -36,6 +37,6 @@ function withDriveways(chunk: DecodedChunk, sites: readonly Site[]): DecodedChun
 
 export async function readyChunk(bytes: ArrayBuffer, sites: readonly Site[]): Promise<ReadyChunk> {
   const chunk = await decodeChunk(bytes);
-  const { cx, cy, props } = chunk;
-  return { cx, cy, props, mesh: packChunk(withDriveways(chunk, sites)) };
+  const { cx, cy, props, bumps } = chunk;
+  return { cx, cy, props, bumps, mesh: packChunk(withDriveways(chunk, sites)) };
 }

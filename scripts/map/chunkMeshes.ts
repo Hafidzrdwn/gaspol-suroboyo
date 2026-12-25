@@ -1,3 +1,4 @@
+import type { Bump } from '../../src/sim/roughRoad';
 import { chunkCenter, chunkCoord, type MeshLayer, type PropKind, type Sign } from '../../src/world/mapFormat';
 import { LATERAL_ZERO } from '../../src/world/roadTraits';
 import type { Point } from './project';
@@ -35,6 +36,7 @@ export interface ChunkDraft {
   props: Map<string, PropDraft>;
   decks: DeckDraft[];
   signs: Sign[];
+  bumps: Bump[];
 }
 
 export interface Face {
@@ -61,7 +63,15 @@ export class ChunkMeshes {
     const cy = chunkCoord(y);
     const found = this.chunks.get(`${cx},${cy}`);
     if (found) return found;
-    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map(), decks: [], signs: [] };
+    const chunk: ChunkDraft = {
+      cx,
+      cy,
+      layers: new Map(),
+      props: new Map(),
+      decks: [],
+      signs: [],
+      bumps: [],
+    };
     this.chunks.set(`${cx},${cy}`, chunk);
     return chunk;
   }
@@ -124,6 +134,11 @@ export class ChunkMeshes {
   addSign(sign: Sign): void {
     const chunk = this.chunkAt([sign.x, sign.y]);
     chunk.signs.push({ ...sign, x: sign.x - chunkCenter(chunk.cx), y: sign.y - chunkCenter(chunk.cy) });
+  }
+
+  addBump(bump: Bump): void {
+    const chunk = this.chunkAt([bump.x, bump.y]);
+    chunk.bumps.push({ ...bump, x: bump.x - chunkCenter(chunk.cx), y: bump.y - chunkCenter(chunk.cy) });
   }
 
   addProp({ kind, form }: Omit<PropDraft, 'values'>, [x, y]: Point, yaw: number, scale: number): void {

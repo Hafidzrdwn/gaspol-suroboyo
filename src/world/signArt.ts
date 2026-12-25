@@ -1,14 +1,19 @@
 import ads from '../../data/ads.json';
 import shops from '../../data/shops.json';
 
-/** Bagian papan penunjuk arah. Urutannya tersimpan di data peta. */
-export const BOARD_PARTS = ['straight', 'left', 'right', 'guideBoard'] as const;
+/** Bagian papan penunjuk arah dan bohlam hias. Urutannya tersimpan di data peta. */
+export const BOARD_PARTS = ['straight', 'left', 'right', 'guideBoard', 'bulb'] as const;
 export type BoardPart = (typeof BOARD_PARTS)[number];
 
 export const SHOPS = shops;
 export const BANNERS = ads.banners;
+export const MENUS = ads.menus;
 export const BILLBOARDS = ads.billboards;
 export const POSTERS = ads.posters;
+/** Tulisan di atas gapura gang. */
+export const GATES = ads.gates;
+/** Potongan foto dinding asli. */
+export const MURALS = ads.murals;
 
 const ATLAS_WIDTH = 2048;
 
@@ -21,11 +26,14 @@ interface Sheet {
 /** Tiap kelompok menempati baris-baris berurutan dari atas. Nama jalan paling akhir karena jumlahnya ikut peta. */
 const SHEETS = {
   board: { count: BOARD_PARTS.length, cellW: 128, cellH: 128 },
-  shop: { count: SHOPS.length, cellW: 384, cellH: 96 },
-  banner: { count: BANNERS.length, cellW: 480, cellH: 80 },
-  billboard: { count: BILLBOARDS.length, cellW: 240, cellH: 360 },
+  shop: { count: SHOPS.length, cellW: 408, cellH: 102 },
+  banner: { count: BANNERS.length, cellW: 512, cellH: 96 },
+  menu: { count: MENUS.length, cellW: 340, cellH: 255 },
+  billboard: { count: BILLBOARDS.length, cellW: 256, cellH: 384 },
   poster: { count: POSTERS.length, cellW: 128, cellH: 176 },
-  street: { count: 80, cellW: 204, cellH: 48 },
+  mural: { count: MURALS.length, cellW: 341, cellH: 128 },
+  gate: { count: GATES.length, cellW: 256, cellH: 64 },
+  street: { count: 40, cellW: 204, cellH: 48 },
 } as const satisfies Record<string, Sheet>;
 export type ArtGroup = keyof typeof SHEETS;
 

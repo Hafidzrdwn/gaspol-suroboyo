@@ -1,0 +1,116 @@
+import type { PropKind } from '../../src/world/mapFormat';
+import { BIG_ROADS } from './kerbside';
+import type { RoadEdge } from './roads';
+
+/** Satu jenis benda yang diulang di sepanjang tepi jalan. */
+export interface Row {
+  kind: PropKind;
+  forms: readonly number[];
+  everyM: number;
+  chance: number;
+  /** Jarak titik tengahnya ke tepi aspal dan ke dinding. */
+  gapM: number;
+  wallM: number;
+  /** Berderet sebanyak ini dengan jarak `stepM`. */
+  count?: readonly [least: number, most: number];
+  stepM?: number;
+  /** Arah hadap terhadap jalan, 0 menghadap ke aspal. */
+  turn?: number;
+}
+
+const HALF_TURN = Math.PI / 2;
+const TENT: Row = { kind: 'tent', forms: [0, 1, 2], everyM: 46, chance: 0.4, gapM: 1.6, wallM: 1.2 };
+const CART: Row = { kind: 'cart', forms: [0, 1, 2], everyM: 33, chance: 0.4, gapM: 0.95, wallM: 0.8 };
+const BECAK: Row = {
+  kind: 'becak',
+  forms: [0, 1],
+  everyM: 71,
+  chance: 0.35,
+  gapM: 0.85,
+  wallM: 0.7,
+  count: [1, 3],
+  stepM: 2.5,
+  turn: HALF_TURN,
+};
+const BIKES: Row = {
+  kind: 'parkedBike',
+  forms: [0, 1, 2, 3],
+  everyM: 27,
+  chance: 0.5,
+  gapM: 1.15,
+  wallM: 0.75,
+  count: [2, 6],
+  stepM: 0.78,
+  turn: Math.PI + 0.3,
+};
+const AVENUE: readonly Row[] = [
+  { kind: 'barrier', forms: [0], everyM: 210, chance: 0.4, gapM: 0.5, wallM: 0.5, count: [3, 6], stepM: 1.5 },
+  {
+    kind: 'waterBarrier',
+    forms: [0],
+    everyM: 130,
+    chance: 0.45,
+    gapM: 0.5,
+    wallM: 0.5,
+    count: [2, 5],
+    stepM: 1.4,
+  },
+  { kind: 'cone', forms: [1], everyM: 90, chance: 0.4, gapM: 0.35, wallM: 0.4, count: [4, 7], stepM: 1.7 },
+  { ...TENT, everyM: 95, chance: 0.3 },
+  { ...CART, everyM: 60, chance: 0.35 },
+  { ...BECAK, everyM: 120 },
+  { kind: 'bench', forms: [0], everyM: 41, chance: 0.6, gapM: 1.35, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 41, chance: 0.6, gapM: 1.3, wallM: 0.4 },
+  { ...BIKES, everyM: 48, chance: 0.4 },
+  { kind: 'planter', forms: [0, 2], everyM: 11, chance: 0.5, gapM: 0.62, wallM: 0.5 },
+];
+const STREET: readonly Row[] = [
+  TENT,
+  CART,
+  BECAK,
+  { kind: 'bench', forms: [0], everyM: 63, chance: 0.4, gapM: 1.3, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 57, chance: 0.5, gapM: 1.2, wallM: 0.4 },
+  BIKES,
+  { kind: 'planter', forms: [0, 2, 3], everyM: 14, chance: 0.4, gapM: 0.6, wallM: 0.4 },
+];
+const LANE: readonly Row[] = [
+  { ...TENT, everyM: 120, chance: 0.3 },
+  { ...CART, everyM: 70, chance: 0.35 },
+  { ...BECAK, everyM: 150 },
+  { ...BIKES, everyM: 31, chance: 0.42, count: [1, 4] },
+  { kind: 'gardenLamp', forms: [1], everyM: 34, chance: 0.4, gapM: 0.4, wallM: 0.2 },
+  { kind: 'planter', forms: [3, 3, 2], everyM: 8, chance: 0.45, gapM: 0.5, wallM: 0.3 },
+];
+const KAMPUNG: readonly Row[] = [
+  { kind: 'gardenLamp', forms: [1], everyM: 24, chance: 0.6, gapM: 0.35, wallM: 0.15 },
+  { kind: 'planter', forms: [1], everyM: 4.5, chance: 0.5, gapM: 0.35, wallM: 0.25 },
+];
+/** Jl. Tunjungan: lentera antik, patok besi, bangku, dan pot berjajar. */
+const TUNJUNGAN: readonly Row[] = [
+  { kind: 'gardenLamp', forms: [2], everyM: 17, chance: 1, gapM: 0.5, wallM: 0.4 },
+  { kind: 'bench', forms: [0], everyM: 19, chance: 0.75, gapM: 1.35, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 43, chance: 0.8, gapM: 1.3, wallM: 0.4 },
+  { ...BECAK, everyM: 130 },
+  { kind: 'planter', forms: [0, 2], everyM: 9, chance: 0.6, gapM: 0.6, wallM: 0.5 },
+  { kind: 'bollard', forms: [1], everyM: 2.4, chance: 0.9, gapM: 0.28, wallM: 0.3 },
+];
+/** Empat bola batu di tiap sudut persimpangan jalan besar. */
+export const CORNER_BOLLARDS: Row = {
+  kind: 'bollard',
+  forms: [0],
+  everyM: 0,
+  chance: 0.6,
+  gapM: 0.4,
+  wallM: 0.3,
+  count: [4, 4],
+  stepM: 1.3,
+};
+
+/** Susunan perabot menurut kelas jalan. */
+export function rowsOf({ name, cls }: RoadEdge): readonly Row[] {
+  if (name === 'Jalan Tunjungan') return TUNJUNGAN;
+  if (BIG_ROADS.has(cls)) return AVENUE;
+  if (cls === 'tertiary') return STREET;
+  if (cls === 'living_street') return KAMPUNG;
+  return cls === 'service' ? [] : LANE;
+}

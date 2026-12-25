@@ -2,12 +2,15 @@ import { createImpact, resolveWalls, type SegmentGrid } from '../sim/collide';
 import { applyImpact, wearTires } from '../sim/damage';
 import { shouldFall, standUp, startFall, stepFall } from '../sim/fall';
 import { lag } from '../sim/math';
+import { createRide, stepRide } from '../sim/ride';
+import type { RoughRoad } from '../sim/roughRoad';
 import type { SolidGrid } from '../sim/solidProps';
 import { createVehicle, stepVehicle } from '../sim/stepVehicle';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from '../sim/types';
 import { STEP_S } from './loop';
 
 const ACCEL_SMOOTH_S = 0.06;
+const NOSE_SMOOTH_S = 0.04;
 
 export interface Pose {
   x: number;
@@ -19,6 +22,8 @@ export interface DriveWorld {
   grid: SegmentGrid;
   /** Pohon, tiang, dan benda jalan yang bisa ditabrak. */
   solids?: SolidGrid;
+  /** Polisi tidur dan lubang di aspal. */
+  rough?: RoughRoad;
   start: Pose;
   surfaceAt(x: number, y: number): Surface;
   /** Tinggi tanah untuk tampilan, misalnya trotoar. Tidak memengaruhi fisika. */
@@ -39,6 +44,9 @@ export interface VisualState extends Pose {
   lean: number;
   forwardAccel: number;
   lateralAccel: number;
+  /** Naik turun dan mendongaknya kendaraan di polisi tidur dan lubang. */
+  heave: number;
+  nose: number;
 }
 
 const visualOf = (s: VehicleState): VisualState => ({
@@ -51,6 +59,8 @@ const visualOf = (s: VehicleState): VisualState => ({
   lean: s.lean,
   forwardAccel: 0,
   lateralAccel: 0,
+  heave: 0,
+  nose: 0,
 });
 const VISUAL_KEYS = Object.keys(visualOf({} as VehicleState)) as Array<keyof VisualState>;
 
@@ -63,6 +73,7 @@ export class DriveSession {
   seconds = 0;
   private hasConsequences = true;
   readonly impact = createImpact();
+  private readonly ride = createRide();
   readonly visual: VisualState;
   private readonly previous: VisualState;
   private readonly current: VisualState;
@@ -120,12 +131,16 @@ export class DriveSession {
     stepVehicle(spec, state, input, context);
     resolveWalls(spec, state, world.grid, this.impact);
     world.solids?.resolve(spec, state, this.impact);
+    world.rough?.cross(spec, state, this.hasConsequences);
+    stepRide(this.ride, world.rough, spec, state, STEP_S);
     if (this.hasConsequences) this.applyConsequences();
     else state.energy = 1;
     for (const key of VISUAL_KEYS) if (key in state) current[key] = state[key as keyof Pose];
     const accel = (state.speed - speedBefore) / STEP_S;
     current.forwardAccel = lag(current.forwardAccel, accel, STEP_S, ACCEL_SMOOTH_S);
     current.lateralAccel = state.speed * state.yawRate;
+    current.heave = this.ride.heave;
+    current.nose = lag(current.nose, this.ride.nose, STEP_S, NOSE_SMOOTH_S);
   }
 
   private applyConsequences(): void {
@@ -148,6 +163,7 @@ export class DriveSession {
 
   /** Setelah dipindah, tidak ada gerak yang perlu dihaluskan. */
   private settle(): void {
+    Object.assign(this.ride, createRide());
     for (const visual of [this.previous, this.current, this.visual])
       Object.assign(visual, visualOf(this.state));
   }

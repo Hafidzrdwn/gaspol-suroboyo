@@ -14,6 +14,9 @@ import type { ReadyChunk } from './readyChunk';
 /** Jarak bebas tiang dan benda kecil dari SPBU dan bengkel. */
 const PROP_REACH_M = 1.8;
 
+/** Terlihat dari jauh, jadi digambar sampai batas kabut. */
+const TALL: ReadonlySet<string> = new Set(['streetLamp/0', 'flag/0', 'flag/1']);
+
 /** Pohon, tiang, dan benda jalan dari data peta. Yang terlihat selalu bisa ditabrak. */
 export class PropField {
   readonly solid: Material;
@@ -65,7 +68,7 @@ export class PropField {
   }
 
   /** Dipanggil tiap frame. Chunk yang lebih jauh dari `farM` dilewati. */
-  update(lampsOn: boolean, eye: Vector3, farM: number): void {
+  update(lampsOn: boolean, eye: Vector3, farM: number, propsM: number): void {
     let isRegrouped = false;
     for (const [key, [x, y]] of this.centers) {
       const isNear = gapToChunk(eye, x, -y) < farM;
@@ -75,7 +78,13 @@ export class PropField {
       else this.shown.delete(key);
     }
     this.pool.visible = lampsOn;
-    for (const layers of this.kinds.values()) layers?.flush(this.shown, isRegrouped);
+    for (const [key, layers] of this.kinds)
+      layers?.flush(
+        this.shown,
+        isRegrouped,
+        eye,
+        TALL.has(key) ? farM : key.startsWith('utilityPole') ? 2 * propsM : propsM,
+      );
   }
 
   private solidsOf(

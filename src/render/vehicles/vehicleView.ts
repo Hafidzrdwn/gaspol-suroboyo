@@ -91,8 +91,10 @@ export class VehicleView {
     const isBike = this.spec.cls === 'bike';
     placeInScene(root, motion.x, motion.y, motion.yaw);
     root.rotation.x = -motion.lean;
+    root.rotation.z = motion.nose;
     this.fall?.apply(dt);
     this.shadow.rotation.x = -root.rotation.x;
+    this.shadow.rotation.z = -root.rotation.z;
     this.spin = (this.spin + (motion.speed / this.spec.wheelRadiusM) * dt) % (2 * Math.PI);
     for (const { node, steers } of wheels) {
       node.rotation.y = steers ? motion.steerAngle : 0;

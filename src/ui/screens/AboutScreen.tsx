@@ -23,7 +23,20 @@ export const AboutScreen = () => (
     </section>
     <section class={styles.group}>
       <h3>Huruf</h3>
-      <p>Overpass, SIL Open Font License 1.1.</p>
+      <p>
+        Overpass dan 20 huruf papan toko, SIL Open Font License 1.1. Permanent Marker, Apache License 2.0.
+      </p>
+    </section>
+    <section class={styles.group}>
+      <h3>Foto di papan toko</h3>
+      <p>
+        Kain pecel lele:{' '}
+        <a href="https://www.flickr.com/photos/10345599@N03/49042684677" target="_blank" rel="noreferrer">
+          Francisco Anzola
+        </a>
+        , CC BY 2.0. Foto makanan: Cendy00, Penikmat Senja, Nasywaaf, Librarean, Firzafp, dan Abdul Hanif
+        Arromy, CC BY 4.0, lewat Wikimedia Commons. Semuanya dipotong dan diwarnai ulang. Nama tokonya rekaan.
+      </p>
     </section>
   </Panel>
 );

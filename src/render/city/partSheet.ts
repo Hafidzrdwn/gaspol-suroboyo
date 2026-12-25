@@ -81,6 +81,18 @@ export class PartSheet {
       this.way.push(texels[i]! * TEXEL_STEP, texels[i + 1]! * TEXEL_STEP, glow, order);
   }
 
+  /** Kawat tipis di bidang tegak, dari titik (u, z) ke titik berikutnya. */
+  wire(frame: Frame, from: Span, to: Span, thick: number, tint: number): void {
+    const corners = [
+      [from[0], 0, from[1]],
+      [to[0], 0, to[1]],
+      [to[0], 0, to[1] + thick],
+      [from[0], 0, from[1] + thick],
+    ];
+    this.face(frame, [0, 1, 0], corners, tint);
+    this.face(frame, [0, -1, 0], corners.toReversed(), tint);
+  }
+
   drum(frame: Frame, radius: number, z: Span, tint: number, sides = 8): void {
     const rim = Array.from({ length: sides }, (_, i) => {
       const angle = ((i + 0.5) / sides) * 2 * Math.PI;

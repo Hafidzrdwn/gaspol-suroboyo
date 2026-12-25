@@ -9,6 +9,8 @@ export interface VehicleMotion {
   lean: number;
   forwardAccel: number;
   lateralAccel: number;
+  heave: number;
+  nose: number;
 }
 
 /** Titik di tanah dan arah hadapnya, cukup untuk memusatkan bayangan. */

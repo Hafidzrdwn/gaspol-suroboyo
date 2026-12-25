@@ -15,13 +15,16 @@ npm run dev
 
 Alamat Network yang muncul bisa dibuka dari HP di Wi-Fi yang sama.
 
-| Perintah             | Guna                                                |
-| :------------------- | :-------------------------------------------------- |
-| `npm run check`      | Cek tipe, lint, dan tes untuk file yang berubah     |
-| `npm run check:full` | Semua cek, tes, build, dan batas ukuran             |
-| `npm run format`     | Rapikan format kode                                 |
-| `npm run map:fetch`  | Ambil data OpenStreetMap untuk petak yang belum ada |
-| `npm run map:build`  | Bangun peta dan pratinjaunya, tanpa internet        |
+| Perintah              | Guna                                                |
+| :-------------------- | :-------------------------------------------------- |
+| `npm run check`       | Cek tipe, lint, dan tes untuk file yang berubah     |
+| `npm run check:full`  | Semua cek, tes, build, dan batas ukuran             |
+| `npm run format`      | Rapikan format kode                                 |
+| `npm run map:fetch`   | Ambil data OpenStreetMap untuk petak yang belum ada |
+| `npm run map:build`   | Bangun peta dan pratinjaunya, tanpa internet        |
+| `npm run signs:build` | Lukis ulang papan toko dan iklan                    |
+
+`signs:build` butuh Python 3 dengan `pillow` dan `numpy`. Jalankan setelah `map:build` kalau isi `data/shops.json`, `data/ads.json`, atau daftar jalan berubah. Hasilnya sudah ada di repo, jadi tidak perlu dijalankan untuk sekadar bermain.
 
 ## Kredit
 
