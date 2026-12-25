@@ -1,7 +1,17 @@
 import { bounceOff, cellKey, type Impact, impactSideOf } from './collide';
 import type { VehicleSpec, VehicleState } from './types';
 
-export type SolidKind = 'tree' | 'palm' | 'streetLamp' | 'trafficLight' | 'cone';
+export type SolidKind =
+  | 'rainTree'
+  | 'shadeTree'
+  | 'tabebuya'
+  | 'columnTree'
+  | 'palm'
+  | 'fanPalm'
+  | 'shrub'
+  | 'streetLamp'
+  | 'trafficLight'
+  | 'cone';
 
 /** Jatuh atau terpental searah `heading`. */
 export interface Knock {
@@ -29,8 +39,13 @@ interface SolidRule {
 }
 
 export const SOLID_RULES: Record<SolidKind, SolidRule> = {
-  tree: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  rainTree: { radiusM: 0.36, toppleNs: Number.POSITIVE_INFINITY },
+  shadeTree: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  tabebuya: { radiusM: 0.14, toppleNs: Number.POSITIVE_INFINITY },
+  columnTree: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
   palm: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  fanPalm: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
+  shrub: { radiusM: 0.4, toppleNs: Number.POSITIVE_INFINITY },
   streetLamp: { radiusM: 0.12, toppleNs: 9000 },
   trafficLight: { radiusM: 0.1, toppleNs: 7500 },
   cone: { radiusM: 0.2, toppleNs: 0 },

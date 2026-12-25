@@ -82,6 +82,7 @@ for (const area of AREAS) {
     landmarks: landmarks.filter((landmark) => landmark.area === area.id),
     places,
     start,
+    across: builds.flatMap(({ planted }) => planted),
   });
   report(build);
   writeFileSync(`data/preview-${area.id}.svg`, renderPreview(build));

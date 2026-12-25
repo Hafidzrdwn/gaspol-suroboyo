@@ -2,13 +2,12 @@ import type { RoadClass } from '../../src/world/mapFormat';
 import { hasSidewalk, KERB_HEIGHT_M, packTraits, SIDEWALK_M } from '../../src/world/roadTraits';
 import type { ChunkMeshes, Vec3 } from './chunkMeshes';
 import type { RoadIndex } from './junctions';
-import { type KerbSample, outward, raisedEdges } from './kerbLine';
+import { type KerbSample, MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
 import { LEVEL_M, TINT } from './palette';
 import { wayAt, wrapStart } from './roadMesh';
 import type { RoadEdge, RoadGraph } from './roads';
 
 const KERB_WIDTH_M = 0.22;
-const MIN_PLANTED_M = 0.7;
 const STRIPED: ReadonlySet<RoadClass> = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const PATTERNED = new Set(['Jalan Tunjungan']);
 

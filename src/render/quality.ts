@@ -6,6 +6,9 @@ export interface Quality {
   /** Benda yang membuat bayangan sungguhan. Lingkaran gelap di bawah kendaraan selalu ada. */
   shadow: 'none' | 'vehicle' | 'city';
   fogFarM: number;
+  /** Pohon memakai model penuh sampai `treeFullM`, model sederhana sampai `treeSimpleM`, lalu gambar datar. */
+  treeFullM: number;
+  treeSimpleM: number;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
   sway: boolean;
@@ -18,6 +21,8 @@ export const QUALITY: Record<QualityTier, Quality> = {
     maxPixelRatio: 1,
     shadow: 'none',
     fogFarM: 280,
+    treeFullM: 25,
+    treeSimpleM: 60,
     sheen: false,
     sway: false,
     particles: 20,
@@ -27,6 +32,8 @@ export const QUALITY: Record<QualityTier, Quality> = {
     maxPixelRatio: 1.5,
     shadow: 'vehicle',
     fogFarM: 520,
+    treeFullM: 45,
+    treeSimpleM: 110,
     sheen: true,
     sway: true,
     particles: 40,
@@ -36,6 +43,8 @@ export const QUALITY: Record<QualityTier, Quality> = {
     maxPixelRatio: 2,
     shadow: 'city',
     fogFarM: 800,
+    treeFullM: 80,
+    treeSimpleM: 180,
     sheen: true,
     sway: true,
     particles: 60,
@@ -50,6 +59,7 @@ export const allEffects = () => ({
   asphalt: true,
   sheen: true,
   sway: true,
+  leafShade: true,
   shadow: true,
   particles: true,
 });

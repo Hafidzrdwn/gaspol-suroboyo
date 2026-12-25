@@ -49,6 +49,7 @@ export function addWorldControls(gui: GUI, { view, scene, graphics }: Drive): vo
   folder.add(effects, 'grounding').name('3 Dinding menapak');
   folder.add(effects, 'asphalt').name('4 Tekstur aspal');
   folder.add(scene, 'surfacesMs').name('Tekstur (ms)').listen().disable();
+  folder.add(scene, 'treesMs').name('Pohon (ms)').listen().disable();
   folder.add(effects, 'sheen').name('5 Pantulan');
   folder.add(effects, 'sway').name('6 Pohon bergoyang');
   folder
@@ -56,4 +57,5 @@ export function addWorldControls(gui: GUI, { view, scene, graphics }: Drive): vo
     .name('7 Bayangan')
     .onChange(() => graphics.choose(graphics.mode));
   folder.add(effects, 'particles').name('8 Debu dan percikan');
+  folder.add(effects, 'leafShade').name('9 Bayangan daun palsu');
 }

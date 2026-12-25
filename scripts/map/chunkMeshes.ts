@@ -13,11 +13,17 @@ export interface MeshDraft {
   index: number[];
 }
 
+export interface PropDraft {
+  kind: PropKind;
+  form: number;
+  values: number[];
+}
+
 export interface ChunkDraft {
   cx: number;
   cy: number;
   layers: Map<MeshLayer, MeshDraft>;
-  props: Map<PropKind, number[]>;
+  props: Map<string, PropDraft>;
 }
 
 export interface Face {
@@ -98,11 +104,12 @@ export class ChunkMeshes {
     this.addFace(anchor, { layer, vertices, index, normal: UP, tint, way });
   }
 
-  addProp(kind: PropKind, [x, y]: Point, yaw: number, scale: number): void {
+  addProp({ kind, form }: Omit<PropDraft, 'values'>, [x, y]: Point, yaw: number, scale: number): void {
     const chunk = this.chunkAt([x, y]);
-    const values = chunk.props.get(kind) ?? [];
-    values.push(x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), yaw, scale);
-    chunk.props.set(kind, values);
+    const key = `${kind}/${form}`;
+    const draft = chunk.props.get(key) ?? { kind, form, values: [] };
+    draft.values.push(x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), yaw, scale);
+    chunk.props.set(key, draft);
   }
 }
 

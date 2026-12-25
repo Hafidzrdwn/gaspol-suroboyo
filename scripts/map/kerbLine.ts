@@ -10,6 +10,8 @@ const SAMPLE_M = 2;
 const OVERLAP_M = 0.5;
 const MAX_MEDIAN_M = 4.25;
 /** Dua belahan median saling menindih sedikit, supaya celahnya tidak terlihat. */
+/** Setengah lebar median yang cukup untuk ditanami. */
+export const MIN_PLANTED_M = 0.7;
 const MEDIAN_OVERLAP_M = 0.03;
 const PROBE_M = 0.25;
 const ROAD_GAP_M = 0.05;

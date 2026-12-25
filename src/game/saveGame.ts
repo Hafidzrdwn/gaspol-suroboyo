@@ -31,6 +31,9 @@ export function rememberCamera(cls: VehicleClass, mode: Settings['camera'][Vehic
   if (camera[cls] !== mode) changeSettings({ camera: { ...camera, [cls]: mode } });
 }
 
+/** Bensin dan kondisi terakhir satu kendaraan. */
+export const savedVehicle = (id: string): VehicleRecord | undefined => save.vehicles[id];
+
 /** Perjalanan terakhir, atau `null` untuk pemain baru. */
 export function lastDrive(): {
   vehicleId: string;

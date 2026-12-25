@@ -10,6 +10,7 @@ const build = assembleArea({
   data: FIXTURE,
   signalData: null,
   landmarks: [],
+  across: [],
   places: [],
   start: {
     road: 'Jalan Timur',

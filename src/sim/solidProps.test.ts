@@ -39,7 +39,7 @@ test('tiang lampu menahan mobil pelan dan roboh ditabrak kencang', () => {
 
 test('pohon tidak tertembus pada 200 km/jam, kerucut tidak menghambat', () => {
   for (const spec of [semanggi110, sedulur15]) {
-    const { s, solid } = driveInto('tree', spec, 200 / 3.6);
+    const { s, solid } = driveInto('tabebuya', spec, 200 / 3.6);
     expect(s.x).toBeLessThan(10);
     expect(solid.knock).toBeNull();
   }

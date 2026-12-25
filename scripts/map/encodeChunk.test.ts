@@ -17,7 +17,7 @@ function sampleChunk(x: number) {
     tint: 6,
     facade: { along: [0, 23, 23], seed: 40000 },
   });
-  out.addProp('tree', [30, 40], 1.5, 1.25);
+  out.addProp({ kind: 'palm', form: 2 }, [30, 40], 1.5, 1.25);
   return [...out.chunks.values()][0]!;
 }
 
@@ -31,6 +31,7 @@ test('chunk yang dibaca balik sama dengan yang ditulis', async () => {
   expect([...mesh!.tint]).toEqual([6, 6, 6]);
   expect([...mesh!.facade!]).toEqual([0, 40000, 23, 40000, 23, 40000]);
   expect([...mesh!.index]).toEqual([0, 1, 2]);
+  expect(chunk.props[0]).toMatchObject({ kind: 'palm', form: 2 });
   expect([...chunk.props[0]!.instances]).toEqual([-98, -88, 1.5, 1.25]);
 });
 

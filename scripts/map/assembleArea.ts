@@ -31,7 +31,9 @@ import {
 import { addLaneLines } from './laneLines';
 import { centerOf, type OsmData } from './osm';
 import { LEVEL_M, TINT } from './palette';
+import type { Point } from './project';
 import { growBounds, projectBounds, type Rect } from './project';
+import type { Planted } from './propPlacer';
 import { addProps } from './props';
 import { addRoads } from './roadMesh';
 import { buildRoadGraph, type RoadGraph } from './roads';
@@ -50,6 +52,8 @@ export interface AreaInput {
   landmarks: readonly LandmarkEntry[];
   places: readonly PlaceEntry[];
   start: StartEntry | null;
+  /** Pohon di petak yang sudah dibangun. */
+  across: readonly Planted[];
 }
 
 export interface AreaBuild {
@@ -64,6 +68,7 @@ export interface AreaBuild {
   parks: FlatArea[];
   walls: Wall[];
   signals: PlacedSignal[];
+  planted: Planted[];
   missingLandmarks: string[];
 }
 
@@ -118,11 +123,11 @@ function readWorld(input: AreaInput): World {
 }
 
 function buildMeshes(
-  { data, signalData }: AreaInput,
+  { data, signalData, across }: AreaInput,
   world: World,
   barriers: readonly Wall[],
   signals: readonly PlacedSignal[],
-): ChunkMeshes {
+): { out: ChunkMeshes; planted: Planted[] } {
   const out = new ChunkMeshes();
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
@@ -133,8 +138,8 @@ function buildMeshes(
   addLaneLines(out, world.graph, world.roads, reserved);
   for (const building of world.buildings) addBuilding(out, building, world.roads);
   for (const barrier of barriers) addBarrier(out, barrier);
-  addProps(out, { data, poles: polesOf(signals).map(({ x, y }) => [x, y]), ...world });
-  return out;
+  const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
+  return { out, planted: addProps(out, { data, poles, across, ...world }) };
 }
 
 function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
@@ -149,7 +154,8 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const bounds = projectBounds(input.area.bounds);
   const { walls, seams, visible } = collectWalls(input, world, roads);
   const signals = findSignals(input, world);
-  const chunks = [...buildMeshes(input, world, visible, signals).chunks.values()];
+  const { out, planted } = buildMeshes(input, world, visible, signals);
+  const chunks = [...out.chunks.values()];
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
   files.set('graph.gspl', encodeGraph(world.graph, signals));
   files.set('colliders.gspl', encodeColliders(walls, seams));
@@ -162,5 +168,5 @@ export function assembleArea(input: AreaInput): AreaBuild {
     places: resolvePlaces(input.places, bounds),
     start: input.start && resolveStart(input.start, roads, bounds),
   };
-  return { ...shown, manifest, files, walls, signals, missingLandmarks: landmarks.missing };
+  return { ...shown, manifest, files, walls, signals, planted, missingLandmarks: landmarks.missing };
 }

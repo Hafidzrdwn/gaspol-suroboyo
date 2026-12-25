@@ -24,6 +24,7 @@ export interface DecodedMesh {
 
 export interface DecodedProps {
   kind: PropKind;
+  form: number;
   instances: Float32Array;
 }
 
@@ -70,6 +71,10 @@ export async function decodeChunk(compressed: BlobPart): Promise<DecodedChunk> {
       way: mesh.way && new Uint16Array(...at(mesh.way)),
       index: new Uint32Array(...at(mesh.index)),
     })),
-    props: header.props.map(({ kind, instances }) => ({ kind, instances: readFloats(file, instances) })),
+    props: header.props.map(({ kind, form, instances }) => ({
+      kind,
+      form,
+      instances: readFloats(file, instances),
+    })),
   };
 }

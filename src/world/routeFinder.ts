@@ -62,6 +62,26 @@ function trace({ road: { points }, fromAlong, toAlong }: Step): number[] {
   return (fromAlong > toAlong ? cut.reverse() : cut).flat();
 }
 
+export interface MapBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+const BORDER_SLACK_M = 1;
+
+/** Jalan yang seluruhnya di dalam batas peta. Sisanya terpotong pagar, jadi buntu. */
+export const openRoads = (roads: readonly Road[], areas: readonly MapBounds[]): Road[] =>
+  roads.filter(({ points }) => {
+    const isInside = (x: number, y: number) =>
+      areas.some(
+        ({ minX, minY, maxX, maxY }) => Math.min(x - minX, maxX - x, y - minY, maxY - y) > -BORDER_SLACK_M,
+      );
+    for (let i = 0; i < points.length; i += 2) if (!isInside(points[i]!, points[i + 1]!)) return false;
+    return true;
+  });
+
 type Links = Map<number, Step[]>;
 
 function link(links: Links, node: number, step: Step): void {

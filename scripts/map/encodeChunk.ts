@@ -53,8 +53,9 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
     way: mesh.way.length > 0 ? writer.add(Uint16Array.from(mesh.way)) : null,
     index: writer.add(Uint32Array.from(mesh.index)),
   }));
-  const props = [...draft.props].map(([kind, values]) => ({
+  const props = [...draft.props.values()].map(({ kind, form, values }) => ({
     kind,
+    form,
     instances: writer.add(Float32Array.from(values)),
   }));
   const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx: draft.cx, cy: draft.cy, meshes, props };

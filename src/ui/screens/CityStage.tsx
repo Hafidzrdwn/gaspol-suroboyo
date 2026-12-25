@@ -74,7 +74,7 @@ function Cockpit({ game }: { game: CityGame }) {
         pads={game.drive.input.touch.pads}
       />
       {panel.value === null && <TouchControls touch={game.drive.input.touch} />}
-      {panel.value === 'menu' && <PauseMenu onRecover={() => game.drive.recover()} />}
+      {panel.value === 'menu' && <PauseMenu game={game} />}
       {panel.value === 'map' && <MapScreen game={game} drawing={drawing} onClose={close} />}
     </>
   );

@@ -6,10 +6,11 @@ import { Drive } from './drive';
 import type { Pose } from './driveSession';
 import { Guide } from './guide';
 import { Hints } from './hints';
+import { watchBorder } from './mapBorder';
 import { RoadHelp } from './roadHelp';
 import { RoadSignWatcher } from './roadSign';
-import { changeSettings, lastDrive, rememberCamera, settings, startAutosave } from './saveGame';
-import { VEHICLES } from './vehicles';
+import { changeSettings, lastDrive, rememberCamera, savedVehicle, settings, startAutosave } from './saveGame';
+import { VEHICLES, type VehicleEntry } from './vehicles';
 
 export interface Spot {
   id: string;
@@ -33,6 +34,8 @@ export interface CityGame {
   spots: Spot[];
   /** Memindahkan pemain ke jalan terdekat dari tujuan. `false` kalau petanya gagal dimuat. */
   travel(to: { x: number; y: number }): Promise<boolean>;
+  /** Mengganti kendaraan di jalan terdekat, dengan bensin dan kondisi terakhirnya. */
+  changeVehicle(entry: VehicleEntry): void;
   close(): void;
 }
 
@@ -49,13 +52,26 @@ const spotsOf = ({ map, sites }: City): Spot[] => [
   ...sites.map(entrance),
 ];
 
+function useVehicle(drive: Drive, entry: VehicleEntry): void {
+  if (entry !== drive.vehicle) drive.chooseVehicle(entry);
+  const record = savedVehicle(entry.spec.id);
+  if (!record) return;
+  const { energy, condition } = record;
+  Object.assign(drive.session.state, { energy, condition: { ...condition } });
+}
+
+function changeVehicle(drive: Drive, entry: VehicleEntry): void {
+  useVehicle(drive, entry);
+  drive.recover();
+  drive.onPause();
+  // Memicu ulang pengaturan yang berbeda per kelas kendaraan, misalnya gigi manual.
+  changeSettings({});
+}
+
 function restoreVehicle(drive: Drive): void {
   const last = lastDrive();
   const entry = VEHICLES.find(({ spec }) => spec.id === last?.vehicleId);
-  if (!last || !entry) return;
-  if (entry !== drive.vehicle) drive.chooseVehicle(entry);
-  const { energy, condition } = last.record;
-  Object.assign(drive.session.state, { energy, condition: { ...condition } });
+  if (entry) useVehicle(drive, entry);
 }
 
 const isReachable = ({ streamer }: City, { x, y }: Pose): Promise<boolean> =>
@@ -75,11 +91,13 @@ async function towedTo(city: City, workshop: Site): Promise<Pose> {
 function keepUpdated(
   drive: Drive,
   sign: RoadSignWatcher,
+  warnAtBorder: ReturnType<typeof watchBorder>,
   { guide, hints, help }: Pick<CityGame, 'guide' | 'hints' | 'help'>,
 ): void {
   drive.onTick = (dt) => {
     const { visual } = drive.session;
     sign.update(visual, dt);
+    warnAtBorder(visual);
     guide.update(visual, dt);
     hints.update(drive.input.control, dt);
     help.update(drive.session, drive.input.isActing, dt);
@@ -106,7 +124,7 @@ export function openCityGame(canvas: HTMLCanvasElement, city: City): CityGame {
     drive.moveTo(pose);
     sign.reset(pose);
   });
-  keepUpdated(drive, sign, { guide, hints, help });
+  keepUpdated(drive, sign, watchBorder(map), { guide, hints, help });
   const stops = [applySettings(drive), startAutosave(drive)];
   return {
     city,
@@ -123,6 +141,7 @@ export function openCityGame(canvas: HTMLCanvasElement, city: City): CityGame {
       sign.reset(pose);
       return true;
     },
+    changeVehicle: (entry) => changeVehicle(drive, entry),
     close() {
       isClosed = true;
       for (const stop of stops) stop();

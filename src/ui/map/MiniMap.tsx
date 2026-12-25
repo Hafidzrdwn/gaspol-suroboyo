@@ -57,7 +57,7 @@ function draw(
   pen.scale(1, -1);
   pen.drawImage(sheet, 0, 0, maxX - minX, maxY - minY);
   pen.restore();
-  if (game.guide.route) drawRoute(pen, game.guide.route.points, size / canvas.clientWidth / scale);
+  drawRoute(pen, game.guide.ahead, size / canvas.clientWidth / scale);
   pen.setTransform(1, 0, 0, 1, 0, 0);
   /** Letak di layar. Yang di luar lingkaran ditahan di tepinya. */
   const place = (at: { x: number; y: number }) => {

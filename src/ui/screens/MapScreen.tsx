@@ -113,7 +113,7 @@ export function MapScreen({ game, drawing, onClose }: MapScreenProps) {
             game={game}
             drawing={drawing}
             selected={selected}
-            route={plan?.points ?? guide.route?.points ?? null}
+            route={plan?.points ?? guide.ahead}
             onSelect={select}
           />
           <MapCredit />

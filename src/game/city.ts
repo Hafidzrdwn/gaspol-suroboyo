@@ -1,4 +1,5 @@
 import { CityScene } from '../render/city/cityScene';
+import { raiseTrees } from '../render/trees/raiseTrees';
 import type { SegmentGrid } from '../sim/collide';
 import { SolidGrid } from '../sim/solidProps';
 import { ChunkStreamer } from '../world/chunkStreamer';
@@ -6,7 +7,7 @@ import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
 import { hasSidewalk, KERB_HEIGHT_M, SIDEWALK_M } from '../world/roadTraits';
-import { RoadNetwork } from '../world/routeFinder';
+import { openRoads, RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
 
@@ -90,11 +91,17 @@ function driveWorld(
  * `last` adalah posisi terakhir pemain, digeser ke lajur jalan terdekat.
  */
 export async function loadCity(onProgress: (share: number) => void, last: Pose | null): Promise<City> {
+  // Pohon dibuat di worker selama peta diunduh.
+  const nursery = raiseTrees();
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
   const solids = new SolidGrid();
   const scene = new CityScene(() => worldClock.hours(), map.signals, solids);
   const start = startOf(map);
-  const network = new RoadNetwork(map.allRoads, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
+  const open = openRoads(
+    map.allRoads,
+    map.manifests.map(({ bounds }) => bounds),
+  );
+  const network = new RoadNetwork(open, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
   const sites = placeSites(map, network);
   scene.addSites(sites);
   const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
@@ -105,6 +112,7 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
     hit ? poseOnRoad(hit, last.yaw, map.walls) : start,
   );
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
+  scene.growTrees(await nursery);
   onProgress(1);
   return { map, world, scene, streamer, network, sites, start };
 }

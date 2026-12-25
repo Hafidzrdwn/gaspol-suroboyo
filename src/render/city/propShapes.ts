@@ -1,10 +1,8 @@
-import { type BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, type Vector3 } from 'three';
+import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidProps';
-import { box, loft, rod, type Vec3, warp } from '../vehicles/shapes';
+import { box, rod } from '../vehicles/shapes';
 
-const BARK = '#6b5442';
-const LEAF = { dark: '#4F7F45', light: '#6E9A4C' } as const;
 const POLE = '#5d666d';
 const LAMP = '#fff1cf';
 
@@ -26,40 +24,6 @@ export function painted(source: BufferGeometry, low: string, high = low, glow = 
   return geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
 }
 
-const crown = (center: Vec3, radius: number, squash: number) => {
-  const wobble = (p: Vector3) => {
-    p.multiplyScalar(1 + 0.12 * Math.sin(p.x * 5.1 + p.z * 3.7 + center[0]));
-  };
-  const blob = warp(new IcosahedronGeometry(radius, 1), wobble);
-  return painted(blob.scale(1, squash, 1).translate(...center), LEAF.dark, LEAF.light);
-};
-
-const tree = () => [
-  painted(rod([0, -0.1, 0], [0.08, 2.6, 0], 0.17, 0.1, 5), BARK),
-  crown([0.1, 3.9, 0.1], 1.75, 0.82),
-  crown([-0.7, 3.2, -0.6], 1.1, 0.8),
-];
-
-function frond(angle: number): BufferGeometry {
-  const at = (out: number, y: number, side: number): Vec3 => [
-    Math.cos(angle) * out - Math.sin(angle) * side + 0.35,
-    y,
-    Math.sin(angle) * out + Math.cos(angle) * side,
-  ];
-  const ring = (out: number, y: number, half: number): Vec3[] => [
-    at(out, y - half * 0.7, half),
-    at(out, y, 0),
-    at(out, y - half * 0.7, -half),
-  ];
-  return loft([ring(0.05, 6.5, 0.1), ring(1.1, 6.95, 0.34), ring(2.3, 6.1, 0.06)]);
-}
-
-const palm = () => [
-  painted(rod([0, -0.1, 0], [0.15, 3.4, 0], 0.17, 0.12, 5), BARK),
-  painted(rod([0.15, 3.4, 0], [0.35, 6.6, 0], 0.12, 0.1, 5), BARK),
-  ...Array.from({ length: 7 }, (_, i) => painted(frond((i / 7) * 2 * Math.PI), LEAF.dark, LEAF.light)),
-];
-
 /** Lengan lampu mengarah ke +X. */
 const streetLamp = () => [
   painted(rod([0, -0.1, 0], [0, 6.6, 0], 0.075, 0.05, 5), POLE),
@@ -75,25 +39,9 @@ const cone = () => [
   painted(rod([0, 0.48, 0], [0, 0.72, 0], 0.066, 0.022, 8), '#e8662a'),
 ];
 
-const SHAPES: Partial<Record<SolidKind, () => BufferGeometry[]>> = { tree, palm, streetLamp, cone };
-/** Goyangan pucuk dalam meter. Batang bawah diam. */
-const SWAY_M: Partial<Record<SolidKind, number>> = { tree: 0.09, palm: 0.16 };
-
-function addSway(shape: BufferGeometry, topM: number): void {
-  const position = shape.getAttribute('position');
-  shape.computeBoundingBox();
-  const height = shape.boundingBox!.max.y;
-  const traits = shape.getAttribute('traits');
-  for (let i = 0; i < position.count; i++) {
-    traits.setX(i, topM * Math.max(0, position.getY(i) / height) ** 2);
-  }
-}
-
+const SHAPES: Partial<Record<SolidKind, () => BufferGeometry[]>> = { streetLamp, cone };
 /** `null` untuk jenis yang digambar di tempat lain. */
 export function buildPropShape(kind: SolidKind): BufferGeometry | null {
   const parts = SHAPES[kind]?.();
-  if (!parts) return null;
-  const shape = mergeGeometries(parts);
-  addSway(shape, SWAY_M[kind] ?? 0);
-  return shape;
+  return parts ? mergeGeometries(parts) : null;
 }

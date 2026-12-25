@@ -51,8 +51,9 @@ function addWindows({ position, facade }: DecodedMesh, detail: Uint16Array, base
 const LOOK_OF_TINT: Partial<
   Record<DecodedMesh['layer'], readonly [look: number, byTint: Record<number, number>]>
 > = {
+  ground: [LOOK.grass, {}],
   road: [LOOK.asphalt, { 20: LOOK.concrete, 21: LOOK.paving }],
-  sidewalk: [LOOK.tiles, { 19: LOOK.plain, 22: LOOK.patterned, 25: LOOK.concrete }],
+  sidewalk: [LOOK.tiles, { 19: LOOK.grass, 22: LOOK.patterned, 25: LOOK.concrete }],
   kerb: [LOOK.kerb, {}],
   marking: [LOOK.marking, {}],
 };

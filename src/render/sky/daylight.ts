@@ -36,6 +36,8 @@ export class Daylight {
   readonly effects = allEffects();
   /** Lama membuat tekstur permukaan, untuk panel debug. */
   surfacesMs = 0;
+  /** Lama membuat bentuk dan gambar pohon. */
+  treesMs = 0;
   /** 0 mati, 1 menyala: lampu jalan, jendela, dan kendaraan. */
   lamps = 0;
   protected quality = QUALITY.high;

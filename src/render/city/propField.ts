@@ -2,22 +2,29 @@ import type { Material, Scene } from 'three';
 import { isSolidKind, type Solid, type SolidGrid, type SolidKind } from '../../sim/solidProps';
 import type { DecodedChunk, DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter } from '../../world/mapFormat';
+import { CROWN_M, isTreeKind } from '../../world/treeKinds';
+import type { TreeField } from '../trees/treeField';
 import { solidMatrix } from './knockPose';
 import { type Layer, PropLayers } from './propLayers';
 import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUniforms } from './propMaterial';
 import { buildPropShape } from './propShapes';
 
+/** Jarak bebas tiang dan benda kecil dari SPBU dan bengkel. */
+const PROP_REACH_M = 1.8;
+
 /** Pohon, tiang, dan benda jalan dari data peta. Yang terlihat selalu bisa ditabrak. */
 export class PropField {
   readonly solid: Material;
   /** Petak yang tidak boleh ditumbuhi pohon atau tiang. Diisi sebelum chunk pertama. */
-  isTaken: (x: number, y: number) => boolean = () => false;
+  isTaken: (x: number, y: number, reachM: number) => boolean = () => false;
   private readonly pool: Material;
   private readonly kinds = new Map<SolidKind, PropLayers>();
   private readonly scene: Scene;
   private readonly solids: SolidGrid;
+  private readonly trees: TreeField;
 
-  constructor(scene: Scene, uniforms: PropUniforms, solids: SolidGrid) {
+  constructor(scene: Scene, uniforms: PropUniforms, solids: SolidGrid, trees: TreeField) {
+    this.trees = trees;
     this.scene = scene;
     this.solids = solids;
     this.solid = createPropMaterial(uniforms);
@@ -28,17 +35,20 @@ export class PropField {
     for (const part of chunk.props) {
       if (!isSolidKind(part.kind)) continue;
       const solids = this.solidsOf(key, part.kind, part, chunk);
-      this.layersOf(part.kind).set(
-        key,
-        solids.map((solid) => solidMatrix(solid).clone()),
-      );
       this.solids.add(key, solids);
+      if (isTreeKind(part.kind)) this.trees.add(key, part.kind, part.form, solids);
+      else
+        this.layersOf(part.kind).set(
+          key,
+          solids.map((solid) => solidMatrix(solid).clone()),
+        );
     }
   }
 
   remove(key: string): void {
     for (const layers of this.kinds.values()) layers.delete(key);
     this.solids.remove(key);
+    this.trees.remove(key);
   }
 
   move(solid: Solid): void {
@@ -53,10 +63,12 @@ export class PropField {
 
   private solidsOf(key: string, kind: SolidKind, { instances }: DecodedProps, chunk: DecodedChunk): Solid[] {
     const solids: Solid[] = [];
+    // Tajuk pohon di luar petak masih bisa menembus kanopi.
+    const reachM = isTreeKind(kind) ? CROWN_M[kind] : PROP_REACH_M;
     for (let i = 0; i < instances.length; i += 4) {
       const x = instances[i]! + chunkCenter(chunk.cx);
       const y = instances[i + 1]! + chunkCenter(chunk.cy);
-      if (this.isTaken(x, y)) continue;
+      if (this.isTaken(x, y, reachM)) continue;
       const [yaw, scale] = [instances[i + 2]!, instances[i + 3]!];
       solids.push({ key, index: solids.length, kind, x, y, yaw, scale, knock: null });
     }

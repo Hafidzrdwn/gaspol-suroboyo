@@ -1,4 +1,6 @@
-export const MAP_FORMAT_VERSION = 3;
+import type { TreeKind } from './treeKinds';
+
+export const MAP_FORMAT_VERSION = 4;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -8,7 +10,7 @@ export interface BufferRef {
 }
 
 export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'kerb' | 'marking' | 'water' | 'building' | 'roof';
-export type PropKind = 'tree' | 'palm' | 'streetLamp' | 'bench' | 'cone' | 'stall';
+export type PropKind = TreeKind | 'streetLamp' | 'bench' | 'cone' | 'stall';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
 export interface ChunkMesh {
@@ -30,8 +32,8 @@ export interface ChunkHeader {
   cx: number;
   cy: number;
   meshes: ChunkMesh[];
-  /** x dan y relatif terhadap pusat chunk, dalam meter. */
-  props: Array<{ kind: PropKind; instances: BufferRef }>;
+  /** Tiap benda: x dan y dari pusat chunk (m), arah, lalu skala. `form` membedakan bentuk satu jenis pohon. */
+  props: Array<{ kind: PropKind; form: number; instances: BufferRef }>;
 }
 
 export type RoadClass =
