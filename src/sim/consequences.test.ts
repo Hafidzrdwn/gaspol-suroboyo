@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { createImpact, resolveWalls, SegmentGrid } from './collide';
-import { applyImpact } from './damage';
+import { applyImpact, tierOf } from './damage';
 import { shouldFall, startFall, stepFall } from './fall';
 import { driveForce } from './powertrain';
 import { sedulur15 } from './specs/sedulur15';
@@ -25,6 +25,25 @@ test('tumbukan pelan tidak merusak', () => {
   const { s, impact } = hitWallAhead(sedulur15, 2);
   expect(impact.speed).toBeCloseTo(2);
   expect(s.condition).toEqual({ engine: 1, tires: 1, body: 1 });
+});
+
+test('batas senggol, keras, dan parah', () => {
+  const tiers = [2.5, 2.6, 7, 7.1, 14, 14.1].map(tierOf);
+  expect(tiers).toEqual(['none', 'light', 'light', 'hard', 'hard', 'severe']);
+});
+
+test('titik kena dicatat dari tengah kendaraan', () => {
+  const { impact } = hitWallAhead(sedulur15, 10);
+  expect(impact.aheadM).toBeGreaterThan(1.5);
+  expect(impact.leftM).toBeCloseTo(0);
+  const s = createVehicle(sedulur15, 0, 0, Math.PI / 2);
+  s.slip = -5;
+  resolveWalls(sedulur15, s, wallAhead, impact);
+  expect(impact.speed).toBe(0);
+  s.x = 1;
+  resolveWalls(sedulur15, s, wallAhead, impact);
+  expect(impact.side).toBe('flank');
+  expect(impact.leftM).toBeLessThan(-0.5);
 });
 
 test('tumbukan depan merusak mesin dan bodi, bukan ban', () => {

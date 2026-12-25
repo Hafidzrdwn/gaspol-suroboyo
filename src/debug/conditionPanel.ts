@@ -1,6 +1,6 @@
 import type { GUI } from 'lil-gui';
 import type { DriveSession } from '../game/driveSession';
-import { SOLID_RULES } from '../sim/solidProps';
+import { SOLID_RULES } from '../sim/solidRules';
 
 /** Bensin dan kondisi bisa digeser langsung, untuk mencoba SPBU, bengkel, dan derek. */
 export function addConditionControls(gui: GUI, session: DriveSession): void {

@@ -50,6 +50,7 @@ class SignalGroup {
         yaw,
         scale: 1,
         knock: null,
+        bend: null,
       }),
     );
     solids.add(this.key, placed);

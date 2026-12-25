@@ -1,5 +1,6 @@
 import type { Material, Scene, Vector3 } from 'three';
-import { isSolidKind, type Solid, type SolidGrid, type SolidKind } from '../../sim/solidProps';
+import type { Solid, SolidGrid } from '../../sim/solidProps';
+import { isSolidKind, type SolidKind } from '../../sim/solidRules';
 import type { DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter } from '../../world/mapFormat';
 import { CROWN_M, isTreeKind } from '../../world/treeKinds';
@@ -101,7 +102,7 @@ export class PropField {
       const y = instances[i + 1]! + chunkCenter(chunk.cy);
       if (this.isTaken(x, y, reachM)) continue;
       const [yaw, scale] = [instances[i + 2]!, instances[i + 3]!];
-      solids.push({ key, index: solids.length, kind, form, x, y, yaw, scale, knock: null });
+      solids.push({ key, index: solids.length, kind, form, x, y, yaw, scale, knock: null, bend: null });
     }
     return solids;
   }

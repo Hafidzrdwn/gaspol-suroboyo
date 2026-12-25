@@ -20,6 +20,9 @@ function Steering({ touch: { pads, source, tilt } }: { touch: TouchInput }) {
   const changeCamera = onPress(() => {
     source.camera = true;
   });
+  const honk = (held: boolean) => {
+    pads.horn = held;
+  };
   const lookBack = (held: boolean) => {
     pads.behind = held;
   };
@@ -31,6 +34,9 @@ function Steering({ touch: { pads, source, tilt } }: { touch: TouchInput }) {
         </HoldButton>
         <HoldButton label="Lihat belakang" class={styles.small} onHold={lookBack}>
           Belakang
+        </HoldButton>
+        <HoldButton label="Klakson" class={styles.small} onHold={honk}>
+          Klakson
         </HoldButton>
         {layout === 'tilt' && (
           <HoldButton

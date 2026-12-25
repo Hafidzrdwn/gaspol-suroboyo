@@ -16,6 +16,7 @@ export interface InputSource {
   menu: boolean;
   map: boolean;
   behind: boolean;
+  horn: boolean;
   /** Tombol layanan: isi bensin, perbaiki, atau panggil bantuan. */
   action: boolean;
   /** Benar kalau alat ini sedang disentuh pada frame ini. */
@@ -34,6 +35,7 @@ export const createSource = (device: InputDevice): InputSource => ({
   menu: false,
   map: false,
   behind: false,
+  horn: false,
   action: false,
   active: false,
 });

@@ -111,6 +111,7 @@ export function buildSemanggiCockpit(paint: string): Cockpit {
   return {
     root: rig.root,
     panel,
+    cracks: null,
     animate({ steerAngle, throttle, leftLever, rightLever }) {
       steering.quaternion.setFromAxisAngle(STEER_AXIS, steerAngle);
       right.hand.wrist.rotation.z = throttle * THROTTLE_TWIST_RAD;

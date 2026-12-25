@@ -12,6 +12,7 @@ const KEYS = [
   ['W, S', 'gas, rem dan mundur'],
   ['A, D', 'belok'],
   ['Spasi', 'rem tangan'],
+  ['H', 'klakson'],
   ['E, Q', 'naik dan turun gigi'],
   ['C, B', 'ganti kamera, lihat belakang'],
   ['R', 'kembali ke jalan'],

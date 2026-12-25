@@ -7,6 +7,7 @@ import { disposeTree } from '../render/vehicles/rig';
 import { downShare } from '../sim/fall';
 import type { VehicleSpec } from '../sim/types';
 import { CityTour } from './cityTour';
+import { DriveFeedback } from './driveFeedback';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
@@ -27,6 +28,7 @@ export class Drive implements LoopHooks {
   stepMs = 0;
   readonly scene: Daylight;
   readonly graphics: Graphics;
+  readonly feedback = new DriveFeedback();
   phase: Phase = 'drive';
   /** Benar setelah pemain pernah memegang kendali, jadi posisinya layak disimpan. */
   hasDriven = false;
@@ -41,6 +43,8 @@ export class Drive implements LoopHooks {
   private readonly stopLoop: () => void;
   private stepsStartedMs = 0;
   private steps = 0;
+  /** Lebih pendek dari lama frame selama gerak lambat. */
+  private simSeconds = 0;
 
   constructor(canvas: HTMLCanvasElement, scene: Daylight, world: DriveWorld) {
     this.scene = scene;
@@ -57,8 +61,8 @@ export class Drive implements LoopHooks {
       reading: emptyReading(),
       surface: 'asphalt',
       ground: 0,
-      hit: 0,
-      hitSide: 'front',
+      ...this.feedback.hits,
+      groundAt: (x, y) => world.heightAt?.(x, y) ?? 0,
       condition: this.session.state.condition,
       down: 0,
     };
@@ -81,6 +85,7 @@ export class Drive implements LoopHooks {
     this.phase = phase;
     this.hasDriven ||= phase === 'drive';
     this.input.setDriving(phase === 'drive');
+    if (phase !== 'drive') this.feedback.quiet();
   }
 
   /** `spec` boleh berupa salinan yang angkanya sedang disetel. */
@@ -100,13 +105,14 @@ export class Drive implements LoopHooks {
     this.moveTo({ ...this.session.visual }, spec);
   }
 
-  beforeSteps(frameSeconds: number): void {
+  beforeSteps(frameSeconds: number): number {
     if (!this.covered) this.graphics.watch(frameSeconds);
     this.input.update(frameSeconds);
     this.answerRequests();
-    this.frame.hit = 0;
+    this.simSeconds = this.feedback.begin(frameSeconds);
     this.stepsStartedMs = performance.now();
     this.steps = 0;
+    return this.simSeconds;
   }
 
   step(): void {
@@ -115,11 +121,7 @@ export class Drive implements LoopHooks {
     this.session.step(this.input.control);
     if (wasDown && !this.session.isDown) this.stage.snap(this.session.visual);
     this.input.shiftUsed();
-    const { impact } = this.session;
-    if (impact.speed > this.frame.hit) {
-      this.frame.hit = impact.speed;
-      this.frame.hitSide = impact.side;
-    }
+    this.feedback.feel(this.session);
     this.steps++;
   }
 
@@ -131,22 +133,26 @@ export class Drive implements LoopHooks {
     }
     const { session, frame, stage } = this;
     const isRunning = this.phase === 'drive';
-    const shownSeconds = isRunning ? frameSeconds : 0;
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
     session.world.visit?.(x, y, session.seconds);
-    frame.ground = session.world.heightAt?.(x, y) ?? 0;
+    frame.ground = frame.groundAt(x, y);
     frame.surface = session.surface;
     frame.condition = session.state.condition;
     frame.down = downShare(session.state);
     readInstruments(session, frame.reading);
     publishTelemetry(session, frame.reading, stage.mode, frameSeconds);
-    if (isRunning) this.onTick(frameSeconds);
-    stage.render(frame, shownSeconds);
+    if (isRunning) {
+      this.onTick(frameSeconds);
+      this.feedback.play(session, this.input, frame.ground);
+    }
+    Object.assign(frame, this.feedback.hits);
+    stage.render(frame, isRunning ? this.simSeconds : 0);
   }
 
   dispose(): void {
     this.stopLoop();
+    this.feedback.quiet();
     this.input.dispose();
     this.stage.dispose();
     disposeTree(this.scene.scene);

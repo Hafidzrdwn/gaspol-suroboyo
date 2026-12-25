@@ -1,6 +1,6 @@
 import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { SolidKind } from '../../sim/solidProps';
+import type { SolidKind } from '../../sim/solidRules';
 import { box, rod } from '../vehicles/shapes';
 import {
   barrier,
@@ -14,9 +14,11 @@ import {
   waterBarrier,
 } from './furnitureShapes';
 import { flag, roadSign } from './postShapes';
+import { KINK_M } from './propMaterial';
 import { becak, cart, parkedBike, tent } from './stallShapes';
 
 const POLE = '#5d666d';
+const BURIED_M = 0.1;
 const LAMP = '#fff1cf';
 
 /** Warna rata, atau menanjak dari `low` ke `high` menurut tinggi. `glow` menyala di malam hari. */
@@ -37,9 +39,18 @@ export function painted(source: BufferGeometry, low: string, high = low, glow = 
   return geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
 }
 
+/** Tiang dengan ruas di titik tekuknya, supaya bisa bengkok. */
+export function bendyPost(top: number, foot: number, tip: number, sides: number, color: string) {
+  const middle = foot + ((tip - foot) * KINK_M) / top;
+  return [
+    painted(rod([0, -BURIED_M, 0], [0, KINK_M, 0], foot, middle, sides), color),
+    painted(rod([0, KINK_M, 0], [0, top, 0], middle, tip, sides), color),
+  ];
+}
+
 /** Lengan lampu mengarah ke +X. */
 const streetLamp = () => [
-  painted(rod([0, -0.1, 0], [0, 6.6, 0], 0.075, 0.05, 5), POLE),
+  ...bendyPost(6.6, 0.075, 0.05, 5, POLE),
   painted(rod([0, 6.5, 0], [1.5, 6.95, 0], 0.045, 0.035, 4), POLE),
   painted(box([0.6, 0.09, 0.2], [1.65, 6.95, 0]), POLE),
   painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),

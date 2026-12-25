@@ -1,4 +1,5 @@
-import { type Bone, Matrix4, PlaneGeometry, TorusGeometry, Vector3 } from 'three';
+import { type Bone, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, TorusGeometry, Vector3 } from 'three';
+import { crackShape } from '../vehicles/crackedGlass';
 import { disposeTree, RigBuilder } from '../vehicles/rig';
 import { box, loft, rod, type Vec3 } from '../vehicles/shapes';
 import type { Cockpit } from './cockpit';
@@ -19,6 +20,14 @@ const WHEEL_RADIUS_M = 0.178;
 const WHEEL_TILT_RAD = 0.42;
 const WHEEL_RATIO = 5;
 const WHEEL_MAX_RAD = 1.75;
+/** Retak di bidang kaca depan, agak ke kiri supaya jalan di depan mata tetap terbaca. */
+const CRACK_AT = {
+  center: [0.64, 0.12, -0.42],
+  across: [0, 0, 1],
+  up: [-0.55, 0.835, 0],
+  radiusM: 0.27,
+  lineM: 0.0032,
+} as const;
 const LEFT_EDGE_Z = -1.12;
 const RIGHT_EDGE_Z = 0.62;
 
@@ -125,10 +134,14 @@ export function buildSedulurCockpit(paint: string): Cockpit {
   }
   rig.build().setPaint(paint);
   attachMirrors(body, [mirrorGlass(new PlaneGeometry(0.21, 0.052, 1, 4), [0.5, 0.27, -0.36], 0, 0)]);
+  const crackLook = new MeshBasicMaterial({ color: '#dfe8ea', transparent: true, opacity: 0.6 });
+  const cracks = new Mesh(crackShape(CRACK_AT), crackLook);
+  body.add(cracks);
   const panel = addInstrumentPanel(body, [0.63, -0.262, 0], 0.17, 0.35);
   return {
     root: rig.root,
     panel,
+    cracks,
     animate({ steerAngle }) {
       const turn = WHEEL_MAX_RAD * Math.tanh((steerAngle * WHEEL_RATIO) / WHEEL_MAX_RAD);
       // Dilihat dari pengemudi, belok kiri memutar setir berlawanan jarum jam.

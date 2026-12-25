@@ -2,8 +2,8 @@ export const STEP_S = 1 / 120;
 const MAX_FRAME_S = 0.1;
 
 export interface LoopHooks {
-  /** Dipanggil sekali per frame sebelum langkah sim. */
-  beforeSteps(frameSeconds: number): void;
+  /** Dipanggil sekali per frame sebelum langkah sim. Mengembalikan detik yang dijalankan sim. */
+  beforeSteps(frameSeconds: number): number;
   step(): void;
   /** `alpha` 0 sampai 1 di antara dua langkah sim terakhir. */
   render(alpha: number, frameSeconds: number): void;
@@ -18,8 +18,7 @@ export function startLoop(hooks: LoopHooks): () => void {
     request = requestAnimationFrame(frame);
     const seconds = Math.min(MAX_FRAME_S, Math.max(0, (now - last) / 1000));
     last = now;
-    hooks.beforeSteps(seconds);
-    for (pending += seconds; pending >= STEP_S; pending -= STEP_S) hooks.step();
+    for (pending += hooks.beforeSteps(seconds); pending >= STEP_S; pending -= STEP_S) hooks.step();
     hooks.render(pending / STEP_S, seconds);
   };
   const onVisibility = () => {

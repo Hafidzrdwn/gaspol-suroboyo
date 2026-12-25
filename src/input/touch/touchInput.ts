@@ -11,6 +11,7 @@ export interface TouchPads {
   brake: boolean;
   handbrake: boolean;
   behind: boolean;
+  horn: boolean;
   /** Tombol layanan di HUD, bisa juga diklik dengan mouse. */
   action: boolean;
 }
@@ -21,6 +22,7 @@ export const idlePads = (): TouchPads => ({
   brake: false,
   handbrake: false,
   behind: false,
+  horn: false,
   action: false,
 });
 
@@ -48,6 +50,7 @@ export function createTouch(): TouchInput {
       source.brake = Number(pads.brake);
       source.handbrake = pads.handbrake;
       source.behind = pads.behind;
+      source.horn = pads.horn;
       source.action = pads.action;
       source.active = pads.steer !== 0 || pads.throttle || pads.brake || pads.handbrake || pads.behind;
     },

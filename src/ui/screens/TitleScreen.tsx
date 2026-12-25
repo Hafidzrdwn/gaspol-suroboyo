@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { openSound } from '../../audio/soundBus';
 import { changeSettings, lastDrive, settings } from '../../game/saveGame';
 import { worldClock } from '../../game/worldClock';
 import { requestTilt } from '../../input/touch/tilt';
@@ -31,6 +32,7 @@ function skyAt(hours: number) {
 
 function start(): void {
   playing.value = true;
+  openSound();
   if (settings.value.touchLayout !== 'tilt') return;
   // iPhone meminta izin sensor lagi setiap halaman dibuka.
   void requestTilt().then((isAllowed) => {

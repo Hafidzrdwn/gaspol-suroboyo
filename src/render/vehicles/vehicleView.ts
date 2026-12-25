@@ -1,11 +1,10 @@
 import { type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
-import type { ImpactSide } from '../../sim/collide';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
 import type { VehicleMotion } from '../motion';
 import { BLOB_OPACITY, createBlobShadow } from './blobShadow';
-import { FallPose } from './fallPose';
+import { type Fall, FallPose } from './fallPose';
 import type { VehicleModel } from './vehicleModel';
 
 interface Sway {
@@ -16,10 +15,10 @@ interface Sway {
 }
 
 const SWAY: Record<VehicleClass, Sway> = {
-  bike: { pitchPerAccel: 0.009, rollPerAccel: 0, stiffness: 150, damping: 15 },
-  car: { pitchPerAccel: 0.0062, rollPerAccel: 0.0085, stiffness: 95, damping: 11 },
+  bike: { pitchPerAccel: 0.012, rollPerAccel: 0, stiffness: 130, damping: 11 },
+  car: { pitchPerAccel: 0.009, rollPerAccel: 0.0085, stiffness: 85, damping: 8 },
 };
-const MAX_SWAY_RAD = 0.09;
+const MAX_SWAY_RAD = 0.1;
 const SPRING_STEP_S = 1 / 120;
 const STEERING_WHEEL_RATIO = 6;
 const BRAKE_GLOW = { off: 0.25, lamps: 1, on: 2.4 } as const;
@@ -78,8 +77,12 @@ export class VehicleView {
     this.model.setCondition(body);
   }
 
-  setFall(down: number, side: 1 | -1, hitSide: ImpactSide): void {
-    this.fall?.set(down, side, hitSide);
+  startFall(fall: Fall): void {
+    this.fall?.start(fall);
+  }
+
+  setFall(down: number): void {
+    this.fall?.set(down);
   }
 
   setSunShadow(on: boolean): void {

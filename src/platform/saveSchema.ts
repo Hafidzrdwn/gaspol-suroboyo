@@ -4,6 +4,7 @@ import type { InputDevice } from '../input/inputSource';
 import type { TouchLayout } from '../input/touch/touchInput';
 import { CAMERA_MODES, type CameraMode } from '../render/camera/cameraModes';
 import type { Condition, VehicleClass } from '../sim/types';
+import { prefersStillness } from './stillness';
 
 export type Shifting = 'auto' | 'manual';
 
@@ -11,6 +12,8 @@ export interface Settings {
   shifting: Record<VehicleClass, Record<InputDevice, Shifting>>;
   camera: Record<VehicleClass, CameraMode>;
   cameraShake: boolean;
+  /** Getaran HP dan gamepad. */
+  vibration: boolean;
   touchLayout: TouchLayout;
   touchScale: number;
   touchMirrored: boolean;
@@ -57,9 +60,6 @@ const strings = (value: unknown): string[] =>
 const mapFields = <T>(value: unknown, read: (item: unknown) => T): Record<string, T> =>
   Object.fromEntries(Object.entries(fieldsOf(value)).map(([key, item]) => [key, read(item)]));
 
-const prefersStillness = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 function readShifting(value: unknown): Record<InputDevice, Shifting> {
   const fields = fieldsOf(value);
   const read = (device: InputDevice) => oneOf(fields[device], ['auto', 'manual'], 'auto');
@@ -76,6 +76,7 @@ function readSettings(value: unknown): Settings {
       car: oneOf(camera.car, CAMERA_MODES, 'chase'),
     },
     cameraShake: booleanOr(fields.cameraShake, !prefersStillness()),
+    vibration: booleanOr(fields.vibration, true),
     touchLayout: oneOf(fields.touchLayout, ['buttons', 'wheel', 'tilt'], 'buttons'),
     touchScale: numberOr(fields.touchScale, 1, TOUCH_SCALE.min, TOUCH_SCALE.max),
     touchMirrored: booleanOr(fields.touchMirrored, false),

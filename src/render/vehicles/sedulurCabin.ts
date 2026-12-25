@@ -1,4 +1,5 @@
 import type { Bone, BufferGeometry } from 'three';
+import type { Pane, PanePlace } from './crackedGlass';
 import type { RigBuilder } from './rig';
 import { box, loft, mirrored, rod, slab, type Vec3 } from './shapes';
 
@@ -16,6 +17,14 @@ const SPOILER_OUTLINE = [
   [-1.56, ROOF_Y - 0.03],
   [-1.36, ROOF_Y + 0.01],
 ] as const;
+
+/** Sedikit di luar kaca. `across` dan `up` dipilih supaya hasil silangnya mengarah keluar. */
+export const PANES: Record<Pane, PanePlace> = {
+  front: { center: [0.6, 1.215, 0.2], across: [0, 0, -1], up: [-0.846, 0.533, 0], radiusM: 0.36 },
+  rear: { center: [-1.545, 1.21, 0.1], across: [0, 0, 1], up: [0.736, 0.677, 0], radiusM: 0.26 },
+  right: { center: [0.2, 1.17, 0.662], across: [1, 0, 0], up: [0, 0.956, -0.293], radiusM: 0.22 },
+  left: { center: [0.2, 1.17, -0.662], across: [-1, 0, 0], up: [0, 0.956, 0.293], radiusM: 0.22 },
+};
 
 /** Seluruh kabin adalah kaca, lalu atap dan pilar bercat ditempel di luarnya. */
 export function cabinGlass(): BufferGeometry {

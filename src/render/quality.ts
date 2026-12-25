@@ -17,6 +17,8 @@ export interface Quality {
   sheen: boolean;
   sway: boolean;
   particles: number;
+  /** Pecahan benda dan bodi yang tergambar bersamaan. */
+  debris: number;
 }
 
 export const QUALITY: Record<QualityTier, Quality> = {
@@ -32,6 +34,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: false,
     sway: false,
     particles: 20,
+    debris: 28,
   },
   medium: {
     chunkRadius: 2,
@@ -45,6 +48,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: true,
     sway: true,
     particles: 40,
+    debris: 44,
   },
   high: {
     chunkRadius: 3,
@@ -58,6 +62,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: true,
     sway: true,
     particles: 60,
+    debris: 64,
   },
 };
 

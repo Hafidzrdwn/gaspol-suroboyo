@@ -1,15 +1,20 @@
-import { type Bone, type BufferGeometry, MeshLambertMaterial, Shape } from 'three';
+import { type Bone, type BufferGeometry, Shape } from 'three';
+import { CrackedGlass, type Pane } from './crackedGlass';
+import { DENT, splitPanels } from './dents';
 import { attach, disposeTree, lampMaterial, RigBuilder } from './rig';
-import { addCabin, cabinGlass } from './sedulurCabin';
+import { addCabin, cabinGlass, PANES } from './sedulurCabin';
 import { box, slab, type Vec3, warp } from './shapes';
-import type { VehicleModel } from './vehicleModel';
+import type { Blow, VehicleModel } from './vehicleModel';
 import { addWheel, type WheelSize } from './wheel';
 
 const AXLE_X = 1.25;
 const TRACK_Z = 0.74;
+const BODY_AT: Vec3 = [0, 0.4, 0];
 const WHEEL: WheelSize = { radius: 0.3, width: 0.2, rimRadius: 0.2, spokes: 5 };
 const ARCH_RADIUS = 0.36;
 const WIDTH = 1.7;
+/** Pintu lebih dangkal daripada moncong, supaya kacanya tidak tertinggal di luar. */
+const FLANK_SHARE = 0.6;
 const DARK = '#1f2226';
 const TRIM = '#3a3f45';
 const PLATE = '#f4f7f6';
@@ -35,6 +40,13 @@ const REAR_BUMPER_OUTLINE = [
   [-1.895, 0.31],
   [-1.9, 0.42],
   [-1.7, 0.42],
+] as const;
+const FRONT_LIP_OUTLINE = [
+  [1.82, 0.19],
+  [2.0, 0.19],
+  [2.085, 0.3],
+  [2.07, 0.33],
+  [1.86, 0.3],
 ] as const;
 const MIRROR_OUTLINE = [
   [0.66, 0.98],
@@ -74,21 +86,30 @@ function lowerOutline(): Shape {
 
 function addBody(rig: RigBuilder, body: Bone): void {
   const upper = slab(UPPER_OUTLINE, WIDTH - 0.1, 0.06);
-  rig.add(body, { paint: 1 }, taper(slab(lowerOutline(), WIDTH, 0.05)));
-  rig.add(body, { paint: 1.06 }, taper(upper));
-  rig.add(body, DARK, box([3.5, 0.42, 1.24], [0.05, 0.45, 0]));
+  rig.add(body, { paint: 1 }, taper(splitPanels(slab(lowerOutline(), WIDTH, 0.05))));
+  rig.add(body, { paint: 1.06 }, taper(splitPanels(upper)));
+  rig.add(body, DARK, box([3, 0.42, 1], [0, 0.45, 0]));
   rig.add(body, DARK, taper(slab(GRILLE_OUTLINE, 1.16, 0.02)));
   rig.add(body, DARK, box([0.03, 0.04, 0.66], [2.022, 0.69, 0]));
   const bumper = rig.addLoose([-1.8, 0.42, 0.7], body, {
     sag: [-0.13, 0, 0],
     sagsBelow: 0.6,
     fallsBelow: 0.25,
+    piece: { size: [0.18, 0.16, 1.4], color: TRIM },
   });
   rig.add(bumper, TRIM, taper(slab(REAR_BUMPER_OUTLINE, 1.5, 0.02)));
+  const lip = rig.addLoose([1.98, 0.29, -0.7], body, {
+    sag: [0.16, 0, 0],
+    sagsBelow: 0.65,
+    fallsBelow: 0.3,
+    piece: { size: [0.16, 0.12, 1.4], color: TRIM },
+  });
+  rig.add(lip, TRIM, taper(splitPanels(slab(FRONT_LIP_OUTLINE, 1.56, 0.02))));
   const plate = rig.addLoose([2.068, 0.45, 0.18], body, {
     sag: [0.45, 0, 0],
     sagsBelow: 0.75,
     fallsBelow: 0.4,
+    piece: { size: [0.02, 0.12, 0.4], color: PLATE },
   });
   rig.add(plate, PLATE, box([0.02, 0.12, 0.4], [2.068, 0.4, 0]));
   rig.add(body, PLATE, box([0.02, 0.12, 0.4], [-1.9, 0.62, 0]));
@@ -104,6 +125,7 @@ function addSideDetails(rig: RigBuilder, body: Bone, side: number): void {
     sag: [0.8 * side, 0, 0],
     sagsBelow: side > 0 ? 0.7 : 0.45,
     fallsBelow: side > 0 ? 0.35 : 0.1,
+    piece: { size: [0.14, 0.12, 0.16] },
   });
   rig.add(mirror, { paint: 0.95 }, slab(MIRROR_OUTLINE, 0.16, 0.02).translate(0, 0, 0.86 * side));
 }
@@ -120,9 +142,13 @@ function lamps(): { front: BufferGeometry[]; rear: BufferGeometry[] } {
   return { front, rear };
 }
 
+/** Bagian depan retak saat menabrak lurus, sampingnya saat diserempet. */
+const paneOf = ({ side, leftM }: Blow): Pane => (side === 'flank' ? (leftM > 0 ? 'left' : 'right') : side);
+
 export function buildSedulur15(paint: string): VehicleModel {
   const rig = new RigBuilder();
-  const body = rig.addBone([0, 0.4, 0]);
+  const body = rig.addBone(BODY_AT);
+  rig.soften(body);
   const steering = rig.addBone([0.45, 0.95, 0.36], body);
   const wheels = [AXLE_X, -AXLE_X].flatMap((x) =>
     [TRACK_Z, -TRACK_Z].map((z) => {
@@ -135,13 +161,10 @@ export function buildSedulur15(paint: string): VehicleModel {
   addBody(rig, body);
   for (const side of [1, -1]) addSideDetails(rig, body, side);
   addCabin(rig, body);
-  const { setPaint, setCondition } = rig.build();
+  const { setPaint, setCondition, dents, loose } = rig.build();
   setPaint(paint);
-  attach(
-    body,
-    [cabinGlass()],
-    new MeshLambertMaterial({ color: '#26333d', emissive: '#26333d', emissiveIntensity: 0.25 }),
-  );
+  const glass = new CrackedGlass(cabinGlass(), PANES, BODY_AT);
+  body.add(glass.mesh);
   const { front, rear } = lamps();
   return {
     root: rig.root,
@@ -150,10 +173,21 @@ export function buildSedulur15(paint: string): VehicleModel {
     steering,
     fork: null,
     rider: null,
-    headlights: attach(body, front, lampMaterial('#fff4d6', 0.5)),
-    brakeLights: attach(body, rear, lampMaterial('#c8372d', 0.25)),
+    headlights: attach(body, front, lampMaterial('#fff4d6', 0.5), dents),
+    brakeLights: attach(body, rear, lampMaterial('#c8372d', 0.25), dents),
     setPaint,
-    setCondition,
+    setCondition(condition) {
+      setCondition(condition);
+      if (condition === 1) glass.mend();
+    },
+    strike(blow) {
+      const { aheadM, leftM, isSevere } = blow;
+      const { depthM, reachM } = isSevere ? DENT.car.severe : DENT.car.hard;
+      dents.hit(aheadM, leftM, blow.side === 'flank' ? depthM * FLANK_SHARE : depthM, reachM);
+      loose.strike(aheadM, leftM, isSevere);
+      glass.crack(paneOf(blow));
+    },
+    takeFallen: () => loose.takeFallen(),
     dispose: () => disposeTree(rig.root),
   };
 }

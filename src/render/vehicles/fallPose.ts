@@ -1,5 +1,7 @@
 import { MathUtils, type Object3D, Quaternion, Vector3 } from 'three';
-import type { ImpactSide } from '../../sim/collide';
+import type { ImpactSide, SegmentGrid } from '../../sim/collide';
+import { clearShare } from '../../sim/raycast';
+import type { VehicleMotion } from '../motion';
 import type { Rider } from './rider';
 import type { VehicleModel } from './vehicleModel';
 
@@ -9,6 +11,8 @@ const TILT_BY = 0.28;
 const LIFT_M = 0.15;
 const THROW_M = 1.9;
 const THROW_BY = 0.65;
+/** Tabrakan parah melontarkan pengendara lebih jauh dan tinggi. */
+const HARD_THROW = { far: 1.35, arcM: 1.1 } as const;
 const TURN_RAD = 1.5 * Math.PI;
 const LYING_M = 0.25;
 const TUMBLE_M = 0.62;
@@ -17,6 +21,23 @@ const RISE_FROM_RAD = 0.5;
 const RISE_FROM_M = 0.55;
 const FORWARD = new Vector3(1, 0, 0);
 const UP = new Vector3(0, 1, 0);
+
+/** Ruang yang dibutuhkan motor dan pengendara saat rebah ke samping. */
+const FALL_ROOM_M = 2.4;
+
+export interface Fall {
+  /** 1 kalau rebah ke kanan. */
+  side: 1 | -1;
+  hitSide: ImpactSide;
+  /** Terlontar jauh oleh tabrakan parah. */
+  isFlung: boolean;
+}
+
+/** Rebah ke kiri, kecuali ada dinding di sana. */
+export function fallSideOf({ x, y, yaw }: VehicleMotion, grid: SegmentGrid): Fall['side'] {
+  const [left, up] = [x - Math.sin(yaw) * FALL_ROOM_M, y + Math.cos(yaw) * FALL_ROOM_M];
+  return clearShare(grid, x, y, left, up) === 1 ? -1 : 1;
+}
 
 const easeOut = (t: number) => 1 - (1 - t) ** 2;
 
@@ -32,6 +53,7 @@ export class FallPose {
   private readonly at = new Vector3();
   private readonly turn = new Quaternion();
   private readonly untilt = new Quaternion();
+  private isFlung = false;
   private side = 1;
   private down = 0;
   private rising = 0;
@@ -43,17 +65,19 @@ export class FallPose {
     this.seat.copy(body.position).add(rider.node.position);
   }
 
-  /** `down` 1 saat baru jatuh, 0 saat berdiri. `side` 1 kalau rebah ke kanan. */
-  set(down: number, side: 1 | -1, hitSide: ImpactSide): void {
-    if (down > 0 && this.down === 0) {
-      this.side = side;
-      // Dinding di depan membuat pengendara terlempar ke samping, bukan menembusnya.
-      if (hitSide === 'flank') this.way.copy(FORWARD);
-      else this.way.set(0, 0, side);
-      this.axis.crossVectors(UP, this.way);
-      this.root.add(this.rider.node);
-      this.rider.hold(false);
-    }
+  start({ side, hitSide, isFlung }: Fall): void {
+    this.isFlung = isFlung;
+    this.side = side;
+    // Dinding di depan membuat pengendara terlempar ke samping, bukan menembusnya.
+    if (hitSide === 'flank') this.way.copy(FORWARD);
+    else this.way.set(0, 0, side);
+    this.axis.crossVectors(UP, this.way);
+    this.root.add(this.rider.node);
+    this.rider.hold(false);
+  }
+
+  /** `down` 1 saat baru jatuh, 0 saat berdiri. */
+  set(down: number): void {
     if (down === 0 && this.down > 0) this.rising = RISE_S;
     this.down = down;
   }
@@ -68,8 +92,9 @@ export class FallPose {
     const tilt = Math.min(1, passed / TILT_BY) ** 2;
     const thrown = easeOut(Math.min(1, passed / THROW_BY));
     const angle = thrown * TURN_RAD;
-    this.at.copy(this.seat).addScaledVector(this.way, thrown * THROW_M);
-    this.at.y = LYING_M + TUMBLE_M * Math.abs(Math.cos(angle));
+    const { far, arcM } = this.isFlung ? HARD_THROW : { far: 1, arcM: 0 };
+    this.at.copy(this.seat).addScaledVector(this.way, thrown * THROW_M * far);
+    this.at.y = LYING_M + TUMBLE_M * Math.abs(Math.cos(angle)) + arcM * Math.sin(Math.PI * thrown);
     this.turn.setFromAxisAngle(this.axis, angle);
     this.place(tilt * TILT_RAD * this.side, tilt * LIFT_M);
   }

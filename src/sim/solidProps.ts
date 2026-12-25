@@ -1,39 +1,7 @@
-import { bounceOff, cellKey, type Impact, impactSideOf } from './collide';
+import { bounceOff, cellKey, type Impact, impactSideOf, markContact } from './collide';
+import { isSettled, type Knock, type KnockPlace, pathOf, placeAlong } from './knock';
+import { breakageOf, SOLID_RULES, type SolidKind } from './solidRules';
 import type { VehicleSpec, VehicleState } from './types';
-
-export type SolidKind =
-  | 'rainTree'
-  | 'shadeTree'
-  | 'tabebuya'
-  | 'columnTree'
-  | 'palm'
-  | 'fanPalm'
-  | 'shrub'
-  | 'streetLamp'
-  | 'trafficLight'
-  | 'cone'
-  | 'roadSign'
-  | 'signPole'
-  | 'flag'
-  | 'bench'
-  | 'gardenLamp'
-  | 'bin'
-  | 'planter'
-  | 'bollard'
-  | 'barrier'
-  | 'waterBarrier'
-  | 'utilityPole'
-  | 'cart'
-  | 'tent'
-  | 'becak'
-  | 'parkedBike';
-
-/** Jatuh atau terpental searah `heading`. */
-export interface Knock {
-  heading: number;
-  speed: number;
-  ageS: number;
-}
 
 export interface Solid {
   /** Kelompok asalnya, biasanya chunk, dan nomor urut di dalamnya. */
@@ -47,55 +15,37 @@ export interface Solid {
   yaw: number;
   scale: number;
   knock: Knock | null;
+  /** Tiang yang miring tapi masih berdiri dan padat. */
+  bend: { heading: number; rad: number } | null;
 }
 
-interface SolidRule {
-  radiusM: number;
-  /** Momentum kendaraan (kg m/s) yang merobohkannya. */
-  toppleNs: number;
-}
-
-export const SOLID_RULES: Record<SolidKind, SolidRule> = {
-  rainTree: { radiusM: 0.36, toppleNs: Number.POSITIVE_INFINITY },
-  shadeTree: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
-  tabebuya: { radiusM: 0.14, toppleNs: Number.POSITIVE_INFINITY },
-  columnTree: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
-  palm: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
-  fanPalm: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
-  shrub: { radiusM: 0.4, toppleNs: Number.POSITIVE_INFINITY },
-  streetLamp: { radiusM: 0.12, toppleNs: 9000 },
-  trafficLight: { radiusM: 0.1, toppleNs: 7500 },
-  cone: { radiusM: 0.2, toppleNs: 0 },
-  roadSign: { radiusM: 0.06, toppleNs: 2500 },
-  /** Tiang palang iklan pada skala 1. Tiang spanduk dan papan penunjuk memakai skala kecil. */
-  signPole: { radiusM: 0.3, toppleNs: Number.POSITIVE_INFINITY },
-  flag: { radiusM: 0.05, toppleNs: 1200 },
-  bench: { radiusM: 0.55, toppleNs: 4500 },
-  gardenLamp: { radiusM: 0.1, toppleNs: 5000 },
-  bin: { radiusM: 0.4, toppleNs: 1400 },
-  planter: { radiusM: 0.4, toppleNs: 6000 },
-  bollard: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
-  barrier: { radiusM: 0.5, toppleNs: Number.POSITIVE_INFINITY },
-  waterBarrier: { radiusM: 0.5, toppleNs: 1600 },
-  utilityPole: { radiusM: 0.17, toppleNs: Number.POSITIVE_INFINITY },
-  cart: { radiusM: 0.65, toppleNs: 2200 },
-  tent: { radiusM: 1.1, toppleNs: 3000 },
-  becak: { radiusM: 0.65, toppleNs: 1800 },
-  parkedBike: { radiusM: 0.42, toppleNs: 1500 },
-};
 const CELL_M = 16;
 /** Selesai bergerak, tinggal tergeletak. */
 export const KNOCK_SETTLED_S = 3;
 const RESTORE_BEYOND_M = 150;
 
-export const isSolidKind = (kind: string): kind is SolidKind => kind in SOLID_RULES;
+/** Di bawah bagian ini dari ambang robohnya, tiang tidak bengkok. */
+const BEND_FROM_SHARE = 0.3;
+const MOST_BENT_RAD = 0.42;
+/** Tenaga untuk menggeser benda yang sudah tergeletak. */
+const KICK_SHARE = 0.1;
+/** Benda yang hanya tersenggol pelan tidak berserakan dan tidak berbunyi. */
+const HEARD_FROM_MS = 1;
+/** Tiang yang rebah disentuh di sekitar pertengahan bawahnya. */
+const LYING_AHEAD_M = 1.2;
+const LYING_RADIUS_M = 0.4;
 
 /** Benda padat di pinggir jalan. Diisi per chunk, karena ikut dimuat dan dilepas bersamanya. */
 export class SolidGrid {
   private readonly cells = new Map<number, Solid[]>();
   private readonly groups = new Map<string, Solid[]>();
   private readonly knocked = new Set<Solid>();
-  private restored: Solid[] = [];
+  /** Berubah sekali di langkah ini: berdiri lagi, atau bengkok. */
+  private changed: Solid[] = [];
+  private fresh: Solid[] = [];
+  private readonly place: KnockPlace = { x: 0, y: 0, up: 0, settled: 0 };
+  /** Tinggi tanah di satu titik, supaya benda tidak mendarat melayang di aspal. */
+  groundAt: (x: number, y: number) => number = () => 0;
 
   add(key: string, solids: Solid[]): void {
     this.groups.set(key, [...(this.groups.get(key) ?? []), ...solids]);
@@ -124,7 +74,11 @@ export class SolidGrid {
     for (let i = -1; i <= 1; i++) {
       for (let j = -1; j <= 1; j++) {
         const bucket = this.cells.get(cellKey(cx + i, cy + j));
-        if (bucket) for (const solid of bucket) if (!solid.knock) this.touch(spec, s, solid, impact);
+        if (!bucket) continue;
+        for (const solid of bucket) {
+          if (solid.knock) this.kick(spec, s, solid, impact);
+          else this.touch(spec, s, solid, impact);
+        }
       }
     }
   }
@@ -132,19 +86,26 @@ export class SolidGrid {
   /** Memajukan benda yang roboh. Yang sudah jauh dari pemain berdiri lagi. */
   advance(dt: number, x: number, y: number): void {
     for (const solid of this.knocked) {
-      solid.knock!.ageS += dt;
+      if (solid.knock) solid.knock.ageS += dt;
       if (Math.hypot(solid.x - x, solid.y - y) < RESTORE_BEYOND_M) continue;
       solid.knock = null;
+      solid.bend = null;
       this.knocked.delete(solid);
-      this.restored.push(solid);
+      this.changed.push(solid);
     }
   }
 
   /** Benda yang gambarnya perlu diperbarui di frame ini. */
   forEachMoved(visit: (solid: Solid) => void): void {
-    for (const solid of this.restored) visit(solid);
-    this.restored.length = 0;
-    for (const solid of this.knocked) if (solid.knock!.ageS < KNOCK_SETTLED_S) visit(solid);
+    for (const solid of this.changed) visit(solid);
+    this.changed.length = 0;
+    for (const solid of this.knocked) if (solid.knock && solid.knock.ageS < KNOCK_SETTLED_S) visit(solid);
+  }
+
+  /** Benda yang baru saja kena, sekali untuk tiap tabrakan. */
+  forEachFresh(visit: (solid: Solid) => void): void {
+    for (const solid of this.fresh) visit(solid);
+    this.fresh.length = 0;
   }
 
   private touch(spec: VehicleSpec, s: VehicleState, solid: Solid, impact: Impact): void {
@@ -158,13 +119,60 @@ export class SolidGrid {
       const [nx, ny] = [dx / distance, dy / distance];
       const into = approachSpeed(s, nx, ny);
       if (into * spec.massKg > toppleNs) {
-        solid.knock = { heading: Math.atan2(-ny, -nx), speed: into, ageS: 0 };
-        this.knocked.add(solid);
-        slowDown(s, nx, ny, toppleNs / spec.massKg, impact);
+        this.launch(solid, solid, Math.atan2(-ny, -nx), into);
+        if (slowDown(s, nx, ny, toppleNs / spec.massKg, impact))
+          markContact(s, forward, hullM, nx, ny, impact);
         return;
       }
-      bounceOff(s, nx, ny, reach - distance, impact);
+      this.bend(solid, Math.atan2(-ny, -nx), (into * spec.massKg) / toppleNs);
+      if (bounceOff(s, nx, ny, reach - distance, impact)) markContact(s, forward, hullM, nx, ny, impact);
     }
+  }
+
+  /** Yang tergeletak terpental atau terseret lagi. Yang sudah pecah tinggal kepingan. */
+  private kick(spec: VehicleSpec, s: VehicleState, solid: Solid, impact: Impact): void {
+    const { kind, scale } = solid;
+    const knock = solid.knock!;
+    const breakage = breakageOf(kind);
+    if (breakage === 'shatter' || !isSettled(kind, knock)) return;
+    const { x, y } = placeAlong(this.place, kind, scale, knock);
+    const ahead = breakage === 'topple' ? LYING_AHEAD_M : 0;
+    const [mx, my] = [x + Math.cos(knock.lay) * ahead, y + Math.sin(knock.lay) * ahead];
+    const radiusM = breakage === 'topple' ? LYING_RADIUS_M : SOLID_RULES[kind].radiusM * scale;
+    for (const [forward, hullM] of spec.hull) {
+      const dx = s.x + Math.cos(s.yaw) * forward - mx;
+      const dy = s.y + Math.sin(s.yaw) * forward - my;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= hullM + radiusM || distance < 1e-6) continue;
+      const [nx, ny] = [dx / distance, dy / distance];
+      const into = approachSpeed(s, nx, ny);
+      if (into === 0) continue;
+      this.launch(solid, { x, y }, Math.atan2(-ny, -nx), into);
+      slowDown(s, nx, ny, Math.min((KICK_SHARE * SOLID_RULES[kind].toppleNs) / spec.massKg, into), impact);
+      return;
+    }
+  }
+
+  private launch(solid: Solid, { x, y }: { x: number; y: number }, heading: number, speed: number): void {
+    const wasDown = solid.knock !== null;
+    const { distanceM } = pathOf(solid.kind, { speed, wasDown });
+    const [toX, toY] = [x + Math.cos(heading) * distanceM, y + Math.sin(heading) * distanceM];
+    const lay = solid.knock?.lay ?? heading;
+    const fromM = solid.knock?.toM ?? 0;
+    const toM = fromM + this.groundAt(toX, toY) - this.groundAt(x, y);
+    solid.knock = { heading, speed, ageS: 0, x, y, lay, fromM, toM, wasDown };
+    this.knocked.add(solid);
+    if (speed > HEARD_FROM_MS) this.fresh.push(solid);
+  }
+
+  /** `share` adalah tenaga tabrakan dibanding ambang robohnya. */
+  private bend(solid: Solid, heading: number, share: number): void {
+    if (!SOLID_RULES[solid.kind].bends || share < BEND_FROM_SHARE) return;
+    const rad = MOST_BENT_RAD * Math.min(1, share);
+    if (rad <= (solid.bend?.rad ?? 0)) return;
+    solid.bend = { heading, rad };
+    this.knocked.add(solid);
+    this.changed.push(solid);
   }
 }
 
@@ -174,13 +182,14 @@ const approachSpeed = (s: VehicleState, nx: number, ny: number) => {
   return Math.max(0, -(s.speed * (cos * nx + sin * ny) + s.slip * (cos * ny - sin * nx)));
 };
 
-/** Kendaraan terus melaju, tapi kehilangan tenaga yang dipakai merobohkan. */
-function slowDown(s: VehicleState, nx: number, ny: number, lost: number, impact: Impact): void {
+/** Kendaraan terus melaju, tapi kehilangan tenaga yang dipakai merobohkan. Benar kalau ini tumbukan terkeras. */
+function slowDown(s: VehicleState, nx: number, ny: number, lost: number, impact: Impact): boolean {
   const [cos, sin] = [Math.cos(s.yaw), Math.sin(s.yaw)];
   const ahead = nx * cos + ny * sin;
   s.speed += lost * ahead;
   s.slip += lost * (ny * cos - nx * sin);
-  if (lost <= impact.speed) return;
+  if (lost <= impact.speed) return false;
   impact.speed = lost;
   impact.side = impactSideOf(-ahead);
+  return true;
 }

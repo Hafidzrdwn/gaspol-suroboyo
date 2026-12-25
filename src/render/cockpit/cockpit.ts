@@ -1,4 +1,4 @@
-import type { Group } from 'three';
+import type { Group, Object3D } from 'three';
 import type { InstrumentPanel } from './instrumentPanel';
 
 /** Gerak tangan dan setang, semuanya sudah dihaluskan. */
@@ -14,6 +14,8 @@ export interface CockpitMotion {
 export interface Cockpit {
   root: Group;
   panel: InstrumentPanel;
+  /** Retak di kaca depan, tampil setelah benturan keras dari depan. */
+  cracks: Object3D | null;
   animate(motion: CockpitMotion): void;
   dispose(): void;
 }

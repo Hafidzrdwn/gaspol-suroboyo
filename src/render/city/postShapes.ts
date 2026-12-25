@@ -7,8 +7,7 @@ import {
   ShapeGeometry,
 } from 'three';
 import { POST_SIGNS, type PostSign } from '../../world/mapFormat';
-import { rod } from '../vehicles/shapes';
-import { painted } from './propShapes';
+import { bendyPost, painted } from './propShapes';
 
 const POLE = '#8b949a';
 const BACK = '#9aa2a6';
@@ -102,7 +101,7 @@ export function roadSign(form: number): BufferGeometry[] {
   const sign = POST_SIGNS[form]!;
   const back = sign === 'crossing' ? new PlaneGeometry(0.6, 0.6) : new CircleGeometry(DISC_M, DISC_SIDES);
   return [
-    painted(rod([0, -0.1, 0], [0, FACE_Y_M + 0.32, 0], 0.035, 0.035, 4), POLE),
+    ...bendyPost(FACE_Y_M + 0.32, 0.035, 0.035, 4, POLE),
     painted(back.rotateY(-Math.PI / 2).translate(0.045, FACE_Y_M, 0), BACK),
     ...FACES[sign](),
   ];
@@ -141,7 +140,7 @@ function cloth(inset: number, thick: number, color: string): BufferGeometry[] {
 export function flag(form: number): BufferGeometry[] {
   const { cloth: color, edge } = FLAG_COLORS[form]!;
   return [
-    painted(rod([0, -0.1, 0], [0, 4.85, 0], 0.03, 0.018, 3), '#d8cfae'),
+    ...bendyPost(4.85, 0.03, 0.018, 3, '#d8cfae'),
     ...cloth(0, 0.006, edge),
     ...cloth(0.09, 0.018, color),
   ];

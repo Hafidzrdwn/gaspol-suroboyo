@@ -12,6 +12,9 @@ export type ImpactSide = 'front' | 'flank' | 'rear';
 export interface Impact {
   speed: number;
   side: ImpactSide;
+  /** Titik kena dari tengah kendaraan: ke depan dan ke kiri, dalam meter. */
+  aheadM: number;
+  leftM: number;
 }
 
 const CELL_M = 16;
@@ -50,7 +53,7 @@ export class SegmentGrid {
   }
 }
 
-export const createImpact = (): Impact => ({ speed: 0, side: 'front' });
+export const createImpact = (): Impact => ({ speed: 0, side: 'front', aheadM: 0, leftM: 0 });
 
 /** Mendorong kendaraan keluar dari dinding dan menulis tumbukan terkeras langkah ini ke `impact`. */
 export function resolveWalls(spec: VehicleSpec, s: VehicleState, grid: SegmentGrid, impact: Impact): void {
@@ -59,7 +62,7 @@ export function resolveWalls(spec: VehicleSpec, s: VehicleState, grid: SegmentGr
     const cx = s.x + Math.cos(s.yaw) * forward;
     const cy = s.y + Math.sin(s.yaw) * forward;
     grid.forEachNear(cx, cy, (seg) => {
-      pushOut(s, seg, s.x + Math.cos(s.yaw) * forward, s.y + Math.sin(s.yaw) * forward, radius, impact);
+      pushOut(s, seg, forward, radius, impact);
     });
   }
 }
@@ -69,14 +72,9 @@ export function impactSideOf(towardWall: number): ImpactSide {
   return towardWall < -HEAD_ON_COS ? 'rear' : 'flank';
 }
 
-function pushOut(
-  s: VehicleState,
-  seg: Segment,
-  cx: number,
-  cy: number,
-  radius: number,
-  impact: Impact,
-): void {
+function pushOut(s: VehicleState, seg: Segment, forward: number, radius: number, impact: Impact): void {
+  const cx = s.x + Math.cos(s.yaw) * forward;
+  const cy = s.y + Math.sin(s.yaw) * forward;
   const ex = seg.bx - seg.ax;
   const ey = seg.by - seg.ay;
   const t = Math.min(1, Math.max(0, ((cx - seg.ax) * ex + (cy - seg.ay) * ey) / (ex * ex + ey * ey || 1)));
@@ -84,11 +82,26 @@ function pushOut(
   const dy = cy - (seg.ay + ey * t);
   const dist = Math.hypot(dx, dy);
   if (dist >= radius || dist < 1e-6) return;
-  bounceOff(s, dx / dist, dy / dist, radius - dist, impact);
+  const [nx, ny] = [dx / dist, dy / dist];
+  if (bounceOff(s, nx, ny, radius - dist, impact)) markContact(s, forward, radius, nx, ny, impact);
 }
 
-/** Mendorong keluar sejauh `overlap` ke arah `n`, memantulkan, lalu mencatat tumbukannya. */
-export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: number, impact: Impact): void {
+/** Mencatat titik di tepi lingkaran badan yang menghadap ke benda, berlawanan dengan `n`. */
+export function markContact(
+  { yaw }: VehicleState,
+  forward: number,
+  radius: number,
+  nx: number,
+  ny: number,
+  impact: Impact,
+): void {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  impact.aheadM = forward - radius * (nx * cos + ny * sin);
+  impact.leftM = radius * (nx * sin - ny * cos);
+}
+
+/** Mendorong keluar sejauh `overlap` ke arah `n`, lalu memantulkan. Benar kalau ini tumbukan terkeras. */
+export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: number, impact: Impact): boolean {
   s.x += nx * overlap;
   s.y += ny * overlap;
   const cos = Math.cos(s.yaw);
@@ -96,13 +109,14 @@ export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: numb
   let vx = s.speed * cos - s.slip * sin;
   let vy = s.speed * sin + s.slip * cos;
   const into = vx * nx + vy * ny;
-  if (into >= 0) return;
+  if (into >= 0) return false;
   const along = 1 - WALL_FRICTION * Math.min(1, -into / 5);
   vx = (vx - into * nx) * along - RESTITUTION * into * nx;
   vy = (vy - into * ny) * along - RESTITUTION * into * ny;
   s.speed = vx * cos + vy * sin;
   s.slip = -vx * sin + vy * cos;
-  if (-into <= impact.speed) return;
+  if (-into <= impact.speed) return false;
   impact.speed = -into;
   impact.side = impactSideOf(-(nx * cos + ny * sin));
+  return true;
 }

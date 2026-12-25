@@ -1,7 +1,6 @@
 import type { ImpactSide } from '../sim/collide';
 import { lag } from '../sim/math';
-import { clearShare } from '../sim/raycast';
-import type { ControlInput, VehicleClass, VehicleSpec } from '../sim/types';
+import type { VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
 import { type CameraRide, CameraRig } from './camera/cameraRig';
 import { placeTourCamera } from './camera/tourCamera';
@@ -12,6 +11,7 @@ import { type EffectFrame, VehicleEffects } from './effects/vehicleEffects';
 import type { Quality } from './quality';
 import type { View } from './renderer';
 import type { Daylight } from './sky/daylight';
+import { fallSideOf } from './vehicles/fallPose';
 import { Headlight } from './vehicles/headlight';
 import type { Vec3 } from './vehicles/shapes';
 import type { VehicleModel } from './vehicles/vehicleModel';
@@ -20,8 +20,6 @@ import { VehicleView } from './vehicles/vehicleView';
 const BRAKING_MS = 0.3;
 /** Lama ban naik ke trotoar. */
 const KERB_CLIMB_S = 0.06;
-/** Ruang yang dibutuhkan motor dan pengendara saat rebah ke samping. */
-const FALL_ROOM_M = 2.4;
 /** Bagian hentakan jalan yang ikut menggoyang kamera. */
 const SEEN_HEAVE: Record<CameraMode, number> = { rider: 0.8, wheel: 1, chase: 0.25, far: 0.1 };
 
@@ -34,12 +32,8 @@ export interface VehicleLook {
 }
 
 export interface StageFrame extends CameraRide, EffectFrame {
-  control: ControlInput;
+  hitSide: ImpactSide;
   reading: Reading;
-  /** Tinggi tanah di bawah kendaraan dalam meter. */
-  ground: number;
-  /** 1 saat baru jatuh, 0 saat berdiri. */
-  down: number;
 }
 
 /** Kendaraan pemain di dunia: model luar, kokpit, dan kamera. */
@@ -49,7 +43,7 @@ export class VehicleStage {
   private readonly headlight: Headlight;
   private readonly effects: VehicleEffects;
   private hasSunShadow = false;
-  private particleLimit = 0;
+  private limits: Pick<Quality, 'particles' | 'debris'> = { particles: 0, debris: 0 };
   private readonly rig: CameraRig;
   private readonly modes: Record<VehicleClass, CameraMode> = { bike: 'chase', car: 'chase' };
   private readonly grip: Grip = { throttle: 0, leftLever: 0, rightLever: 0 };
@@ -58,9 +52,8 @@ export class VehicleStage {
   private body: VehicleView;
   private cockpit: CockpitStage | null = null;
   private isDown = false;
+  private isScreenCracked = false;
   private ground = 0;
-  private fallSide: 1 | -1 = -1;
-  private fallHit: ImpactSide = 'front';
 
   constructor(view: View, world: Daylight, look: VehicleLook, spec: VehicleSpec) {
     this.view = view;
@@ -95,10 +88,10 @@ export class VehicleStage {
     if (this.mode !== before) this.setMode(this.mode, motion);
   }
 
-  setQuality({ shadow, particles }: Quality): void {
+  setQuality({ shadow, particles, debris }: Quality): void {
     this.hasSunShadow = shadow !== 'none' && this.world.effects.shadow;
     this.body.setSunShadow(this.hasSunShadow);
-    this.particleLimit = particles;
+    this.limits = { particles, debris };
   }
 
   cycleMode(motion: CameraRide['motion']): void {
@@ -110,6 +103,7 @@ export class VehicleStage {
     this.body.dispose();
     this.cockpit?.dispose();
     this.cockpit = null;
+    this.isScreenCracked = false;
     this.look = look;
     this.cls = spec.cls;
     this.body = this.addBody(spec);
@@ -127,6 +121,8 @@ export class VehicleStage {
     const { world, cls } = this;
     const slowing = control.brake > 0 && motion.speed > BRAKING_MS;
     this.showFall(frame);
+    // Penyok dulu, supaya goresan di sekitarnya ikut tercat.
+    this.strike(frame);
     this.body.setCondition(frame.condition.body);
     this.body.update(motion, slowing || control.handbrake, world.lamps, dt);
     this.rig.update(frame, this.look.eye, dt);
@@ -134,8 +130,10 @@ export class VehicleStage {
     this.body.model.root.position.y = this.ground + motion.heave;
     this.view.camera.position.y += this.ground + motion.heave * SEEN_HEAVE[this.mode];
     this.headlight.update(motion, cls, world.lamps);
-    this.effects.setLimit(world.effects.particles ? this.particleLimit : 0);
-    this.effects.update(frame, cls, world.brightness, dt);
+    const { particles, debris } = this.limits;
+    this.effects.setLimit(world.effects.particles ? particles : 0, debris);
+    const source = { cls, paint: this.look.paint, fallen: this.body.model.takeFallen() };
+    this.effects.update(frame, source, world.brightness, dt);
     world.update(this.view.camera, motion, dt);
     const cockpit = this.mode === 'rider' && !this.isDown ? this.cockpit : null;
     if (cockpit) {
@@ -144,6 +142,7 @@ export class VehicleStage {
       this.grip.leftLever = control.handbrake ? 1 : brake;
       this.grip.rightLever = brake;
       cockpit.update(motion, this.grip, frame.reading, dt);
+      cockpit.showCracks(this.isScreenCracked);
       cockpit.follow(this.rig.head, motion, world, this.view.camera.aspect);
     }
     this.view.render(world.scene, cockpit);
@@ -167,18 +166,25 @@ export class VehicleStage {
     this.body.dispose();
   }
 
+  /** Tanpa kerusakan, bodi tetap mulus walau pecahannya berhamburan. */
+  private strike({ condition, hitTier, hitAheadM, hitLeftM, hitSide }: StageFrame): void {
+    if (condition.body === 1) this.isScreenCracked = false;
+    else if (hitTier === 'hard' || hitTier === 'severe') {
+      const isSevere = hitTier === 'severe';
+      this.body.model.strike({ aheadM: hitAheadM, leftM: hitLeftM, side: hitSide, isSevere });
+      this.isScreenCracked ||= hitSide === 'front';
+    }
+  }
+
   /** Jatuh selalu dilihat dari luar. Kamera pilihan pemain kembali lewat `snap` saat bangkit. */
-  private showFall({ motion, grid, down, hitSide }: StageFrame): void {
+  private showFall({ motion, grid, down, hitSide, hitTier }: StageFrame): void {
     if (down > 0 && !this.isDown) {
       this.isDown = true;
       if (this.mode === 'rider' || this.mode === 'wheel') this.rig.setMode('chase', motion);
       this.body.model.root.visible = true;
-      const { x, y, yaw } = motion;
-      const [left, up] = [x - Math.sin(yaw) * FALL_ROOM_M, y + Math.cos(yaw) * FALL_ROOM_M];
-      this.fallSide = clearShare(grid, x, y, left, up) === 1 ? -1 : 1;
-      this.fallHit = hitSide;
+      this.body.startFall({ side: fallSideOf(motion, grid), hitSide, isFlung: hitTier === 'severe' });
     }
-    this.body.setFall(down, this.fallSide, this.fallHit);
+    this.body.setFall(down);
   }
 
   private addBody(spec: VehicleSpec): VehicleView {

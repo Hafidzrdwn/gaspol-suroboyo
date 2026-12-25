@@ -1,9 +1,11 @@
 import { Color, type Scene, Vector3 } from 'three';
-import type { ImpactSide } from '../../sim/collide';
 import type { Condition, ControlInput, Surface, VehicleClass } from '../../sim/types';
 import { toScene } from '../coords';
 import type { VehicleMotion } from '../motion';
+import type { FallenPart } from '../vehicles/looseParts';
+import { CrashEffects, type CrashFrame } from './crashEffects';
 import { Particles, type Puff } from './particles';
+import { type MarkLook, TyreMarks } from './tyreMarks';
 
 const DUST: Puff = {
   color: new Color('#b59a76'),
@@ -29,15 +31,6 @@ const ENGINE_SMOKE: Puff = {
   lifeS: 1.5,
   fallMS2: -0.7,
 };
-const SPARK: Puff = {
-  color: new Color('#ffc15a'),
-  opacity: 1,
-  fromM: 0.07,
-  toM: 0.03,
-  lifeS: 0.45,
-  fallMS2: 9.8,
-};
-
 const DUST_FROM_MS = 3;
 const DUST_PER_M = 1.6;
 const MAX_DUST_PER_S = 24;
@@ -50,44 +43,59 @@ const ENGINE_M: Record<VehicleClass, { ahead: number; height: number }> = {
   bike: { ahead: -0.3, height: 0.45 },
   car: { ahead: 1.6, height: 0.95 },
 };
-const SPARK_FROM_MS = 2;
-const SPARKS_PER_MS = 1.6;
-const MAX_SPARKS = 18;
 const REAR_AXLE_M: Record<VehicleClass, number> = { bike: 0.63, car: 1.25 };
 const HALF_TRACK_M: Record<VehicleClass, number> = { bike: 0, car: 0.74 };
-const HALF_LENGTH_M: Record<VehicleClass, number> = { bike: 0.95, car: 2.05 };
-const SPARK_HEIGHT_M = 0.45;
+/** Rem ditekan sedalam ini pada kecepatan ini meninggalkan jejak. */
+const LOCKED_BRAKE = 0.9;
+const LOCKED_FROM_MS = 7;
+const MARKS: Record<Surface, Omit<MarkLook, 'halfWidthM'>> = {
+  asphalt: { rgb: [0.012, 0.012, 0.014], opacity: 0.5 },
+  paving: { rgb: [0.02, 0.018, 0.016], opacity: 0.38 },
+  dirt: { rgb: [0.09, 0.058, 0.034], opacity: 0.5 },
+};
+const TREAD_HALF_M: Record<VehicleClass, number> = { bike: 0.045, car: 0.085 };
 
-export interface EffectFrame {
-  motion: VehicleMotion;
+export interface EffectFrame extends CrashFrame {
   surface: Surface;
   control: ControlInput;
-  /** Tumbukan terkeras sejak frame sebelumnya. */
-  hit: number;
-  hitSide: ImpactSide;
   condition: Condition;
+  /** Tinggi tanah di bawah kendaraan dalam meter. */
+  ground: number;
+  /** 1 saat baru jatuh, 0 saat berdiri. */
+  down: number;
+}
+
+/** Yang perlu diketahui dari kendaraan yang sedang dipakai. */
+export interface EffectSource {
+  cls: VehicleClass;
+  paint: string;
+  fallen: readonly FallenPart[];
 }
 
 const spread = (size: number) => (Math.random() - 0.5) * 2 * size;
 
-/** Debu di tanah, asap ban saat selip, dan percikan saat menabrak. */
+/** Debu di tanah, asap dan jejak ban saat selip, lalu semua akibat tabrakan. */
 export class VehicleEffects {
   private readonly particles = new Particles();
+  private readonly crash: CrashEffects;
+  private readonly marks = new TyreMarks();
   private readonly at = new Vector3();
   private readonly velocity = new Vector3();
   private owed = 0;
   private engineOwed = 0;
 
   constructor(scene: Scene) {
-    scene.add(this.particles.mesh);
+    this.crash = new CrashEffects(scene, this.particles);
+    scene.add(this.marks.mesh, this.particles.mesh);
   }
 
-  setLimit(limit: number): void {
-    this.particles.limit = limit;
+  setLimit(particles: number, debris: number): void {
+    this.particles.limit = particles;
+    this.crash.debris.limit = debris;
   }
 
-  update(frame: EffectFrame, cls: VehicleClass, light: number, dt: number): void {
-    const { motion, surface, control, hit } = frame;
+  update(frame: EffectFrame, { cls, paint, fallen }: EffectSource, light: number, dt: number): void {
+    const { motion, surface, control } = frame;
     const speed = Math.abs(motion.speed);
     const isSliding = Math.abs(motion.slip) > SLIDE_FROM_MS || (control.handbrake && speed > DUST_FROM_MS);
     const isDusty = surface === 'dirt' && speed > DUST_FROM_MS;
@@ -96,12 +104,17 @@ export class VehicleEffects {
     this.owed = Math.min(4, this.owed + (isDusty ? dustRate : smokeRate) * dt);
     for (; this.owed >= 1; this.owed--) this.trail(isDusty ? DUST : SMOKE, motion, cls, light);
     this.smokeEngine(frame, cls, light, dt);
-    if (hit > SPARK_FROM_MS) this.burst(frame, cls);
+    const isLocked = control.brake > LOCKED_BRAKE && motion.speed > LOCKED_FROM_MS;
+    if (frame.down === 0 && (isSliding || isDusty || isLocked)) this.mark(frame, cls);
+    else this.marks.lift();
+    this.crash.update(frame, fallen, paint, light, dt);
     this.particles.update(dt);
   }
 
   dispose(): void {
     this.particles.dispose();
+    this.marks.dispose();
+    this.crash.dispose();
   }
 
   private trail(puff: Puff, { x, y, yaw, speed }: VehicleMotion, cls: VehicleClass, light: number): void {
@@ -133,15 +146,13 @@ export class VehicleEffects {
     }
   }
 
-  private burst({ motion, hit, hitSide }: EffectFrame, cls: VehicleClass): void {
-    const { x, y, yaw } = motion;
+  private mark({ motion: { x, y, yaw }, surface, ground }: EffectFrame, cls: VehicleClass): void {
+    const look = { ...MARKS[surface], halfWidthM: TREAD_HALF_M[cls] };
     const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
-    const reach = { front: 1, flank: 0, rear: -1 }[hitSide] * HALF_LENGTH_M[cls];
-    toScene(this.at, x + c * reach, y + s * reach, SPARK_HEIGHT_M);
-    const count = Math.min(MAX_SPARKS, hit * SPARKS_PER_MS);
-    for (let i = 0; i < count; i++) {
-      toScene(this.velocity, spread(3.5), spread(3.5), 1 + Math.random() * 2.5);
-      this.particles.emit(SPARK, this.at, this.velocity, 1);
+    const back = REAR_AXLE_M[cls];
+    for (const wheel of cls === 'car' ? ([0, 1] as const) : ([0] as const)) {
+      const side = (wheel === 0 ? 1 : -1) * HALF_TRACK_M[cls];
+      this.marks.draw(wheel, x - c * back - s * side, y - s * back + c * side, ground, look);
     }
   }
 }

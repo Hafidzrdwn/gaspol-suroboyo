@@ -14,6 +14,7 @@ export interface DriverInput {
   look: LookState;
   /** Tombol layanan sedang ditahan. */
   readonly isActing: boolean;
+  readonly isHonking: boolean;
   /** Membaca semua alat sekali per frame. */
   update(dt: number): void;
   /** Dipanggil setelah satu langkah sim memakai permintaan pindah gigi. */
@@ -43,6 +44,10 @@ function combine(sources: readonly InputSource[], control: ControlInput): void {
   }
 }
 
+function onTouch({ pointerType }: PointerEvent): void {
+  if (pointerType === 'touch') lastDevice.value = 'touch';
+}
+
 export function createDriverInput(surface: HTMLElement): DriverInput {
   const look = createLook(surface);
   const keyboard = createKeyboard();
@@ -50,9 +55,6 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
   const touch = createTouch();
   const devices = [keyboard, gamepad, touch];
   const sources = devices.map(({ source }) => source);
-  const onTouch = ({ pointerType }: PointerEvent) => {
-    if (pointerType === 'touch') lastDevice.value = 'touch';
-  };
   addEventListener('pointerdown', onTouch);
   const control: ControlInput = { ...IDLE, clutch: 0, shift: 0 };
   return {
@@ -61,6 +63,9 @@ export function createDriverInput(surface: HTMLElement): DriverInput {
     look: look.state,
     get isActing() {
       return sources.some(({ action }) => action);
+    },
+    get isHonking() {
+      return sources.some(({ horn }) => horn);
     },
     update(dt) {
       for (const device of devices) {

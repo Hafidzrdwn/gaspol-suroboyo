@@ -16,8 +16,14 @@ export interface PropUniforms {
   uFogFar: IUniform<number>;
 }
 
+/** Tiang bengkok di ketinggian ini. Bagian di bawahnya tetap tegak. */
+export const KINK_M = 0.4;
+
 const SWAY = /* glsl */ `
 #include <begin_vertex>
+vec3 upright = normalize(vec3(instanceMatrix[0].y, instanceMatrix[1].y, instanceMatrix[2].y));
+float bent = step(0.86, upright.y) * step(upright.y, 0.9995);
+transformed += bent * (upright - vec3(0.0, 1.0, 0.0)) * min(transformed.y - ${KINK_M}, 0.0);
 vGlow = traits.y;
 float gust = uTime * 1.6 + instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.4;
 transformed.xz += traits.x * uSway * vec2(sin(gust) + 0.4 * sin(gust * 2.7), cos(gust * 0.83));

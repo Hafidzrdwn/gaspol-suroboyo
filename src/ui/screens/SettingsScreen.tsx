@@ -27,7 +27,7 @@ const QUALITIES: Record<QualityMode, string> = {
 };
 
 function DrivingSettings() {
-  const { shifting, cameraShake, wearAndFuel } = settings.value;
+  const { shifting, cameraShake, vibration, wearAndFuel } = settings.value;
   const device = lastDevice.value;
   const chooseShifting = (choice: Shifting) =>
     changeSettings({ shifting: { ...shifting, car: { ...shifting.car, [device]: choice } } });
@@ -44,6 +44,11 @@ function DrivingSettings() {
         label="Guncangan kamera"
         checked={cameraShake}
         onChange={(checked) => changeSettings({ cameraShake: checked })}
+      />
+      <Toggle
+        label="Getaran HP dan gamepad"
+        checked={vibration}
+        onChange={(checked) => changeSettings({ vibration: checked })}
       />
     </section>
   );

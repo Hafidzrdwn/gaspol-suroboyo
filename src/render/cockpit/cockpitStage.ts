@@ -58,6 +58,10 @@ export class CockpitStage {
     this.sky.position.set(0, 1, 0).applyQuaternion(this.toVehicle);
   }
 
+  showCracks(on: boolean): void {
+    if (this.cockpit.cracks) this.cockpit.cracks.visible = on;
+  }
+
   dispose(): void {
     this.cockpit.dispose();
   }

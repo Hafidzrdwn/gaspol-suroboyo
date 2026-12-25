@@ -1,0 +1,72 @@
+export type SolidKind =
+  | 'rainTree'
+  | 'shadeTree'
+  | 'tabebuya'
+  | 'columnTree'
+  | 'palm'
+  | 'fanPalm'
+  | 'shrub'
+  | 'streetLamp'
+  | 'trafficLight'
+  | 'cone'
+  | 'roadSign'
+  | 'signPole'
+  | 'flag'
+  | 'bench'
+  | 'gardenLamp'
+  | 'bin'
+  | 'planter'
+  | 'bollard'
+  | 'barrier'
+  | 'waterBarrier'
+  | 'utilityPole'
+  | 'cart'
+  | 'tent'
+  | 'becak'
+  | 'parkedBike';
+
+/** Rebah di tempat, terpental dan berguling, atau pecah berkeping-keping. */
+export type Breakage = 'topple' | 'tumble' | 'shatter';
+
+interface SolidRule {
+  radiusM: number;
+  /** Momentum kendaraan (kg m/s) yang merobohkannya. */
+  toppleNs: number;
+  /** Bawaannya `topple`: rebah di tempat. */
+  breaks?: Breakage;
+  /** Tiang kurus yang bengkok dulu sebelum roboh. */
+  bends?: true;
+  /** Seberapa jauh terpental dibanding kerucut. */
+  loft?: number;
+}
+
+export const SOLID_RULES: Record<SolidKind, SolidRule> = {
+  rainTree: { radiusM: 0.36, toppleNs: Number.POSITIVE_INFINITY },
+  shadeTree: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  tabebuya: { radiusM: 0.14, toppleNs: Number.POSITIVE_INFINITY },
+  columnTree: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
+  palm: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  fanPalm: { radiusM: 0.16, toppleNs: Number.POSITIVE_INFINITY },
+  shrub: { radiusM: 0.4, toppleNs: Number.POSITIVE_INFINITY },
+  streetLamp: { radiusM: 0.12, toppleNs: 9000, bends: true },
+  trafficLight: { radiusM: 0.1, toppleNs: 7500, bends: true },
+  cone: { radiusM: 0.2, toppleNs: 0, breaks: 'tumble', loft: 1 },
+  roadSign: { radiusM: 0.06, toppleNs: 2500, bends: true },
+  /** Tiang palang iklan pada skala 1. Tiang spanduk dan papan penunjuk memakai skala kecil. */
+  signPole: { radiusM: 0.3, toppleNs: Number.POSITIVE_INFINITY },
+  flag: { radiusM: 0.05, toppleNs: 1200, bends: true },
+  bench: { radiusM: 0.55, toppleNs: 4500, breaks: 'tumble', loft: 0.25 },
+  gardenLamp: { radiusM: 0.1, toppleNs: 5000, bends: true },
+  bin: { radiusM: 0.4, toppleNs: 1400, breaks: 'tumble', loft: 0.55 },
+  planter: { radiusM: 0.4, toppleNs: 6000, breaks: 'shatter' },
+  bollard: { radiusM: 0.2, toppleNs: Number.POSITIVE_INFINITY },
+  barrier: { radiusM: 0.5, toppleNs: Number.POSITIVE_INFINITY },
+  waterBarrier: { radiusM: 0.5, toppleNs: 1600, breaks: 'tumble', loft: 0.35 },
+  utilityPole: { radiusM: 0.17, toppleNs: Number.POSITIVE_INFINITY },
+  cart: { radiusM: 0.65, toppleNs: 2200, breaks: 'tumble', loft: 0.28 },
+  tent: { radiusM: 1.1, toppleNs: 3000 },
+  becak: { radiusM: 0.65, toppleNs: 1800, breaks: 'tumble', loft: 0.3 },
+  parkedBike: { radiusM: 0.42, toppleNs: 1500, breaks: 'tumble', loft: 0.3 },
+};
+export const isSolidKind = (kind: string): kind is SolidKind => kind in SOLID_RULES;
+export const breakageOf = (kind: SolidKind): Breakage => SOLID_RULES[kind].breaks ?? 'topple';

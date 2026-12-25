@@ -3,7 +3,7 @@ import { applyImpact, wearTires } from '../sim/damage';
 import { shouldFall, standUp, startFall, stepFall } from '../sim/fall';
 import { lag } from '../sim/math';
 import { createRide, stepRide } from '../sim/ride';
-import type { RoughRoad } from '../sim/roughRoad';
+import type { Bump, RoughRoad } from '../sim/roughRoad';
 import type { SolidGrid } from '../sim/solidProps';
 import { createVehicle, stepVehicle } from '../sim/stepVehicle';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from '../sim/types';
@@ -73,6 +73,8 @@ export class DriveSession {
   seconds = 0;
   private hasConsequences = true;
   readonly impact = createImpact();
+  /** Lubang atau polisi tidur yang baru diinjak di langkah terakhir. */
+  bump: Bump | null = null;
   private readonly ride = createRide();
   readonly visual: VisualState;
   private readonly previous: VisualState;
@@ -131,7 +133,7 @@ export class DriveSession {
     stepVehicle(spec, state, input, context);
     resolveWalls(spec, state, world.grid, this.impact);
     world.solids?.resolve(spec, state, this.impact);
-    world.rough?.cross(spec, state, this.hasConsequences);
+    this.bump = world.rough?.cross(spec, state, this.hasConsequences) ?? null;
     stepRide(this.ride, world.rough, spec, state, STEP_S);
     if (this.hasConsequences) this.applyConsequences();
     else state.energy = 1;
@@ -153,6 +155,7 @@ export class DriveSession {
   private waitToStand(): void {
     const { state, world, current } = this;
     this.impact.speed = 0;
+    this.bump = null;
     current.forwardAccel = 0;
     current.lateralAccel = 0;
     if (!stepFall(state, STEP_S)) return;

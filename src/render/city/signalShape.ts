@@ -1,7 +1,7 @@
 import { type BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, MeshBasicMaterial } from 'three';
 import type { SignalColor } from '../../sim/signals';
 import { box, rod, type Vec3 } from '../vehicles/shapes';
-import { painted } from './propShapes';
+import { bendyPost, painted } from './propShapes';
 
 /** Urutan lensa dari atas ke bawah. */
 export const LENS_ROWS: readonly SignalColor[] = ['red', 'yellow', 'green'];
@@ -43,7 +43,7 @@ export function signalPole(hasArm: boolean): BufferGeometry[] {
     painted(rod(ARM_PATH[i]!, to, tip - i * 0.01, tip - (i + 1) * 0.01, 6), POLE),
   );
   return [
-    painted(rod([0, -0.1, 0], [0, top, 0], foot, tip, 7), POLE),
+    ...bendyPost(top, foot, tip, 7, POLE),
     painted(rod([0, 0, 0], [0, 0.9, 0], foot + 0.015, foot + 0.012, 7), BAND),
     ...(hasArm ? arm : []),
     ...headsOf(hasArm).flatMap(head),

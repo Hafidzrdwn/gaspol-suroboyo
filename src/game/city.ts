@@ -59,9 +59,15 @@ function startOf({ manifests }: CityMap): Pose {
 
 function driveWorld(
   { map, sites, scene, streamer }: Pick<City, 'map' | 'sites' | 'scene' | 'streamer'>,
-  { solids, rough }: Pick<DriveWorld, 'solids' | 'rough'>,
+  { solids, rough }: { solids: SolidGrid; rough: RoughRoad },
   start: Pose,
 ): DriveWorld {
+  const heightAt = (x: number, y: number) => {
+    const hit = map.roads.nearest(x, y);
+    if (!hit || hit.clearance <= 0 || hit.clearance > SIDEWALK_M || !hasSidewalk(hit.road.cls)) return 0;
+    return sites.some((site) => isInSite(site, x, y)) ? 0 : KERB_HEIGHT_M;
+  };
+  solids.groundAt = heightAt;
   return {
     grid: map.walls,
     solids,
@@ -71,11 +77,7 @@ function driveWorld(
       const surface = map.roads.surfaceAt(x, y);
       return surface === 'dirt' && sites.some((site) => isInSite(site, x, y)) ? 'paving' : surface;
     },
-    heightAt(x, y) {
-      const hit = map.roads.nearest(x, y);
-      if (!hit || hit.clearance <= 0 || hit.clearance > SIDEWALK_M || !hasSidewalk(hit.road.cls)) return 0;
-      return sites.some((site) => isInSite(site, x, y)) ? 0 : KERB_HEIGHT_M;
-    },
+    heightAt,
     recover({ x, y, yaw }) {
       const hit = map.roads.nearest(x, y);
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;

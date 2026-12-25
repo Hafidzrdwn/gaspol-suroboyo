@@ -12,7 +12,7 @@ import { WALL_HEAD } from './wallShader';
  * Selisih kedalaman antar urutan tumpuk. GPU membulatkan sudut segitiga ke 1/256 piksel, dan di jalan
  * yang dilihat dari ketinggian mata itu menggeser kedalaman sampai 5e-6.
  */
-const DEPTH_PER_RANK = '6e-6';
+export const DEPTH_PER_RANK = '6e-6';
 
 export const VERTEX_HEAD = /* glsl */ `
 attribute vec4 detail;

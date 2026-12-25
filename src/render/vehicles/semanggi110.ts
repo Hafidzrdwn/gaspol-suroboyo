@@ -1,4 +1,5 @@
 import type { Bone } from 'three';
+import { DENT, splitPanels } from './dents';
 import { addRider, type RiderPose } from './rider';
 import { attach, disposeTree, lampMaterial, RigBuilder } from './rig';
 import { addFork, addHandlebar } from './semanggiSteering';
@@ -67,7 +68,7 @@ function addFront(rig: RigBuilder, body: Bone): void {
     shieldRing(0.4, 0.7, 0.21),
     shieldRing(0.35, 0.84, 0.13),
   ]);
-  rig.add(body, { paint: 1 }, shield);
+  rig.add(body, { paint: 1 }, splitPanels(shield));
   rig.add(body, DARK, box([0.02, 0.4, 0.24], [0.33, 0.56, 0]));
   rig.add(body, DARK, slab(NOSE_VENT_OUTLINE, 0.14, 0.015));
   rig.add(body, DARK, slab(DECK_OUTLINE, 0.32, 0.02));
@@ -75,6 +76,7 @@ function addFront(rig: RigBuilder, body: Bone): void {
     sag: [0.05, 0, 0.16],
     sagsBelow: 0.6,
     fallsBelow: 0.3,
+    piece: { size: [0.5, 0.05, 0.24] },
   });
   rig.add(belly, { paint: 0.9 }, slab(BELLY_OUTLINE, 0.25, 0.02));
 }
@@ -93,7 +95,7 @@ function addTail(rig: RigBuilder, body: Bone): void {
     side(-0.78, 0.6, 0.8, 0.13),
     side(-0.95, 0.72, 0.81, 0.06),
   ]);
-  rig.add(body, { paint: 1 }, panels);
+  rig.add(body, { paint: 1 }, splitPanels(panels));
   for (const z of [0.13, -0.13]) rig.add(body, DARK, rod([-0.62, 0.84, z], [-0.91, 0.87, z / 2], 0.014));
   rig.add(body, DARK, rod([-0.91, 0.87, 0.07], [-0.91, 0.87, -0.07], 0.014));
 }
@@ -125,6 +127,7 @@ function addMachinery(rig: RigBuilder, body: Bone): void {
     sag: [0.4, 0, 0.35],
     sagsBelow: 0.7,
     fallsBelow: 0.2,
+    piece: { size: [0.25, 0.03, 0.15], color: DARK },
   });
   rig.add(guard, DARK, slab(MUDGUARD_OUTLINE, 0.15, 0.01));
   rig.add(guard, PLATE, rod([-0.9, 0.62, 0], [-0.925, 0.52, 0], 0.09, 0.09, 4));
@@ -142,6 +145,7 @@ function headlightLens() {
 export function buildSemanggi110(paint: string): VehicleModel {
   const rig = new RigBuilder();
   const body = rig.addBone([0, 0.35, 0]);
+  rig.soften(body);
   const steering = rig.addBone([0.44, 0.9, 0], body);
   const fork = rig.addBone([AXLE_X, WHEEL.radius, 0]);
   const wheels = [AXLE_X, -AXLE_X].map((x) => {
@@ -156,7 +160,7 @@ export function buildSemanggi110(paint: string): VehicleModel {
   addHandlebar(rig, steering);
   addFork(rig, fork, AXLE_X);
   const rider = addRider(rig, body, steering, RIDER);
-  const { setPaint, setCondition } = rig.build();
+  const { setPaint, setCondition, dents, loose } = rig.build();
   setPaint(paint);
   const tailLamp = box([0.04, 0.05, 0.15], [-0.945, 0.77, 0]);
   return {
@@ -166,10 +170,16 @@ export function buildSemanggi110(paint: string): VehicleModel {
     steering,
     fork,
     rider,
-    headlights: attach(body, [headlightLens()], lampMaterial('#fff4d6', 0.5)),
-    brakeLights: attach(body, [tailLamp], lampMaterial('#c8372d', 0.25)),
+    headlights: attach(body, [headlightLens()], lampMaterial('#fff4d6', 0.5), dents),
+    brakeLights: attach(body, [tailLamp], lampMaterial('#c8372d', 0.25), dents),
     setPaint,
     setCondition,
+    strike({ aheadM, leftM, isSevere }) {
+      const { depthM, reachM } = isSevere ? DENT.bike.severe : DENT.bike.hard;
+      dents.hit(aheadM, leftM, depthM, reachM);
+      loose.strike(aheadM, leftM, isSevere);
+    },
+    takeFallen: () => loose.takeFallen(),
     dispose: () => disposeTree(rig.root),
   };
 }

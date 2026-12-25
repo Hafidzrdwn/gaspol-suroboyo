@@ -1,8 +1,8 @@
 import {
   Bone,
+  BufferAttribute,
   type BufferGeometry,
   Color,
-  Float32BufferAttribute,
   Group,
   type Material,
   Mesh,
@@ -10,10 +10,11 @@ import {
   type Object3D,
   Skeleton,
   SkinnedMesh,
-  Uint16BufferAttribute,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Dents } from './dents';
+import { type Loose, LooseParts } from './looseParts';
 import type { Vec3 } from './shapes';
 
 /** Warna tetap, atau cat yang bisa diganti pemain dengan pengali terang. */
@@ -25,22 +26,14 @@ export interface Blend {
   weight: (p: Vector3) => number;
 }
 
-/** Bagian yang miring, lalu lepas, saat bodi makin rusak. */
-interface Loose {
-  /** Kemiringan dalam radian terhadap titik pasangnya. */
-  sag: Vec3;
-  sagsBelow: number;
-  fallsBelow: number;
-}
-
 const WORN = new Color('#6b6459');
 const SCRATCH = new Color('#b9b5ac');
 /** Bagian bidang bercat yang tergores saat bodi habis. */
-const MAX_SCRATCHED = 0.3;
+const MAX_SCRATCHED = 0.07;
+/** Di sekitar penyok, goresannya jauh lebih rapat. */
+const SCUFFED_SHARE = 0.16;
 const SCRATCH_DEPTH = 0.55;
 const GOLDEN_RATIO = 0.618034;
-/** Bukan nol, supaya arah cahayanya tetap terhitung. */
-const GONE_SCALE = 1e-4;
 const MAX_WEAR = 0.45;
 
 function plain(source: BufferGeometry): BufferGeometry {
@@ -57,7 +50,9 @@ export class RigBuilder {
   private readonly bones: Bone[] = [];
   private readonly parts: BufferGeometry[] = [];
   private readonly shades: number[] = [];
-  private readonly loose: Array<Loose & { bone: Bone }> = [];
+  private readonly loose = new LooseParts();
+  /** Tulang yang bentuknya ikut penyok. */
+  private readonly soft = new Set<number>();
 
   addBone(at: Vec3, parent: Object3D = this.root): Bone {
     const bone = new Bone();
@@ -71,8 +66,14 @@ export class RigBuilder {
   /** Tulang untuk bagian yang bisa lepas. `at` adalah titik pasangnya. */
   addLoose(at: Vec3, parent: Bone, loose: Loose): Bone {
     const bone = this.addBone(at, parent);
-    this.loose.push({ ...loose, bone });
+    this.loose.add(bone, at, loose);
+    if (this.soft.has(this.bones.indexOf(parent))) this.soften(bone);
     return bone;
+  }
+
+  /** Bentuk di tulang ini, dan bagian lepas yang ditambahkan setelahnya, ikut penyok. */
+  soften(bone: Bone): void {
+    this.soft.add(this.bones.indexOf(bone));
   }
 
   /** Bentuk ditulis dalam koordinat kendaraan, bukan koordinat tulang. */
@@ -81,22 +82,25 @@ export class RigBuilder {
     const position = geometry.getAttribute('position');
     const color = new Color(typeof finish === 'string' ? finish : '#ffffff');
     const shade = typeof finish === 'string' ? 0 : finish.paint;
-    const colors: number[] = [];
-    const indices: number[] = [];
-    const weights: number[] = [];
+    const { count } = position;
+    const colors = new Float32Array(count * 3);
+    const indices = new Uint16Array(count * 4);
+    const weights = new Float32Array(count * 4);
     const p = new Vector3();
     const main = this.bones.indexOf(bone);
     const other = blend ? this.bones.indexOf(blend.bone) : 0;
-    for (let i = 0; i < position.count; i++) {
+    for (let i = 0; i < count; i++) {
       const share = blend ? blend.weight(p.fromBufferAttribute(position, i)) : 0;
-      colors.push(color.r, color.g, color.b);
-      indices.push(main, other, 0, 0);
-      weights.push(1 - share, share, 0, 0);
+      color.toArray(colors, i * 3);
+      indices[i * 4] = main;
+      indices[i * 4 + 1] = other;
+      weights[i * 4] = 1 - share;
+      weights[i * 4 + 1] = share;
       this.shades.push(shade);
     }
-    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-    geometry.setAttribute('skinIndex', new Uint16BufferAttribute(indices, 4));
-    geometry.setAttribute('skinWeight', new Float32BufferAttribute(weights, 4));
+    geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    geometry.setAttribute('skinIndex', new BufferAttribute(indices, 4));
+    geometry.setAttribute('skinWeight', new BufferAttribute(weights, 4));
     this.parts.push(geometry);
     return this;
   }
@@ -108,20 +112,22 @@ export class RigBuilder {
     this.root.add(mesh);
     mesh.bind(new Skeleton(this.bones));
     mesh.frustumCulled = false;
-    const { setPaint, setWear } = paintControls(mesh, this.shades);
+    const dents = new Dents();
+    const { setPaint, setWear } = paintControls(mesh, this.shades, dents);
+    if (this.soft.size > 0) {
+      const bones = mesh.geometry.getAttribute('skinIndex');
+      dents.add(mesh.geometry, undefined, (i) => this.soft.has(bones.getX(i)));
+    }
     const setCondition = (condition: number) => {
+      if (condition === 1) dents.reset();
       setWear(1 - condition);
-      for (const { bone, sag, sagsBelow, fallsBelow } of this.loose) {
-        if (condition < sagsBelow) bone.rotation.set(...sag);
-        else bone.rotation.set(0, 0, 0);
-        bone.scale.setScalar(condition < fallsBelow ? GONE_SCALE : 1);
-      }
+      this.loose.setCondition(condition);
     };
-    return { mesh, setPaint, setCondition };
+    return { mesh, setPaint, setCondition, dents, loose: this.loose };
   }
 }
 
-function paintControls(mesh: SkinnedMesh, shades: readonly number[]) {
+function paintControls(mesh: SkinnedMesh, shades: readonly number[], dents: Dents) {
   const paint = new Color('#ffffff');
   let wear = 0;
   const apply = () => {
@@ -131,7 +137,8 @@ function paintControls(mesh: SkinnedMesh, shades: readonly number[]) {
     shades.forEach((shade, i) => {
       if (shade === 0) return;
       const face = Math.floor(i / 3);
-      const { r, g, b } = (face * GOLDEN_RATIO) % 1 < wear * MAX_SCRATCHED ? scratched : mixed;
+      const scratchedShare = dents.isScuffed(face) ? SCUFFED_SHARE : wear * MAX_SCRATCHED;
+      const { r, g, b } = (face * GOLDEN_RATIO) % 1 < scratchedShare ? scratched : mixed;
       colors.setXYZ(i, r * shade, g * shade, b * shade);
     });
     colors.needsUpdate = true;
@@ -148,11 +155,17 @@ function paintControls(mesh: SkinnedMesh, shades: readonly number[]) {
   };
 }
 
-/** Mesh kecil yang menempel di tulang, untuk lampu dan kaca. */
-export function attach(bone: Bone, shapes: readonly BufferGeometry[], material: Material): Mesh {
+/** Mesh kecil yang menempel di tulang, untuk lampu dan kaca. Ikut penyok kalau `dents` diisi. */
+export function attach(
+  bone: Bone,
+  shapes: readonly BufferGeometry[],
+  material: Material,
+  dents?: Dents,
+): Mesh {
   const mesh = new Mesh(mergeGeometries(shapes.map(plain)), material);
   const offset = bone.getWorldPosition(new Vector3());
   mesh.geometry.translate(-offset.x, -offset.y, -offset.z);
+  dents?.add(mesh.geometry, offset);
   bone.add(mesh);
   return mesh;
 }

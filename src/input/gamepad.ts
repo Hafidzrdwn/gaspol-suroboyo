@@ -12,6 +12,7 @@ const BUTTON = {
   rightTrigger: 7,
   view: 8,
   menu: 9,
+  leftStick: 10,
   rightStick: 11,
 } as const;
 const STICK_DEADZONE = 0.12;
@@ -78,6 +79,7 @@ export function createGamepad(): GamepadInput {
       source.brake = trigger(BUTTON.leftTrigger);
       source.handbrake = pressed(BUTTON.a);
       source.behind = pressed(BUTTON.rightStick);
+      source.horn = pressed(BUTTON.leftStick);
       source.action = pressed(BUTTON.x);
       lookStick.x = shapeStick(pad.axes[2] ?? 0);
       lookStick.y = shapeStick(pad.axes[3] ?? 0);

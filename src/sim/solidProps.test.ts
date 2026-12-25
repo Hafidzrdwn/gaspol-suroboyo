@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { createImpact } from './collide';
-import { type Solid, SolidGrid, type SolidKind } from './solidProps';
+import { placeAlong } from './knock';
+import { type Solid, SolidGrid } from './solidProps';
+import type { SolidKind } from './solidRules';
 import { sedulur15 } from './specs/sedulur15';
 import { semanggi110 } from './specs/semanggi110';
 import { createVehicle } from './stepVehicle';
@@ -11,7 +13,18 @@ const STEP_S = 1 / 120;
 /** Melaju lurus tanpa gas dari 10 m sebelum benda sampai 2 detik kemudian. */
 function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number) {
   const grid = new SolidGrid();
-  const solid: Solid = { key: 'a', index: 0, kind, form: 0, x: 10, y: 0, yaw: 0, scale: 1, knock: null };
+  const solid: Solid = {
+    key: 'a',
+    index: 0,
+    kind,
+    form: 0,
+    x: 10,
+    y: 0,
+    yaw: 0,
+    scale: 1,
+    knock: null,
+    bend: null,
+  };
   grid.add('a', [solid]);
   const s = createVehicle(spec);
   s.speed = speed;
@@ -59,4 +72,30 @@ test('benda roboh berdiri lagi setelah pemain jauh, dan hilang bersama chunknya'
   const impact = createImpact();
   grid.resolve(sedulur15, s, impact);
   expect(s.x).toBe(10);
+});
+
+test('benda yang tergeletak bisa ditabrak lagi, yang pecah tidak', () => {
+  for (const [kind, isMoved] of [
+    ['bin', true],
+    ['planter', false],
+  ] as const) {
+    const { grid, solid, s } = driveInto(kind, sedulur15, 12);
+    for (let t = 0; t < 2; t += STEP_S) grid.advance(STEP_S, 10, 0);
+    const first = solid.knock!;
+    const lying = { ...placeAlong({ x: 0, y: 0, up: 0, settled: 0 }, kind, 1, first) };
+    Object.assign(s, { x: lying.x - 1, y: 0, yaw: 0, speed: 12, slip: 0 });
+    grid.resolve(sedulur15, s, createImpact());
+    expect(solid.knock !== first).toBe(isMoved);
+    expect(solid.knock?.wasDown).toBe(isMoved);
+    grid.advance(STEP_S, 300, 0);
+    expect(solid.knock).toBeNull();
+  }
+});
+
+test('tiang kurus bengkok di bawah ambang robohnya lalu lurus lagi', () => {
+  const { grid, solid } = driveInto('streetLamp', sedulur15, 6);
+  expect(solid.knock).toBeNull();
+  expect(solid.bend?.rad).toBeGreaterThan(0.2);
+  grid.advance(STEP_S, 300, 0);
+  expect(solid.bend).toBeNull();
 });

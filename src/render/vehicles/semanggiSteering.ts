@@ -15,6 +15,7 @@ export function addHandlebar(rig: RigBuilder, steering: Bone): void {
       sag: [0.7 * side, 0, -0.4],
       sagsBelow: side > 0 ? 0.75 : 0.5,
       fallsBelow: side > 0 ? 0.4 : 0.1,
+      piece: { size: [0.03, 0.09, 0.13], color: DARK },
     });
     rig.add(mirror, DARK, rod([0.36, 0.98, 0.17 * side], [0.34, 1.13, 0.25 * side], 0.008));
     rig.add(mirror, DARK, box([0.02, 0.08, 0.12], [0.34, 1.14, 0.29 * side]));
