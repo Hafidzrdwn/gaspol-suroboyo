@@ -34,6 +34,7 @@ export interface DecodedChunk {
   meshes: DecodedMesh[];
   props: DecodedProps[];
   decks: Int16Array;
+  signs: Int16Array;
 }
 
 const LENGTH_BYTES = 4;
@@ -78,5 +79,6 @@ export async function decodeChunk(compressed: BlobPart): Promise<DecodedChunk> {
       instances: readFloats(file, instances),
     })),
     decks: new Int16Array(...at(header.decks)),
+    signs: new Int16Array(...at(header.signs)),
   };
 }

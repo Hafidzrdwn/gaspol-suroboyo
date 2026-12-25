@@ -36,6 +36,13 @@ export interface Crossing {
   phases: number;
   /** Jalan pendek di dalam persimpangan. */
   inner: RoadEdge[];
+  exits: Exit[];
+}
+
+/** Jalan keluar dari persimpangan. `heading` arah laju saat menjauh. */
+export interface Exit {
+  name: string;
+  heading: number;
 }
 
 /** Titik di sumbu jalan, `back` meter sebelum ujung yang masuk ke persimpangan. */
@@ -89,14 +96,18 @@ function assignPhases(approaches: Array<Omit<Approach, 'phase'>>): Pick<Crossing
   return { approaches: phased, phases: axes.length };
 }
 
+/** Belokan untuk pindah dari `heading` ke `exit`. Putar balik menghasilkan `null`. */
+export function turnTo(heading: number, exit: number): keyof Turns | null {
+  const turn = Math.atan2(Math.sin(exit - heading), Math.cos(exit - heading));
+  if (Math.abs(turn) <= STRAIGHT_RAD) return 'straight';
+  if (Math.abs(turn) >= U_TURN_RAD) return null;
+  return turn > 0 ? 'left' : 'right';
+}
+
 /** Arah yang tersedia, dilihat dari kendaraan yang datang. */
-function turnsFrom(heading: number, exits: readonly number[]): Turns {
-  const turns = exits.map((exit) => Math.atan2(Math.sin(exit - heading), Math.cos(exit - heading)));
-  return {
-    left: turns.some((turn) => turn > STRAIGHT_RAD && turn < U_TURN_RAD),
-    straight: turns.some((turn) => Math.abs(turn) <= STRAIGHT_RAD),
-    right: turns.some((turn) => turn < -STRAIGHT_RAD && turn > -U_TURN_RAD),
-  };
+function turnsFrom(heading: number, exits: readonly Exit[]): Turns {
+  const turns = new Set(exits.map((exit) => turnTo(heading, exit.heading)));
+  return { left: turns.has('left'), straight: turns.has('straight'), right: turns.has('right') };
 }
 
 function readCrossing(
@@ -109,13 +120,14 @@ function readCrossing(
   const ends = outer.map((edge) => ({ edge, atEnd: ids.has(edge.to) }));
   const exits = ends
     .filter(({ edge, atEnd }) => !atEnd || !edge.oneway)
-    .map((at) => headingBefore(at, 0) + Math.PI);
+    .map((at) => ({ name: at.edge.name, heading: headingBefore(at, 0) + Math.PI }));
   const incoming = ends
     .filter(({ edge, atEnd }) => atEnd || !edge.oneway)
     .map((at) => ({ ...at, heading: headingBefore(at, 0) }))
     .map((at) => ({ ...at, turns: turnsFrom(at.heading, exits) }));
   return {
     nodes: [...ids].map((id) => nodes.get(id)!),
+    exits,
     inner: edges.filter(({ from, to }) => ids.has(from) && ids.has(to)),
     bigRoads: outer.filter(({ cls }) => BIG_CLASSES.has(cls)).length,
     ...assignPhases(incoming),

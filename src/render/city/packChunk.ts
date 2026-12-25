@@ -1,6 +1,7 @@
 import type { DecodedChunk, DecodedMesh } from '../../world/decodeChunk';
 import { FLOOR_M } from '../../world/facades';
 import { MARKING_ORDER } from '../../world/roadTraits';
+import { addSignParts } from '../signs/signParts';
 import { addFacadeParts, type Sheets } from './facadeParts';
 import { LOOK } from './looks';
 import { PartSheet } from './partSheet';
@@ -15,6 +16,7 @@ export interface PackedChunk {
    * Empat angka per titik.
    * Angka ketiga selalu nomor palet, cara menggambar (`LOOK`), dan urutan tumpuk.
    * Dinding: kolom jendela dan lantai, keduanya dikali `CELL_SCALE`, lalu ciri `packStyle` di angka keempat.
+   * Papan: letak di lembar gambar (`TEXEL_STEP` per piksel), lalu terangnya di malam hari.
    * Jalan: jarak ke samping dan memanjang (cm), lalu ciri dari `packTraits` di angka keempat.
    */
   detail: Uint16Array;
@@ -43,18 +45,23 @@ function addWindows(walls: DecodedMesh, detail: Uint16Array, base: number): void
 }
 
 /** Lapisan dari peta ditambah ornamen yang dibuat saat chunk dibuka. */
-type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal';
+type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal' | 'sign';
 type PackMesh = Omit<DecodedMesh, 'layer'> & { layer: PackLayer };
 
-const emptySheets = () => ({ trim: new PartSheet(), metal: new PartSheet() });
-const toMeshes = ({ trim, metal }: Sheets): PackMesh[] => [trim.toMesh('trim'), metal.toMesh('metal')];
+const emptySheets = () => ({ trim: new PartSheet(), metal: new PartSheet(), sign: new PartSheet() });
+const toMeshes = ({ trim, metal, sign }: Sheets): PackMesh[] => [
+  trim.toMesh('trim'),
+  metal.toMesh('metal'),
+  sign.toMesh('sign'),
+];
 
-/** Mahkota menara terlihat dari jauh. Lis, kanopi, tandon, dan antena hanya dari dekat. */
-function ornamentsOf({ meshes, decks }: DecodedChunk): { far: PackMesh[]; near: PackMesh[] } {
+/** Mahkota menara terlihat dari jauh. Lis, kanopi, tandon, dan rangka papan hanya dari dekat. */
+function ornamentsOf({ meshes, decks, signs }: DecodedChunk): { far: PackMesh[]; near: PackMesh[] } {
   const [far, near] = [emptySheets(), emptySheets()];
   const walls = meshes.find(({ layer }) => layer === 'building');
   if (walls) addFacadeParts(walls, near);
   addRoofParts(decks, near, far);
+  addSignParts(signs, near, far);
   return { far: toMeshes(far), near: toMeshes(near) };
 }
 
@@ -70,6 +77,7 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
   gable: [LOOK.plaster, {}],
   trim: [LOOK.plaster, {}],
   metal: [LOOK.metal, {}],
+  sign: [LOOK.sign, {}],
   roof: [LOOK.metal, { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 20: LOOK.concrete }],
 };
 

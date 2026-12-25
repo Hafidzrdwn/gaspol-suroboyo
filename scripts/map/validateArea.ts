@@ -5,6 +5,7 @@ import { freeSpotCheck } from './freeSpot';
 import { insideRings } from './geometry';
 import { mainGraphShare, RoadIndex } from './junctions';
 import type { Point } from './project';
+import type { RoadGraph } from './roads';
 import { isDoubled, polesOf } from './signals';
 
 const MIN_MAIN_GRAPH_SHARE = 0.85;
@@ -71,15 +72,21 @@ export async function checkPlacement(build: AreaBuild): Promise<string[]> {
   ];
 }
 
+/** Dinilai untuk semua petak sekaligus, karena jalan di satu petak bisa baru bertemu di petak sebelahnya. */
+export function checkConnection(graphs: readonly RoadGraph[]): string[] {
+  const share = mainGraphShare({
+    nodes: new Map(graphs.flatMap(({ nodes }) => [...nodes])),
+    edges: graphs.flatMap(({ edges }) => edges),
+  });
+  if (share >= MIN_MAIN_GRAPH_SHARE) return [];
+  return [`Graf utama hanya memuat ${(share * 100).toFixed(1)}% panjang jalan`];
+}
+
 /** Daftar masalah yang harus menghentikan build. Kosong berarti aman. */
 export async function validateArea(build: AreaBuild): Promise<string[]> {
   const chunks = [...build.files].filter(([name]) => name.startsWith('c_'));
   const problems = (await Promise.all(chunks.map(([name, bytes]) => checkChunk(name, bytes)))).flat();
   problems.push(...(await checkNetwork(build)), ...(await checkPlacement(build)));
-  const share = mainGraphShare(build.graph);
-  if (share < MIN_MAIN_GRAPH_SHARE) {
-    problems.push(`Graf utama hanya memuat ${(share * 100).toFixed(1)}% panjang jalan`);
-  }
   const { start } = build.manifest;
   if (start && build.buildings.some(({ rings }) => insideRings([start.x, start.y], rings))) {
     problems.push('Titik mulai berada di dalam gedung');

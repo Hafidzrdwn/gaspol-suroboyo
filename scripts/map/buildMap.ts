@@ -1,15 +1,25 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { AREAS, type Area } from './areas';
+import { AREAS as ALL_AREAS, type Area } from './areas';
 import { type AreaBuild, assembleArea } from './assembleArea';
 import type { Side } from './colliders';
 import { edgeLength, mainGraphShare } from './junctions';
 import type { LandmarkEntry, PlaceEntry, StartEntry } from './landmarks';
 import type { OsmData } from './osm';
 import { renderPreview } from './renderPreview';
-import { validateArea } from './validateArea';
+import { StreetNames } from './streetNames';
+import { checkConnection, validateArea } from './validateArea';
 
 const KB = 1024;
 const readJson = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
+const readIfAny = (path: string) => (existsSync(path) ? readJson<OsmData>(path) : null);
+const rawFile = (id: string) => `data/raw/${id}.json`;
+
+/** Petak yang belum diunduh dianggap tidak ada, jadi tepinya tetap berpagar. */
+const AREAS = ALL_AREAS.filter(({ id }) => {
+  const isReady = existsSync(rawFile(id));
+  if (!isReady) console.log(`${rawFile(id)} belum ada, petak dilewati. Jalankan npm run map:fetch dulu.`);
+  return isReady;
+});
 
 function neighborsOf({ bounds }: Area): Partial<Record<Side, string>> {
   const sides: Partial<Record<Side, string>> = {};
@@ -55,30 +65,34 @@ ${manifest.id}
 
 /** Simpul di garis batas harus ada di kedua petak supaya rute bisa menyeberang. */
 function checkSeams(builds: readonly AreaBuild[]): string[] {
-  const cuts = builds.map(({ graph }) => new Set([...graph.nodes.keys()].filter((id) => id < 0)));
-  const [first, second] = cuts;
-  if (!first || !second) return [];
-  const shared = [...first].filter((id) => second.has(id)).length;
-  console.log(`\nSambungan antar petak: ${shared} jalan`);
-  return shared > 0 ? [] : ['Tidak ada jalan yang tersambung antar petak'];
+  const cuts = new Map(
+    builds.map(({ manifest, graph }) => [
+      manifest.id,
+      new Set([...graph.nodes.keys()].filter((id) => id < 0)),
+    ]),
+  );
+  return AREAS.flatMap((area) => {
+    const south = neighborsOf(area).south;
+    if (!south) return [];
+    const shared = [...cuts.get(area.id)!].filter((id) => cuts.get(south)!.has(id)).length;
+    console.log(`\nSambungan ${area.id} dan ${south}: ${shared} jalan`);
+    return shared > 0 ? [] : [`Tidak ada jalan yang tersambung antara ${area.id} dan ${south}`];
+  });
 }
 
 const landmarks = readJson<LandmarkEntry[]>('data/landmarks.json');
 const { places, start } = readJson<{ places: PlaceEntry[]; start: StartEntry }>('data/places.json');
+const names = new StreetNames();
 const builds: AreaBuild[] = [];
 const problems: string[] = [];
 for (const area of AREAS) {
-  const raw = `data/raw/${area.id}.json`;
-  const signalFile = `data/raw/signals-${area.id}.json`;
-  if (!existsSync(raw)) {
-    console.log(`${raw} belum ada, petak dilewati. Jalankan npm run map:fetch dulu.`);
-    continue;
-  }
   const build = assembleArea({
     area,
     neighbors: neighborsOf(area),
-    data: readJson<OsmData>(raw),
-    signalData: existsSync(signalFile) ? readJson<OsmData>(signalFile) : null,
+    data: readJson<OsmData>(rawFile(area.id)),
+    signalData: readIfAny(rawFile(`signals-${area.id}`)),
+    shopData: readIfAny(rawFile(`shops-${area.id}`)),
+    names,
     landmarks: landmarks.filter((landmark) => landmark.area === area.id),
     places,
     start,
@@ -89,9 +103,10 @@ for (const area of AREAS) {
   problems.push(...(await validateArea(build)).map((problem) => `${area.id}: ${problem}`));
   builds.push(build);
 }
-problems.push(...checkSeams(builds));
+problems.push(...checkSeams(builds), ...checkConnection(builds.map(({ graph }) => graph)));
 if (problems.length > 0) {
   console.error(`\nGagal, peta tidak ditulis:\n${problems.join('\n')}`);
   process.exit(1);
 }
 builds.forEach(writeArea);
+writeFileSync('public/map/areas.json', JSON.stringify(AREAS.map(({ id }) => id)));

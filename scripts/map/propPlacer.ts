@@ -8,6 +8,7 @@ import { SpatialIndex } from './spatialIndex';
 
 const LAMP_SPACING_M = 8;
 const CONE_SPACING_M = 1;
+const CLEAR_OF_POST_M = 0.7;
 /** Pohon tidak menutupi lampu merah. */
 const CLEAR_OF_SIGNAL_M = 8;
 const CLEAR_OF_PROP_M = 1.6;
@@ -62,13 +63,28 @@ export class PropPlacer {
   }
 
   lamp(p: Point, yaw: number, roadGap: number): void {
-    if (!this.lights.isApart(p, LAMP_SPACING_M) || !this.isFree(p, 0.4, roadGap)) return;
+    if (!this.lights.isApart(p, LAMP_SPACING_M) || !this.all.isApart(p, CLEAR_OF_POST_M)) return;
+    if (!this.isFree(p, 0.4, roadGap)) return;
     this.put('streetLamp', 0, p, yaw, 1);
     this.lights.add(p);
   }
 
   cone(p: Point, roadGap: number): void {
     if (this.all.isApart(p, CONE_SPACING_M) && this.isFree(p, 0.4, roadGap)) this.put('cone', 0, p, 0, 1);
+  }
+
+  canStand(p: Point, roadGap: number, wallGap = 0.2): boolean {
+    return this.all.isApart(p, CLEAR_OF_POST_M) && this.isFree(p, wallGap, roadGap);
+  }
+
+  /** Tiang papan, rambu, dan umbul-umbul. Letaknya sudah diperiksa `canStand`. */
+  stand(kind: 'roadSign' | 'signPole' | 'flag', form: number, p: Point, yaw: number, scale = 1): void {
+    this.put(kind, form, p, yaw, scale);
+  }
+
+  /** Pohon tidak menutupi palang iklan dan papan penunjuk. */
+  keepInSight(p: Point): void {
+    this.signals.add(p);
   }
 
   /** Menanam `wanted`, atau jenis lebih ramping yang muat. `roadGap` jarak batang ke tepi aspal. */

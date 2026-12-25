@@ -98,6 +98,7 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
   const solids = new SolidGrid();
   const scene = new CityScene(() => worldClock.hours(), map.signals, solids);
+  void scene.loadSigns(map.manifests[0]?.streets ?? []);
   const start = startOf(map);
   const open = openRoads(
     map.allRoads,

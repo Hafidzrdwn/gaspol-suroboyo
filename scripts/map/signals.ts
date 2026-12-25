@@ -1,5 +1,5 @@
 import type { SignalPole } from '../../src/world/mapFormat';
-import { type Approach, type Crossing, headingBefore, pointBefore, type Turns } from './crossings';
+import { type Approach, type Crossing, type Exit, headingBefore, pointBefore, type Turns } from './crossings';
 import { ZEBRA_GAP_M, ZEBRA_M } from './crossMarks';
 import type { FreeSpot } from './freeSpot';
 import { edgeLength, type RoadIndex } from './junctions';
@@ -42,6 +42,7 @@ export interface PlacedApproach {
 export interface PlacedSignal {
   phases: number;
   inner: RoadEdge[];
+  exits: Exit[];
   approaches: PlacedApproach[];
 }
 
@@ -125,9 +126,10 @@ export const polesOf = (signals: readonly PlacedSignal[]): SignalPole[] =>
 
 export function placeSignals(crossings: readonly Crossing[], site: SignalSite): PlacedSignal[] {
   const taken: SignalPole[] = [];
-  return crossings.map(({ approaches, phases, inner }) => ({
+  return crossings.map(({ approaches, phases, inner, exits }) => ({
     phases,
     inner,
+    exits,
     approaches: approaches.map((approach) => placeApproach(approach, site, taken)),
   }));
 }

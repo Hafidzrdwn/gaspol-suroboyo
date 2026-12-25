@@ -32,14 +32,15 @@ import {
 import { addLaneLines } from './laneLines';
 import { centerOf, type OsmData } from './osm';
 import { LEVEL_M, TINT } from './palette';
-import type { Point } from './project';
 import { growBounds, projectBounds, type Rect } from './project';
 import type { Planted } from './propPlacer';
 import { addProps } from './props';
 import { addRoads } from './roadMesh';
 import { orderRoads } from './roadOrder';
 import { buildRoadGraph, type RoadGraph } from './roads';
-import { type PlacedSignal, placeSignals, polesOf } from './signals';
+import { addShopSigns } from './shopSigns';
+import { type PlacedSignal, placeSignals } from './signals';
+import type { StreetNames } from './streetNames';
 import { trimToRoads } from './trimToRoads';
 import { addFlatArea, addGround, type FlatArea, parseParks, parseWater } from './water';
 
@@ -52,6 +53,10 @@ export interface AreaInput {
   data: OsmData;
   /** Titik lampu merah dari OSM, `null` kalau belum pernah diunduh. */
   signalData: OsmData | null;
+  /** Tempat usaha dari OSM, `null` kalau belum pernah diunduh. */
+  shopData: OsmData | null;
+  /** Dipakai bersama semua petak. */
+  names: StreetNames;
   landmarks: readonly LandmarkEntry[];
   places: readonly PlaceEntry[];
   start: StartEntry | null;
@@ -128,7 +133,7 @@ function readWorld(input: AreaInput): World {
 }
 
 function buildMeshes(
-  { data, signalData, across }: AreaInput,
+  { data, signalData, shopData, names, across }: AreaInput,
   world: World,
   barriers: readonly Wall[],
   signals: readonly PlacedSignal[],
@@ -144,9 +149,9 @@ function buildMeshes(
   addLaneLines(out, world.graph, world.roads, reserved);
   const styles = new BuildingStyles(world.buildings, world.roads);
   for (const building of world.buildings) addBuilding(out, building, styles.of(building));
+  addShopSigns(out, world.buildings, styles, shopData);
   for (const barrier of barriers) addBarrier(out, barrier);
-  const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
-  return { out, planted: addProps(out, { data, poles, across, ...world }) };
+  return { out, planted: addProps(out, { data, signals, names, across, ...world }) };
 }
 
 function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
@@ -173,6 +178,7 @@ export function assembleArea(input: AreaInput): AreaBuild {
     chunks: chunks.map(({ cx, cy }) => [cx, cy]),
     landmarks: landmarks.found,
     places: resolvePlaces(input.places, bounds),
+    streets: input.names.list,
     start: input.start && resolveStart(input.start, roads, bounds),
   };
   return { ...shown, manifest, files, walls, signals, planted, missingLandmarks: landmarks.missing };

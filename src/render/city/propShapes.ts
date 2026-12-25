@@ -2,6 +2,7 @@ import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidProps';
 import { box, rod } from '../vehicles/shapes';
+import { flag, roadSign } from './postShapes';
 
 const POLE = '#5d666d';
 const LAMP = '#fff1cf';
@@ -39,9 +40,15 @@ const cone = () => [
   painted(rod([0, 0.48, 0], [0, 0.72, 0], 0.066, 0.022, 8), '#e8662a'),
 ];
 
-const SHAPES: Partial<Record<SolidKind, () => BufferGeometry[]>> = { streetLamp, cone };
+const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
+  streetLamp,
+  cone,
+  roadSign,
+  flag,
+};
+
 /** `null` untuk jenis yang digambar di tempat lain. */
-export function buildPropShape(kind: SolidKind): BufferGeometry | null {
-  const parts = SHAPES[kind]?.();
+export function buildPropShape(kind: SolidKind, form: number): BufferGeometry | null {
+  const parts = SHAPES[kind]?.(form);
   return parts ? mergeGeometries(parts) : null;
 }

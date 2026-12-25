@@ -40,17 +40,19 @@ export class PropLayers {
     this.dirty = true;
   }
 
-  flush(): void {
-    if (!this.dirty) return;
+  /** Hanya kelompok di `shown` yang dikirim ke GPU. `isRegrouped` benar kalau isinya baru berubah. */
+  flush(shown: ReadonlySet<string>, isRegrouped: boolean): void {
+    if (!this.dirty && !isRegrouped) return;
     this.dirty = false;
     let length = 0;
-    for (const part of this.placed.values()) length += part.length;
+    for (const [key, part] of this.placed) if (shown.has(key)) length += part.length;
     const count = length / MATRIX_SIZE;
     this.makeRoom(count);
     const matrices = this.meshes[0]?.instanceMatrix;
     if (!matrices) return;
     let at = 0;
-    for (const part of this.placed.values()) {
+    for (const [key, part] of this.placed) {
+      if (!shown.has(key)) continue;
       matrices.array.set(part, at);
       at += part.length;
     }

@@ -16,6 +16,7 @@ export const LOOK = {
   rooftile: 11,
   metal: 12,
   yard: 13,
+  sign: 14,
 } as const;
 
 export const sampleOf = (layer: SurfaceLayer, at: string) => {

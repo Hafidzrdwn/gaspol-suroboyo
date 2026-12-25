@@ -1,4 +1,5 @@
 import type { DecodedMesh } from '../../world/decodeChunk';
+import type { Cell } from '../../world/signArt';
 
 type Span = readonly [from: number, to: number];
 
@@ -18,6 +19,8 @@ export interface Block {
 }
 
 const CM = 100;
+/** Letak di lembar gambar disimpan dalam seperdelapan piksel. */
+export const TEXEL_STEP = 8;
 const INT8 = 127;
 
 /** Mengumpulkan ornamen gedung menjadi satu mesh dengan bentuk data yang sama seperti isi peta. */
@@ -26,6 +29,7 @@ export class PartSheet {
   private readonly normal: number[] = [];
   private readonly tint: number[] = [];
   private readonly index: number[] = [];
+  private readonly way: number[] = [];
 
   /** Balok tanpa sisi belakang, kecuali `isFree` karena berdiri sendiri. */
   block(frame: Frame, { u, v, z }: Block, tint: number, isFree = false): void {
@@ -53,6 +57,28 @@ export class PartSheet {
     this.face(frame, [0, lean, rise], slope, tint);
     this.face(frame, [0, -lean, -rise], slope.toReversed(), tint);
     this.block(frame, { u, v: [depth - 0.04, depth], z: [low - 0.18, low] }, tint, true);
+  }
+
+  /** Bidang bergambar yang menghadap keluar. `isTurned` untuk tulisan yang dibaca dari atas ke bawah. */
+  picture(
+    frame: Frame,
+    { u, v, z }: { u: Span; v: number; z: Span },
+    cell: Cell,
+    { glow = 0, order = 0, isTurned = false } = {},
+  ): void {
+    const corners = [
+      [u[0], v, z[0]],
+      [u[1], v, z[0]],
+      [u[1], v, z[1]],
+      [u[0], v, z[1]],
+    ];
+    this.face(frame, [0, 1, 0], corners, 0);
+    const [left, right] = [cell.x + 0.5, cell.x + cell.w - 0.5];
+    const [top, bottom] = [cell.y + 0.5, cell.y + cell.h - 0.5];
+    const upright = [left, bottom, right, bottom, right, top, left, top];
+    const texels = isTurned ? [right, bottom, right, top, left, top, left, bottom] : upright;
+    for (let i = 0; i < texels.length; i += 2)
+      this.way.push(texels[i]! * TEXEL_STEP, texels[i + 1]! * TEXEL_STEP, glow, order);
   }
 
   drum(frame: Frame, radius: number, z: Span, tint: number, sides = 8): void {
@@ -118,7 +144,7 @@ export class PartSheet {
       normal: Int8Array.from(this.normal),
       tint: Uint8Array.from(this.tint),
       facade: null,
-      way: null,
+      way: this.way.length > 0 ? Uint16Array.from(this.way) : null,
       index: Uint32Array.from(this.index),
     };
   }

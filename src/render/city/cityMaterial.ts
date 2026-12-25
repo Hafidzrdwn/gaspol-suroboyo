@@ -4,6 +4,7 @@ import {
   type IUniform,
   MeshLambertMaterial,
   ShaderChunk,
+  type Texture,
   type Vector3,
 } from 'three';
 import {
@@ -29,6 +30,7 @@ export interface CityUniforms {
   uLight: IUniform<Color>;
   uToLight: IUniform<Vector3>;
   uSurfaces: IUniform<DataArrayTexture>;
+  uSigns: IUniform<Texture>;
 }
 
 const SHADOW_SHARE = 'directionalLightShadow.shadowIntensity';

@@ -1,0 +1,36 @@
+{
+  "banners": [
+    { "title": "PASAR MURAH KELURAHAN", "line": "Sabtu - Minggu di Balai RW 05", "board": "#d8232a", "ink": "#ffffff" },
+    { "title": "DIRGAHAYU KOTA SURABAYA", "line": "31 Mei", "board": "#e8b21c", "ink": "#7a1420" },
+    { "title": "NGEBUT = BENJUT", "line": "Hati-hati banyak anak kecil", "board": "#f6d61c", "ink": "#1a1a1a" },
+    { "title": "PECEL LELE BU YATI", "line": "Lele - Ayam - Bebek - Es Jeruk", "board": "#f7f3e6", "ink": "#c21f2a" },
+    { "title": "KERJA BAKTI RW 03", "line": "Minggu Pahing jam 06.00", "board": "#1f7a3f", "ink": "#ffffff" },
+    { "title": "LOMBA AGUSTUSAN", "line": "Balap Karung - Panjat Pinang", "board": "#d8232a", "ink": "#ffffff" },
+    { "title": "DISEWAKAN RUKO 3 LANTAI", "line": "Tanpa Perantara", "board": "#fff24d", "ink": "#c21f2a" },
+    { "title": "PENGAJIAN AKBAR", "line": "Malam Jumat Legi", "board": "#0f6b4a", "ink": "#ffe9a0" },
+    { "title": "KREDIT MOTOR DP 500 RIBU", "line": "Proses 1 Jam Cair", "board": "#1f3f9a", "ink": "#fff24d" },
+    { "title": "BUANG SAMPAH DI SINI", "line": "SEMOGA CEPAT KAYA (ORANG LAIN)", "board": "#ffffff", "ink": "#c21f2a" },
+    { "title": "PENERIMAAN SISWA BARU", "line": "SMK Arek Suroboyo", "board": "#1c5fa8", "ink": "#ffffff" },
+    { "title": "SENAM BARENG WARGA", "line": "Gratis! Doorprize Kulkas", "board": "#e8641b", "ink": "#ffffff" }
+  ],
+  "billboards": [
+    { "title": "WANI NGOPI?", "line": "Kopi Ndek Pojok", "board": "#3a2418", "ink": "#f7d9a2", "icon": "cup" },
+    { "title": "PEDES TENAN!", "line": "Sambal Cap Boyo", "board": "#c2151d", "ink": "#ffe45c", "icon": "chili" },
+    { "title": "ADEM POL", "line": "Es Teh Jumbo Cak Ri", "board": "#12804f", "ink": "#ffffff", "icon": "glass" },
+    { "title": "OMAH ANYAR", "line": "Mulai 300 Jutaan", "board": "#2f8fc9", "ink": "#ffffff", "icon": "house" },
+    { "title": "BANTER REK!", "line": "Internet Sat-Set 100 Mbps", "board": "#4a1d8c", "ink": "#ffe45c", "icon": "bolt" },
+    { "title": "GURIH NAGIH", "line": "Kerupuk Udang Suro", "board": "#f0a31a", "ink": "#7a1420", "icon": "fish" },
+    { "title": "PAKAI HELM, REK", "line": "Ditunggu keluarga di rumah", "board": "#16365f", "ink": "#ffffff", "icon": "helmet" },
+    { "title": "PASANG IKLAN DI SINI", "line": "Lokasi Strategis", "board": "#f2f0ea", "ink": "#c21f2a", "icon": "phone" }
+  ],
+  "posters": [
+    { "title": "SEDOT WC", "line": "Murah - Cepat", "board": "#f8f4e6", "ink": "#1f3f9a" },
+    { "title": "KONSER DANGDUT", "line": "Minggu Malam", "board": "#e02a6b", "ink": "#fff24d" },
+    { "title": "BADUT ULTAH", "line": "Sulap - Balon", "board": "#ffd21f", "ink": "#d8232a" },
+    { "title": "LOWONGAN KERJA", "line": "Pria / Wanita", "board": "#ffffff", "ink": "#1a1a1a" },
+    { "title": "LES PRIVAT", "line": "SD - SMA", "board": "#8fd0ee", "ink": "#1b2f6a" },
+    { "title": "WAYANG KULIT", "line": "Semalam Suntuk", "board": "#3b1c12", "ink": "#f3c55b" },
+    { "title": "PIJAT URUT", "line": "Panggilan", "board": "#dff0d2", "ink": "#1f6a34" },
+    { "title": "TURNAMEN FUTSAL", "line": "Antar Kampung", "board": "#1c8a4c", "ink": "#ffffff" }
+  ]
+}

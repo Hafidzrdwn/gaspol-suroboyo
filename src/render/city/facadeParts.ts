@@ -9,6 +9,8 @@ export interface Sheets {
   trim: PartSheet;
   /** Seng, besi, dan plastik. */
   metal: PartSheet;
+  /** Hanya bidang bergambar. */
+  sign: PartSheet;
 }
 
 /** Satu dinding yang menghadap jalan. Ukuran dalam meter. */
@@ -31,6 +33,8 @@ const AWNINGS = [15, 17, 10, 16] as const;
 const ACCENTS = [15, 16, 17, 31, 29] as const;
 /** Di atas lantai ini ornamen per lantai tidak terbaca dari jalan. */
 const DETAILED_FLOORS = 11;
+/** Di atas papan toko, yang menutupi bagian bawah lantai dua. */
+const AC_ABOVE_FLOOR_M = 1.85;
 
 const pick = <Item>(items: readonly Item[], random: number): Item =>
   items[Math.floor(random * items.length)]!;
@@ -74,7 +78,7 @@ function airConditioners({ frame, sheets, length, columns, floors, random }: Fro
   for (let n = 0; n < Math.min(3, columns); n++) {
     if (floors < 2 || random(10 + n) > 0.55) continue;
     const at = (Math.floor(random(20 + n) * columns) + 0.5) * bay;
-    const z = FLOOR_M * (1 + Math.floor(random(30 + n) * Math.min(3, floors - 1))) + 0.18;
+    const z = FLOOR_M * (1 + Math.floor(random(30 + n) * Math.min(3, floors - 1))) + AC_ABOVE_FLOOR_M;
     sheets.metal.block(frame, { u: [at - 0.4, at + 0.4], v: [0.04, 0.36], z: [z, z + 0.56] }, WHITE);
   }
 }

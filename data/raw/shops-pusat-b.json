@@ -1,0 +1,5602 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-25T10:59:17Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 2055938535,
+  "lat": -7.2441419,
+  "lon": 112.7448063,
+  "tags": {
+    "name": "Supermarket Baru",
+    "opening_hours": "Mo-Fr 08:30-20:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 2332788514,
+  "lat": -7.2511651,
+  "lon": 112.7390572,
+  "tags": {
+    "name": "Singaraja Indah Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4069512591,
+  "lat": -7.2514451,
+  "lon": 112.7384891,
+  "tags": {
+    "name": "Hotel Bali",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4188912805,
+  "lat": -7.2480625,
+  "lon": 112.7471866,
+  "tags": {
+    "addr:city": "Kapasari, Genteng, Surabaya",
+    "addr:postcode": "60273",
+    "addr:street": "Jl. Pecindilan No.8",
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Apotik Senang"
+  }
+},
+{
+  "type": "node",
+  "id": 4191012881,
+  "lat": -7.2473742,
+  "lon": 112.7378476,
+  "tags": {
+    "addr:city": "Bubutan, Surabaya",
+    "addr:housenumber": "No.19A",
+    "addr:postcode": "60174",
+    "addr:street": "Jalan Tembaan",
+    "amenity": "restaurant",
+    "name": "Bebek Tugu Pahlawan"
+  }
+},
+{
+  "type": "node",
+  "id": 4191146372,
+  "lat": -7.2536903,
+  "lon": 112.7497073,
+  "tags": {
+    "addr:city": "Tambaksari, Surabaya, East Java",
+    "addr:housenumber": "41",
+    "addr:postcode": "60136",
+    "addr:street": "Jalan Kusuma Bangsa",
+    "name": "The Life Hotels",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 4192745002,
+  "lat": -7.2524231,
+  "lon": 112.7419006,
+  "tags": {
+    "addr:city": "Peneleh, Genteng, Surabaya",
+    "addr:housenumber": "No. 30",
+    "addr:postcode": "60274",
+    "addr:street": "Jalan Makam Peneleh",
+    "amenity": "restaurant",
+    "check_date": "2026-08-29",
+    "check_date:opening_hours": "2026-08-29",
+    "contact:instagram": "depot_jepunbali",
+    "name": "Depot Jepun Bali",
+    "opening_hours": "Mo-Su 08:00-16:00",
+    "phone": "+62 813-5742-0077",
+    "self_service": "no",
+    "website:menu": "https://drive.google.com/file/d/1TJQ5KkLzAswmZyjXwrEcs8YPApNkULbS/view?usp=share_link"
+  }
+},
+{
+  "type": "node",
+  "id": 4192747315,
+  "lat": -7.2477332,
+  "lon": 112.7415854,
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "7",
+    "addr:postcode": "60174",
+    "addr:street": "Jalan Pasar Besar",
+    "amenity": "restaurant",
+    "name": "Depot Nasi Campur Pojok Tambak Bayan"
+  }
+},
+{
+  "type": "node",
+  "id": 4192772203,
+  "lat": -7.2501685,
+  "lon": 112.7373703,
+  "tags": {
+    "addr:city": "Surabaya Pusat, Jawa Timur, Indonesia",
+    "addr:housenumber": "30",
+    "addr:postcode": "60174",
+    "addr:street": "Jl. Pahlawan",
+    "name": "Devi Chrisnawati SH Notaris & PPAT",
+    "office": "lawyer"
+  }
+},
+{
+  "type": "node",
+  "id": 4447082867,
+  "lat": -7.2456732,
+  "lon": 112.7477503,
+  "tags": {
+    "amenity": "bank",
+    "name": "Bank BRI Unit Pecindilan"
+  }
+},
+{
+  "type": "node",
+  "id": 4447082868,
+  "lat": -7.2457168,
+  "lon": 112.7477556,
+  "tags": {
+    "amenity": "bank",
+    "name": "Bank BTN"
+  }
+},
+{
+  "type": "node",
+  "id": 4483210406,
+  "lat": -7.2495595,
+  "lon": 112.7453886,
+  "tags": {
+    "amenity": "school",
+    "name": "SD/MI Hidayatul Wathon",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "node",
+  "id": 4518422428,
+  "lat": -7.2503528,
+  "lon": 112.7347602,
+  "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Posyandu Melati",
+    "operator": "Posyandu",
+    "operator:type": "private",
+    "operator:wikidata": "Q12506263"
+  }
+},
+{
+  "type": "node",
+  "id": 4548836568,
+  "lat": -7.2493597,
+  "lon": 112.7464727,
+  "tags": {
+    "brand": "Suzuki",
+    "brand:wikidata": "Q181642",
+    "brand:wikipedia": "en:Suzuki",
+    "name": "Suzuki",
+    "shop": "motorcycle"
+  }
+},
+{
+  "type": "node",
+  "id": 4548837068,
+  "lat": -7.2521183,
+  "lon": 112.7442174,
+  "tags": {
+    "air_conditioning": "yes",
+    "brand": "Indomaret",
+    "brand:wikidata": "Q4262825",
+    "brand:wikipedia": "id:Indomaret",
+    "name": "Indomaret",
+    "name:en": "Indomaret",
+    "name:id": "Indomaret",
+    "name:ja": "インドマレット",
+    "operator": "PT. Indomarco Prismatama",
+    "shop": "convenience",
+    "toilets": "yes",
+    "toilets:access": "permissive",
+    "website": "https://www.klikindomaret.com"
+  }
+},
+{
+  "type": "node",
+  "id": 5640989726,
+  "lat": -7.2516527,
+  "lon": 112.7393696,
+  "tags": {
+    "name": "Losmen Puri",
+    "name:en": "Losmen Puri",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 5640992523,
+  "lat": -7.2515471,
+  "lon": 112.7380077,
+  "tags": {
+    "name": "Kue Bikang Peneleh",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 6461823529,
+  "lat": -7.2491616,
+  "lon": 112.7360039,
+  "tags": {
+    "addr:city": "Surabaya Pusat, Jawa Timur, Indonesia",
+    "addr:postcode": "60174",
+    "addr:street": "Jalan Bubutan",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Greja Kristen Jawi Wetan (GKJW) Surabaya",
+    "phone": "+62 31 5023302",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6554511533,
+  "lat": -7.2462107,
+  "lon": 112.7441945,
+  "tags": {
+    "addr:city": "Kota Surabaya, JawaTimur",
+    "addr:housenumber": "No. 19",
+    "addr:postcode": "60161",
+    "addr:street": "Jalan Semut IV",
+    "amenity": "place_of_worship",
+    "name": "Masjid Miftahus Sholeh",
+    "phone": "+62 812-3316-0315",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 6919662601,
+  "lat": -7.2525311,
+  "lon": 112.7441582,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "indonesian",
+    "name": "Soto Ayan Hartono"
+  }
+},
+{
+  "type": "node",
+  "id": 7116279985,
+  "lat": -7.2473764,
+  "lon": 112.7492283,
+  "tags": {
+    "addr:street": "Jalan Pecindilan II",
+    "amenity": "cafe",
+    "cuisine": "friture;coffee_shop",
+    "name": "Warkop Pojok Pasar Pecindilan",
+    "opening_hours": "Mo-Su 05:00-16:00"
+  }
+},
+{
+  "type": "node",
+  "id": 7144614986,
+  "lat": -7.2487542,
+  "lon": 112.7364823,
+  "tags": {
+    "addr:housenumber": "144",
+    "addr:street": "Jalan Bubutan",
+    "name": "Toko Kopi cap Singa 1928",
+    "opening_hours": "Mo-Sa 08:00-16:00",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 7281238285,
+  "lat": -7.2440490,
+  "lon": 112.7362768,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "name": "Pasar Senter",
+    "opening_hours": "Mo-Su 04:00-08:00",
+    "shop": "department_store"
+  }
+},
+{
+  "type": "node",
+  "id": 7333875485,
+  "lat": -7.2473473,
+  "lon": 112.7448300,
+  "tags": {
+    "addr:street": "Jalan Pasar Semut",
+    "name": "Pasar Semut",
+    "name:en": "Semut Market",
+    "name:id": "Pasar Semut",
+    "name:ms": "Pasar Semut",
+    "opening_hours": "Mo-Su 05:00-10:00",
+    "shop": "greengrocer"
+  }
+},
+{
+  "type": "node",
+  "id": 7387731785,
+  "lat": -7.2462706,
+  "lon": 112.7502033,
+  "tags": {
+    "addr:street": "Jalan Gembong Asih",
+    "name": "Pasar Loak Gembong",
+    "opening_hours": "Mo-Su 09:00-18:00",
+    "shop": "pawnbroker"
+  }
+},
+{
+  "type": "node",
+  "id": 7996253385,
+  "lat": -7.2453619,
+  "lon": 112.7511304,
+  "tags": {
+    "addr:street": "Jalan Gembong Tebasan",
+    "name": "Pasar Loak Gembong Tebasan",
+    "opening_hours": "Mo-Su 07:00-15:00",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 8218842417,
+  "lat": -7.2440984,
+  "lon": 112.7384215,
+  "tags": {
+    "addr:street": "Jalan Pahlawan",
+    "name": "Pasar Pagi Tugu Pahlawan",
+    "opening_hours": "Mo-Su 05:00-09:00",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 9395621306,
+  "lat": -7.2455999,
+  "lon": 112.7388143,
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:postcode": "60174",
+    "addr:street": "Jalan Pahlawan",
+    "government": "yes",
+    "name": "PEMPROV JAWA TIMUR",
+    "office": "government",
+    "website": "https://jatimprov.go.id/"
+  }
+},
+{
+  "type": "node",
+  "id": 9816449740,
+  "lat": -7.2443979,
+  "lon": 112.7386073,
+  "tags": {
+    "name": "Kantor P2T Surabaya",
+    "office": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 9821293179,
+  "lat": -7.2458381,
+  "lon": 112.7355785,
+  "tags": {
+    "name": "Intan Hotel Surabaya Pasar Turi",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 9823990520,
+  "lat": -7.2451817,
+  "lon": 112.7444189,
+  "tags": {
+    "name": "Semut Square",
+    "office": "commercial"
+  }
+},
+{
+  "type": "node",
+  "id": 9834881010,
+  "lat": -7.2524601,
+  "lon": 112.7501227,
+  "tags": {
+    "name": "Ramayana Department Store Hi-Tech Mall",
+    "shop": "department_store"
+  }
+},
+{
+  "type": "node",
+  "id": 9834915412,
+  "lat": -7.2537752,
+  "lon": 112.7497901,
+  "tags": {
+    "amenity": "bank",
+    "name": "Bank Panin"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317676,
+  "lat": -7.2453547,
+  "lon": 112.7365689,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "amenity": "restaurant",
+    "name": "Warung Ferdika",
+    "opening_hours": "Mo-Sa 09:00-16:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317785,
+  "lat": -7.2464848,
+  "lon": 112.7369121,
+  "tags": {
+    "addr:street": "Jalan Bubutan",
+    "amenity": "restaurant",
+    "name": "Depot Bakso J & J Jaya (Pak San)",
+    "name:id": "Depot Bakso J & J Jaya (Pak San)",
+    "name:ms": "Depot Bakso J & J Jaya (Pak San)",
+    "opening_hours": "Mo-Su 09:00-16:00"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317786,
+  "lat": -7.2452284,
+  "lon": 112.7367756,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "name": "Mutiara Sepeda",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317787,
+  "lat": -7.2442604,
+  "lon": 112.7360716,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "name": "Toko Meme (Peralatan Rumah Tangga)",
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317878,
+  "lat": -7.2452024,
+  "lon": 112.7367066,
+  "tags": {
+    "name": "Bintang Terang",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317879,
+  "lat": -7.2437726,
+  "lon": 112.7364142,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "name": "Pusat batu akik",
+    "shop": "jewelry"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317883,
+  "lat": -7.2451589,
+  "lon": 112.7393226,
+  "tags": {
+    "addr:street": "Jalan Johar",
+    "amenity": "place_of_worship",
+    "name": "Mushollah Al Barokah"
+  }
+},
+{
+  "type": "node",
+  "id": 11733317989,
+  "lat": -7.2448001,
+  "lon": 112.7369923,
+  "tags": {
+    "addr:street": "Jalan Bubutan DKA 1",
+    "amenity": "place_of_worship",
+    "name": "Mushollag Al Hijroh"
+  }
+},
+{
+  "type": "node",
+  "id": 11733318676,
+  "lat": -7.2445152,
+  "lon": 112.7361376,
+  "tags": {
+    "addr:street": "Jalan Pasar Turi",
+    "name": "Toko Sejahtera (houseware)",
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 11733318677,
+  "lat": -7.2438806,
+  "lon": 112.7362834,
+  "tags": {
+    "addr:street": "Jalan Indrapura",
+    "amenity": "restaurant",
+    "name": "Pangsit Mie Ayam Tuban Pak Kayat"
+  }
+},
+{
+  "type": "node",
+  "id": 11780266826,
+  "lat": -7.2508021,
+  "lon": 112.7435526,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "kafe"
+  }
+},
+{
+  "type": "node",
+  "id": 12161565398,
+  "lat": -7.2448616,
+  "lon": 112.7387042,
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "112",
+    "addr:postcode": "60175",
+    "addr:province": "Jawa Timur",
+    "addr:street": "Jl. Pahlawan",
+    "name": "Pelni Cabang Surabaya",
+    "name:en": "Pelni Surabaya",
+    "opening_hours": "Mo-Fr 08:00-16:00; Sa 08:00-13:00",
+    "operator": "Pelni",
+    "payment:cash": "no",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+62 31 3559950",
+    "shop": "ticket",
+    "tickets:public_transport": "only",
+    "website": "https://www.pelni.co.id/",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 12462943120,
+  "lat": -7.2524129,
+  "lon": 112.7470707,
+  "tags": {
+    "name": "Yayasan Haji Muhammad Cheng Hoo Indonesia",
+    "name:zh-Hant": "印尼哈吉鄭和基金會",
+    "office": "religion",
+    "religion": "muslim",
+    "website": "https://chenghoo.co/"
+  }
+},
+{
+  "type": "node",
+  "id": 13420006785,
+  "lat": -7.2550377,
+  "lon": 112.7443229,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Tahu Keraton",
+    "opening_hours": "We-Mo 09:30-19:30"
+  }
+},
+{
+  "type": "node",
+  "id": 13609045363,
+  "lat": -7.2517059,
+  "lon": 112.7355480,
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Bubutan",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "brand": "Bank Central Asia",
+    "brand:wikidata": "Q806626",
+    "brand:wikipedia": "id:Bank Central Asia",
+    "capacity:persons": "100-250",
+    "name": "Bank Central Asia",
+    "official_name": "Bank Central Asia"
+  }
+},
+{
+  "type": "node",
+  "id": 14134425101,
+  "lat": -7.2523710,
+  "lon": 112.7376760,
+  "tags": {
+    "addr:city": "Kota Surabaya",
+    "addr:district": "Genteng",
+    "addr:postcode": "60179",
+    "addr:province": "Jawa Timur",
+    "addr:street": "Jalan Peneleh Gang VII",
+    "addr:subdistrict": "Peneleh",
+    "name": "Toko Buku Peneleh",
+    "official_name": "Toko Buku Peneleh",
+    "shop": "books"
+  }
+},
+{
+  "type": "node",
+  "id": 14272721002,
+  "lat": -7.2478194,
+  "lon": 112.7467845,
+  "tags": {
+    "addr:housenumber": "23",
+    "addr:postcode": "60161",
+    "addr:street": "Jalan Pengampon",
+    "check_date": "2026-10-11",
+    "check_date:opening_hours": "2026-10-11",
+    "name": "The Salon Shop",
+    "opening_hours": "Mo-Su 08:00-17:00",
+    "shop": "cosmetics"
+  }
+},
+{
+  "type": "node",
+  "id": 14275709163,
+  "lat": -7.2451452,
+  "lon": 112.7434459,
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "65",
+    "addr:postcode": "60161",
+    "addr:province": "Jawa Timur",
+    "addr:street": "Jalan Semut Baru",
+    "addr:unit": "B10",
+    "air_conditioning": "yes",
+    "name": "PT. UNIKARGO INDOTAMA TIMUR",
+    "office": "company",
+    "opening_hours": "Mo-Fr 08:00-17:00",
+    "phone": "+62 31 99093788",
+    "website": "https://unikargo.co.id"
+  }
+},
+{
+  "type": "way",
+  "id": 35927711,
+  "bounds": {
+    "minlat": -7.2514197,
+    "minlon": 112.7481411,
+    "maxlat": -7.2510996,
+    "maxlon": 112.7486006
+  },
+  "nodes": [
+    420035692,
+    420035693,
+    3265978040,
+    3265977970,
+    3265977983,
+    420035694,
+    420035695,
+    420035696,
+    420035697,
+    3265978064,
+    3265978008,
+    420035692
+  ],
+  "geometry": [
+    { "lat": -7.2512709, "lon": 112.7481517 },
+    { "lat": -7.2514197, "lon": 112.7481411 },
+    { "lat": -7.2514173, "lon": 112.7482966 },
+    { "lat": -7.2513677, "lon": 112.7483258 },
+    { "lat": -7.2512757, "lon": 112.7484292 },
+    { "lat": -7.2512855, "lon": 112.7485833 },
+    { "lat": -7.2511131, "lon": 112.7486006 },
+    { "lat": -7.2510996, "lon": 112.7484068 },
+    { "lat": -7.2511698, "lon": 112.7484116 },
+    { "lat": -7.2513007, "lon": 112.7483281 },
+    { "lat": -7.2512609, "lon": 112.7483064 },
+    { "lat": -7.2512709, "lon": 112.7481517 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Twin Towers",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 35972445,
+  "bounds": {
+    "minlat": -7.2459116,
+    "minlon": 112.7333660,
+    "maxlat": -7.2446936,
+    "maxlon": 112.7356387
+  },
+  "nodes": [
+    420458294,
+    4416132302,
+    4416132303,
+    420458295,
+    420458296,
+    420458297,
+    420458298,
+    4416132298,
+    4416132299,
+    4615537148,
+    4615537149,
+    4615537150,
+    4615537151,
+    4416132300,
+    4416132301,
+    420458299,
+    4519848031,
+    4416132295,
+    4519848030,
+    4416132296,
+    420458300,
+    4519848039,
+    420458301,
+    420458302,
+    420458309,
+    420458311,
+    420458294
+  ],
+  "geometry": [
+    { "lat": -7.2456911, "lon": 112.7333660 },
+    { "lat": -7.2457172, "lon": 112.7334012 },
+    { "lat": -7.2457304, "lon": 112.7334636 },
+    { "lat": -7.2457368, "lon": 112.7335283 },
+    { "lat": -7.2459116, "lon": 112.7339617 },
+    { "lat": -7.2453012, "lon": 112.7353931 },
+    { "lat": -7.2451680, "lon": 112.7355455 },
+    { "lat": -7.2450348, "lon": 112.7355308 },
+    { "lat": -7.2449724, "lon": 112.7355492 },
+    { "lat": -7.2449404, "lon": 112.7356065 },
+    { "lat": -7.2449058, "lon": 112.7356279 },
+    { "lat": -7.2448552, "lon": 112.7356387 },
+    { "lat": -7.2447781, "lon": 112.7356306 },
+    { "lat": -7.2447302, "lon": 112.7356012 },
+    { "lat": -7.2447180, "lon": 112.7355107 },
+    { "lat": -7.2447594, "lon": 112.7354081 },
+    { "lat": -7.2447096, "lon": 112.7350504 },
+    { "lat": -7.2446936, "lon": 112.7349582 },
+    { "lat": -7.2447042, "lon": 112.7348788 },
+    { "lat": -7.2447610, "lon": 112.7347388 },
+    { "lat": -7.2448216, "lon": 112.7347668 },
+    { "lat": -7.2451007, "lon": 112.7340660 },
+    { "lat": -7.2450282, "lon": 112.7340273 },
+    { "lat": -7.2451073, "lon": 112.7338345 },
+    { "lat": -7.2453134, "lon": 112.7336285 },
+    { "lat": -7.2455989, "lon": 112.7333778 },
+    { "lat": -7.2456911, "lon": 112.7333660 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Pasar Turi",
+    "shop": "mall"
+  }
+},
+{
+  "type": "way",
+  "id": 36977874,
+  "bounds": {
+    "minlat": -7.2487649,
+    "minlon": 112.7493603,
+    "maxlat": -7.2478022,
+    "maxlon": 112.7499111
+  },
+  "nodes": [
+    429981580,
+    429981581,
+    429981582,
+    429981583,
+    4452752511,
+    429981584,
+    4452752525,
+    429981580
+  ],
+  "geometry": [
+    { "lat": -7.2486958, "lon": 112.7493603 },
+    { "lat": -7.2487649, "lon": 112.7496888 },
+    { "lat": -7.2478892, "lon": 112.7499111 },
+    { "lat": -7.2478022, "lon": 112.7496026 },
+    { "lat": -7.2479822, "lon": 112.7495518 },
+    { "lat": -7.2481535, "lon": 112.7495011 },
+    { "lat": -7.2484176, "lon": 112.7494331 },
+    { "lat": -7.2486958, "lon": 112.7493603 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kalianyar",
+    "amenity": "school",
+    "name": "SMP Negeri 37 Surabaya",
+    "operator:type": "government",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 155883810,
+  "bounds": {
+    "minlat": -7.2558551,
+    "minlon": 112.7317898,
+    "maxlat": -7.2539572,
+    "maxlon": 112.7339666
+  },
+  "nodes": [
+    1682370234,
+    7703924184,
+    7703924183,
+    412683617,
+    7703924182,
+    1682370284,
+    7703924181,
+    412683616,
+    7703924180,
+    7703924179,
+    7703938087,
+    412683615,
+    7703938088,
+    412683614,
+    7703938089,
+    412683613,
+    412683611,
+    412683610,
+    412683609,
+    7703938090,
+    412683608,
+    1682370340,
+    7703938091,
+    7703938092,
+    7703938093,
+    1682370314,
+    1682370149,
+    1682369946,
+    7703938094,
+    1682369763,
+    1682369910,
+    1682369978,
+    7703924177,
+    4519926373,
+    7703924178,
+    1682370111,
+    1682370178,
+    7703938086,
+    7703938085,
+    1682370234
+  ],
+  "geometry": [
+    { "lat": -7.2548688, "lon": 112.7336594 },
+    { "lat": -7.2549598, "lon": 112.7336982 },
+    { "lat": -7.2550536, "lon": 112.7337523 },
+    { "lat": -7.2550980, "lon": 112.7337861 },
+    { "lat": -7.2551444, "lon": 112.7338323 },
+    { "lat": -7.2552156, "lon": 112.7339282 },
+    { "lat": -7.2552416, "lon": 112.7339491 },
+    { "lat": -7.2552654, "lon": 112.7339624 },
+    { "lat": -7.2552902, "lon": 112.7339666 },
+    { "lat": -7.2553129, "lon": 112.7339661 },
+    { "lat": -7.2556650, "lon": 112.7339278 },
+    { "lat": -7.2557168, "lon": 112.7339384 },
+    { "lat": -7.2557674, "lon": 112.7339299 },
+    { "lat": -7.2558086, "lon": 112.7339065 },
+    { "lat": -7.2558392, "lon": 112.7338724 },
+    { "lat": -7.2558540, "lon": 112.7338320 },
+    { "lat": -7.2558551, "lon": 112.7337905 },
+    { "lat": -7.2558445, "lon": 112.7337458 },
+    { "lat": -7.2558230, "lon": 112.7337049 },
+    { "lat": -7.2557981, "lon": 112.7333828 },
+    { "lat": -7.2555668, "lon": 112.7333956 },
+    { "lat": -7.2555626, "lon": 112.7332582 },
+    { "lat": -7.2555510, "lon": 112.7332114 },
+    { "lat": -7.2555246, "lon": 112.7331805 },
+    { "lat": -7.2554855, "lon": 112.7331507 },
+    { "lat": -7.2554391, "lon": 112.7331412 },
+    { "lat": -7.2548570, "lon": 112.7331825 },
+    { "lat": -7.2544446, "lon": 112.7318554 },
+    { "lat": -7.2543608, "lon": 112.7317898 },
+    { "lat": -7.2539572, "lon": 112.7318948 },
+    { "lat": -7.2544456, "lon": 112.7334465 },
+    { "lat": -7.2545118, "lon": 112.7335527 },
+    { "lat": -7.2545643, "lon": 112.7335969 },
+    { "lat": -7.2546169, "lon": 112.7336331 },
+    { "lat": -7.2546575, "lon": 112.7336445 },
+    { "lat": -7.2547040, "lon": 112.7336486 },
+    { "lat": -7.2547696, "lon": 112.7336425 },
+    { "lat": -7.2547989, "lon": 112.7336408 },
+    { "lat": -7.2548330, "lon": 112.7336468 },
+    { "lat": -7.2548688, "lon": 112.7336594 }
+  ],
+  "tags": {
+    "building": "supermarket",
+    "layer": "1",
+    "name": "BG Junction",
+    "shop": "mall",
+    "wikidata": "Q4835571"
+  }
+},
+{
+  "type": "way",
+  "id": 155883814,
+  "bounds": {
+    "minlat": -7.2469781,
+    "minlon": 112.7390304,
+    "maxlat": -7.2463423,
+    "maxlon": 112.7397808
+  },
+  "nodes": [
+    1682366979,
+    1682366863,
+    1682367309,
+    4416132317,
+    4416132316,
+    4416132315,
+    4416132314,
+    4416132313,
+    4416132312,
+    1682367378,
+    1682367283,
+    1682367297,
+    1682367134,
+    1682367123,
+    1682366979
+  ],
+  "geometry": [
+    { "lat": -7.2464362, "lon": 112.7390867 },
+    { "lat": -7.2463423, "lon": 112.7396839 },
+    { "lat": -7.2469491, "lon": 112.7397808 },
+    { "lat": -7.2469781, "lon": 112.7395963 },
+    { "lat": -7.2469528, "lon": 112.7395922 },
+    { "lat": -7.2469640, "lon": 112.7395212 },
+    { "lat": -7.2469320, "lon": 112.7395161 },
+    { "lat": -7.2469434, "lon": 112.7394435 },
+    { "lat": -7.2469109, "lon": 112.7394383 },
+    { "lat": -7.2469544, "lon": 112.7391616 },
+    { "lat": -7.2468291, "lon": 112.7391416 },
+    { "lat": -7.2468403, "lon": 112.7390705 },
+    { "lat": -7.2465893, "lon": 112.7390304 },
+    { "lat": -7.2465770, "lon": 112.7391092 },
+    { "lat": -7.2464362, "lon": 112.7390867 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Pahlawan",
+    "admin_level": "4",
+    "backup_generator": "yes",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": ">500",
+    "name": "Kantor Badan Perencanaan dan Pembangunan Daerah",
+    "name:id": "Kantor Badan Perencanaan dan Pembangunan Daerah",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 155883986,
+  "bounds": {
+    "minlat": -7.2493024,
+    "minlon": 112.7337875,
+    "maxlat": -7.2486180,
+    "maxlon": 112.7342034
+  },
+  "nodes": [
+    1682367601,
+    1682367669,
+    14169840400,
+    1682367924,
+    1682367904,
+    1682367601
+  ],
+  "geometry": [
+    { "lat": -7.2486180, "lon": 112.7339598 },
+    { "lat": -7.2486849, "lon": 112.7342034 },
+    { "lat": -7.2487499, "lon": 112.7341852 },
+    { "lat": -7.2493024, "lon": 112.7340309 },
+    { "lat": -7.2492355, "lon": 112.7337875 },
+    { "lat": -7.2486180, "lon": 112.7339598 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:district": "Bubutan",
+    "addr:housenumber": "7-15",
+    "addr:province": "Jawa Timur",
+    "addr:street": "Jalan Pengenal",
+    "air_conditioning": "yes",
+    "building": "yes",
+    "building:levels": "8",
+    "name": "PT Gudang Garam",
+    "office": "company",
+    "start_date": "1987-01-24"
+  }
+},
+{
+  "type": "way",
+  "id": 155884130,
+  "bounds": {
+    "minlat": -7.2460762,
+    "minlon": 112.7366181,
+    "maxlat": -7.2456526,
+    "maxlon": 112.7369166
+  },
+  "nodes": [
+    1682366299,
+    1682366305,
+    1682366561,
+    1682366517,
+    1682366299
+  ],
+  "geometry": [
+    { "lat": -7.2456526, "lon": 112.7367022 },
+    { "lat": -7.2456997, "lon": 112.7369166 },
+    { "lat": -7.2460762, "lon": 112.7368324 },
+    { "lat": -7.2460291, "lon": 112.7366181 },
+    { "lat": -7.2456526, "lon": 112.7367022 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Bubutan",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "building": "bank",
+    "building:floor": "ceramics",
+    "building:levels": "5",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": ">500",
+    "name": "Bank Commonwealth",
+    "name:en": "Bank Commonwealth",
+    "name:id": "Bank Commonwealth",
+    "name:ms": "Bank Commonwealth"
+  }
+},
+{
+  "type": "way",
+  "id": 155884275,
+  "bounds": {
+    "minlat": -7.2446748,
+    "minlon": 112.7373798,
+    "maxlat": -7.2436427,
+    "maxlon": 112.7381057
+  },
+  "nodes": [
+    1682365401,
+    1682365372,
+    1682365851,
+    3265872462,
+    3265872357,
+    3265872358,
+    3265872465,
+    1682365855,
+    1682365627,
+    1682365668,
+    1682365401
+  ],
+  "geometry": [
+    { "lat": -7.2437428, "lon": 112.7373798 },
+    { "lat": -7.2436427, "lon": 112.7379449 },
+    { "lat": -7.2445360, "lon": 112.7381057 },
+    { "lat": -7.2445449, "lon": 112.7380551 },
+    { "lat": -7.2446122, "lon": 112.7380672 },
+    { "lat": -7.2446748, "lon": 112.7377135 },
+    { "lat": -7.2445928, "lon": 112.7376987 },
+    { "lat": -7.2445996, "lon": 112.7376603 },
+    { "lat": -7.2440206, "lon": 112.7375561 },
+    { "lat": -7.2440422, "lon": 112.7374337 },
+    { "lat": -7.2437428, "lon": 112.7373798 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:city": "Surabaya",
+    "addr:full": "Jalan Pahlawan No. 174",
+    "addr:postcode": "60174",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": ">500",
+    "name": "Bank Indonesia"
+  }
+},
+{
+  "type": "way",
+  "id": 320091322,
+  "bounds": {
+    "minlat": -7.2470016,
+    "minlon": 112.7319842,
+    "maxlat": -7.2459389,
+    "maxlon": 112.7332540
+  },
+  "nodes": [
+    3265888372,
+    3265888391,
+    3265888367,
+    3265888361,
+    3265888387,
+    3265888382,
+    3265888384,
+    3265888385,
+    3265888369,
+    3265888368,
+    3265888366,
+    3265888379,
+    11075097137,
+    270613548,
+    4223028733,
+    12364780582,
+    4223030273,
+    3265888395,
+    3265888374,
+    3265888383,
+    4223028719,
+    3265888378,
+    3265888389,
+    3265888388,
+    3265888370,
+    3265888386,
+    3265888390,
+    3265888381,
+    417251525,
+    3265888365,
+    3265888392,
+    3265888362,
+    3265888363,
+    3265888375,
+    3265888394,
+    3265888364,
+    3265888372
+  ],
+  "geometry": [
+    { "lat": -7.2461630, "lon": 112.7321156 },
+    { "lat": -7.2461816, "lon": 112.7320593 },
+    { "lat": -7.2462162, "lon": 112.7320217 },
+    { "lat": -7.2462774, "lon": 112.7319842 },
+    { "lat": -7.2463279, "lon": 112.7319895 },
+    { "lat": -7.2463758, "lon": 112.7320056 },
+    { "lat": -7.2464131, "lon": 112.7320378 },
+    { "lat": -7.2464317, "lon": 112.7321156 },
+    { "lat": -7.2464276, "lon": 112.7321306 },
+    { "lat": -7.2464584, "lon": 112.7320979 },
+    { "lat": -7.2465834, "lon": 112.7322175 },
+    { "lat": -7.2465754, "lon": 112.7322363 },
+    { "lat": -7.2467493, "lon": 112.7323774 },
+    { "lat": -7.2468048, "lon": 112.7324262 },
+    { "lat": -7.2468741, "lon": 112.7324873 },
+    { "lat": -7.2469046, "lon": 112.7325131 },
+    { "lat": -7.2470016, "lon": 112.7325964 },
+    { "lat": -7.2465259, "lon": 112.7331871 },
+    { "lat": -7.2465009, "lon": 112.7331670 },
+    { "lat": -7.2464623, "lon": 112.7332423 },
+    { "lat": -7.2464245, "lon": 112.7332540 },
+    { "lat": -7.2463623, "lon": 112.7332471 },
+    { "lat": -7.2463120, "lon": 112.7332314 },
+    { "lat": -7.2462774, "lon": 112.7331965 },
+    { "lat": -7.2462481, "lon": 112.7331509 },
+    { "lat": -7.2462455, "lon": 112.7330866 },
+    { "lat": -7.2461843, "lon": 112.7329954 },
+    { "lat": -7.2460842, "lon": 112.7326815 },
+    { "lat": -7.2460614, "lon": 112.7326057 },
+    { "lat": -7.2460343, "lon": 112.7325113 },
+    { "lat": -7.2459951, "lon": 112.7323692 },
+    { "lat": -7.2459767, "lon": 112.7322980 },
+    { "lat": -7.2459389, "lon": 112.7322657 },
+    { "lat": -7.2459633, "lon": 112.7322366 },
+    { "lat": -7.2459792, "lon": 112.7322502 },
+    { "lat": -7.2461218, "lon": 112.7320804 },
+    { "lat": -7.2461630, "lon": 112.7321156 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "1",
+    "addr:postcode": "60172",
+    "addr:street": "Jalan Raya Dupak",
+    "alt_name": "Pusat Grosir Surabaya",
+    "building": "retail",
+    "name": "Pasar Grosir Surabaya",
+    "shop": "mall"
+  }
+},
+{
+  "type": "way",
+  "id": 359209637,
+  "bounds": {
+    "minlat": -7.2452462,
+    "minlon": 112.7366752,
+    "maxlat": -7.2451186,
+    "maxlon": 112.7367748
+  },
+  "nodes": [
+    4552096760,
+    3639627243,
+    3639627244,
+    3639627241,
+    4552096760
+  ],
+  "geometry": [
+    { "lat": -7.2451186, "lon": 112.7367107 },
+    { "lat": -7.2452252, "lon": 112.7366752 },
+    { "lat": -7.2452462, "lon": 112.7367394 },
+    { "lat": -7.2451396, "lon": 112.7367748 },
+    { "lat": -7.2451186, "lon": 112.7367107 }
+  ],
+  "tags": {
+    "addr:housenumber": "25A",
+    "addr:postcode": "60174",
+    "addr:street": "Jalan Pasar Turi",
+    "brand": "Polygon",
+    "building": "yes",
+    "name": "Aneka",
+    "phone": "+62313521918",
+    "service:bicycle:repair": "yes",
+    "service:bicycle:retail": "yes",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "way",
+  "id": 359209641,
+  "bounds": {
+    "minlat": -7.2490604,
+    "minlon": 112.7492270,
+    "maxlat": -7.2488911,
+    "maxlon": 112.7493075
+  },
+  "nodes": [
+    3639627249,
+    3639627250,
+    3639627254,
+    3639627253,
+    3639627252,
+    3639627251,
+    3639627249
+  ],
+  "geometry": [
+    { "lat": -7.2488911, "lon": 112.7492427 },
+    { "lat": -7.2488930, "lon": 112.7493075 },
+    { "lat": -7.2490604, "lon": 112.7492781 },
+    { "lat": -7.2490545, "lon": 112.7492349 },
+    { "lat": -7.2489767, "lon": 112.7492486 },
+    { "lat": -7.2489689, "lon": 112.7492270 },
+    { "lat": -7.2488911, "lon": 112.7492427 }
+  ],
+  "tags": {
+    "addr:housenumber": "19A",
+    "addr:postcode": "60273",
+    "addr:street": "Jalan Kalianyar",
+    "brand": "Polygon",
+    "building": "yes",
+    "name": "Rejoagung",
+    "phone": "+62315317061",
+    "service:bicycle:repair": "yes",
+    "service:bicycle:retail": "yes",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "way",
+  "id": 421834551,
+  "bounds": {
+    "minlat": -7.2449334,
+    "minlon": 112.7387180,
+    "maxlat": -7.2446243,
+    "maxlon": 112.7389412
+  },
+  "nodes": [
+    4215694647,
+    4215694648,
+    4215694649,
+    4215694650,
+    4215694647
+  ],
+  "geometry": [
+    { "lat": -7.2446541, "lon": 112.7387180 },
+    { "lat": -7.2449334, "lon": 112.7387660 },
+    { "lat": -7.2449038, "lon": 112.7389412 },
+    { "lat": -7.2446243, "lon": 112.7388943 },
+    { "lat": -7.2446541, "lon": 112.7387180 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "name": "PELNI",
+    "office": "company"
+  }
+},
+{
+  "type": "way",
+  "id": 421834554,
+  "bounds": {
+    "minlat": -7.2444733,
+    "minlon": 112.7385185,
+    "maxlat": -7.2441623,
+    "maxlon": 112.7390420
+  },
+  "nodes": [
+    4215694659,
+    4215694660,
+    4215694661,
+    4215694662,
+    4215694659
+  ],
+  "geometry": [
+    { "lat": -7.2442404, "lon": 112.7385185 },
+    { "lat": -7.2441623, "lon": 112.7390039 },
+    { "lat": -7.2443952, "lon": 112.7390420 },
+    { "lat": -7.2444733, "lon": 112.7385565 },
+    { "lat": -7.2442404, "lon": 112.7385185 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "116",
+    "addr:street": "Jalan Pahlawan",
+    "admin_level": "4",
+    "building": "government_office",
+    "name": "Badan Penanaman Modal Jawa Timur",
+    "office": "government",
+    "website": "http://p2t.jatimprov.go.id/"
+  }
+},
+{
+  "type": "way",
+  "id": 442719846,
+  "bounds": {
+    "minlat": -7.2465721,
+    "minlon": 112.7397565,
+    "maxlat": -7.2461541,
+    "maxlon": 112.7401823
+  },
+  "nodes": [
+    4403849271,
+    4403849269,
+    4403849270,
+    4403849272,
+    4403849271
+  ],
+  "geometry": [
+    { "lat": -7.2464151, "lon": 112.7397565 },
+    { "lat": -7.2461541, "lon": 112.7399087 },
+    { "lat": -7.2463111, "lon": 112.7401823 },
+    { "lat": -7.2465721, "lon": 112.7400301 },
+    { "lat": -7.2464151, "lon": 112.7397565 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Pahlawan",
+    "amenity": "place_of_worship",
+    "backup_generator": "yes",
+    "building": "mosque",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "250-500",
+    "name": "Masjid Baitul Hamdi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 447609554,
+  "bounds": {
+    "minlat": -7.2446320,
+    "minlon": 112.7517848,
+    "maxlat": -7.2443726,
+    "maxlon": 112.7521282
+  },
+  "nodes": [
+    4446966566,
+    4446966594,
+    4446966637,
+    4446966649,
+    4446966590,
+    4446966566
+  ],
+  "geometry": [
+    { "lat": -7.2443726, "lon": 112.7518197 },
+    { "lat": -7.2444577, "lon": 112.7517848 },
+    { "lat": -7.2445734, "lon": 112.7519028 },
+    { "lat": -7.2446320, "lon": 112.7520799 },
+    { "lat": -7.2444471, "lon": 112.7521282 },
+    { "lat": -7.2443726, "lon": 112.7518197 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "name": "Gereja Bethel Indonesia",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 447610413,
+  "bounds": {
+    "minlat": -7.2440903,
+    "minlon": 112.7518462,
+    "maxlat": -7.2438771,
+    "maxlon": 112.7520524
+  },
+  "nodes": [
+    4446972042,
+    4446972055,
+    4446972056,
+    4446972049,
+    4446972042
+  ],
+  "geometry": [
+    { "lat": -7.2438771, "lon": 112.7519054 },
+    { "lat": -7.2440367, "lon": 112.7518462 },
+    { "lat": -7.2440903, "lon": 112.7519932 },
+    { "lat": -7.2439308, "lon": 112.7520524 },
+    { "lat": -7.2438771, "lon": 112.7519054 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kapasari",
+    "amenity": "pharmacy",
+    "building": "yes",
+    "healthcare": "pharmacy",
+    "name": "Apotek Djati"
+  }
+},
+{
+  "type": "way",
+  "id": 447610436,
+  "bounds": {
+    "minlat": -7.2438803,
+    "minlon": 112.7514661,
+    "maxlat": -7.2436832,
+    "maxlon": 112.7517133
+  },
+  "nodes": [
+    4446972036,
+    4446972040,
+    4446972043,
+    4446972034,
+    4446972026,
+    4446972033,
+    4446972036
+  ],
+  "geometry": [
+    { "lat": -7.2438054, "lon": 112.7515925 },
+    { "lat": -7.2438461, "lon": 112.7515772 },
+    { "lat": -7.2438803, "lon": 112.7516696 },
+    { "lat": -7.2437642, "lon": 112.7517133 },
+    { "lat": -7.2436832, "lon": 112.7514944 },
+    { "lat": -7.2437586, "lon": 112.7514661 },
+    { "lat": -7.2438054, "lon": 112.7515925 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kapasari",
+    "amenity": "bank",
+    "backup_generator": "no",
+    "brand": "BCA",
+    "brand:wikidata": "Q806626",
+    "brand:wikipedia": "id:Bank Central Asia",
+    "building": "bank",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "BCA",
+    "official_name": "Bank Central Asia"
+  }
+},
+{
+  "type": "way",
+  "id": 447612175,
+  "bounds": {
+    "minlat": -7.2447547,
+    "minlon": 112.7499195,
+    "maxlat": -7.2444215,
+    "maxlon": 112.7501520
+  },
+  "nodes": [
+    4446978233,
+    4446978235,
+    4446978238,
+    4446978237,
+    4446978236,
+    4446978234,
+    4446978233
+  ],
+  "geometry": [
+    { "lat": -7.2444215, "lon": 112.7500068 },
+    { "lat": -7.2446838, "lon": 112.7499195 },
+    { "lat": -7.2447547, "lon": 112.7501359 },
+    { "lat": -7.2447089, "lon": 112.7501511 },
+    { "lat": -7.2446856, "lon": 112.7500799 },
+    { "lat": -7.2444690, "lon": 112.7501520 },
+    { "lat": -7.2444215, "lon": 112.7500068 }
+  ],
+  "tags": {
+    "addr:full": "jalan gembong ii 42",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Al-Falah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 447612717,
+  "bounds": {
+    "minlat": -7.2444535,
+    "minlon": 112.7475891,
+    "maxlat": -7.2441396,
+    "maxlon": 112.7478654
+  },
+  "nodes": [
+    4446987995,
+    4446987996,
+    4446987998,
+    4446987997,
+    4446987995
+  ],
+  "geometry": [
+    { "lat": -7.2441396, "lon": 112.7476652 },
+    { "lat": -7.2441984, "lon": 112.7478654 },
+    { "lat": -7.2444535, "lon": 112.7477892 },
+    { "lat": -7.2443947, "lon": 112.7475891 },
+    { "lat": -7.2441396, "lon": 112.7476652 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "No.66",
+    "addr:postcode": "60141",
+    "addr:street": "Jalan Gembong",
+    "building": "yes",
+    "name": "CitiHub Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 447617012,
+  "bounds": {
+    "minlat": -7.2458661,
+    "minlon": 112.7471290,
+    "maxlat": -7.2457724,
+    "maxlon": 112.7472631
+  },
+  "nodes": [
+    4447015134,
+    4447015139,
+    4447015140,
+    4447015136,
+    4447015134
+  ],
+  "geometry": [
+    { "lat": -7.2457724, "lon": 112.7472350 },
+    { "lat": -7.2458528, "lon": 112.7472631 },
+    { "lat": -7.2458661, "lon": 112.7471485 },
+    { "lat": -7.2457976, "lon": 112.7471290 },
+    { "lat": -7.2457724, "lon": 112.7472350 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Pengampon",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "brand": "BNI",
+    "brand:wikidata": "Q2882611",
+    "brand:wikipedia": "id:Bank Negara Indonesia",
+    "building": "bank",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": "<50",
+    "name": "BNI",
+    "official_name": "Bank Negara Indonesia",
+    "official_name:en": "State Bank of Indonesia",
+    "official_name:id": "Bank Negara Indonesia"
+  }
+},
+{
+  "type": "way",
+  "id": 447617034,
+  "bounds": {
+    "minlat": -7.2456961,
+    "minlon": 112.7477480,
+    "maxlat": -7.2453262,
+    "maxlon": 112.7483810
+  },
+  "nodes": [
+    4447015120,
+    4447015122,
+    4447015129,
+    4447015131,
+    4447015128,
+    4447015132,
+    4447015123,
+    4447015121,
+    4447015120
+  ],
+  "geometry": [
+    { "lat": -7.2453262, "lon": 112.7477856 },
+    { "lat": -7.2453821, "lon": 112.7477480 },
+    { "lat": -7.2456349, "lon": 112.7478097 },
+    { "lat": -7.2456801, "lon": 112.7479385 },
+    { "lat": -7.2456242, "lon": 112.7479626 },
+    { "lat": -7.2456961, "lon": 112.7483274 },
+    { "lat": -7.2454566, "lon": 112.7483810 },
+    { "lat": -7.2453688, "lon": 112.7480216 },
+    { "lat": -7.2453262, "lon": 112.7477856 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Pecindilan",
+    "building": "yes",
+    "name": "PT. Srikandi Diamond Indah Motor",
+    "shop": "car"
+  }
+},
+{
+  "type": "way",
+  "id": 447634932,
+  "bounds": {
+    "minlat": -7.2510653,
+    "minlon": 112.7499722,
+    "maxlat": -7.2504660,
+    "maxlon": 112.7506508
+  },
+  "nodes": [
+    4447186072,
+    4447186083,
+    4447186088,
+    4447186125,
+    4447186124,
+    4447186116,
+    4447186076,
+    4447186071,
+    4447186072
+  ],
+  "geometry": [
+    { "lat": -7.2504683, "lon": 112.7500886 },
+    { "lat": -7.2506010, "lon": 112.7505905 },
+    { "lat": -7.2506183, "lon": 112.7506508 },
+    { "lat": -7.2510653, "lon": 112.7505972 },
+    { "lat": -7.2510487, "lon": 112.7504691 },
+    { "lat": -7.2509083, "lon": 112.7499722 },
+    { "lat": -7.2505491, "lon": 112.7500151 },
+    { "lat": -7.2504660, "lon": 112.7500812 },
+    { "lat": -7.2504683, "lon": 112.7500886 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kusuma Bangsa",
+    "amenity": "school",
+    "name": "SD Negeri Kapasari VIII",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 447634957,
+  "bounds": {
+    "minlat": -7.2491915,
+    "minlon": 112.7512321,
+    "maxlat": -7.2490474,
+    "maxlon": 112.7513782
+  },
+  "nodes": [
+    4447185547,
+    4447185570,
+    4447185572,
+    4447185990,
+    4447185991,
+    4447185994,
+    4447185998,
+    4447185549,
+    4447185547
+  ],
+  "geometry": [
+    { "lat": -7.2490474, "lon": 112.7512713 },
+    { "lat": -7.2491196, "lon": 112.7512562 },
+    { "lat": -7.2491163, "lon": 112.7512403 },
+    { "lat": -7.2491552, "lon": 112.7512321 },
+    { "lat": -7.2491586, "lon": 112.7512487 },
+    { "lat": -7.2491696, "lon": 112.7512463 },
+    { "lat": -7.2491915, "lon": 112.7513526 },
+    { "lat": -7.2490695, "lon": 112.7513782 },
+    { "lat": -7.2490474, "lon": 112.7512713 }
+  ],
+  "tags": {
+    "addr:full": "jalan ngaglik",
+    "amenity": "clinic",
+    "building": "clinic",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "healthcare": "clinic",
+    "name": "Klinik Waridho Walidain",
+    "operator:type": "community"
+  }
+},
+{
+  "type": "way",
+  "id": 447643352,
+  "bounds": {
+    "minlat": -7.2489775,
+    "minlon": 112.7476376,
+    "maxlat": -7.2487261,
+    "maxlon": 112.7478002
+  },
+  "nodes": [
+    4447264643,
+    4447264648,
+    4447264677,
+    4447264675,
+    4447264708,
+    4447264690,
+    4447264660,
+    4447264654,
+    4447264643
+  ],
+  "geometry": [
+    { "lat": -7.2487261, "lon": 112.7476934 },
+    { "lat": -7.2487604, "lon": 112.7478002 },
+    { "lat": -7.2489047, "lon": 112.7477539 },
+    { "lat": -7.2489017, "lon": 112.7477445 },
+    { "lat": -7.2489775, "lon": 112.7477202 },
+    { "lat": -7.2489515, "lon": 112.7476376 },
+    { "lat": -7.2488047, "lon": 112.7476846 },
+    { "lat": -7.2487995, "lon": 112.7476699 },
+    { "lat": -7.2487261, "lon": 112.7476934 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kalianyar",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "church",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Gereja Bala Keselamatan",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 448069234,
+  "bounds": {
+    "minlat": -7.2512400,
+    "minlon": 112.7499539,
+    "maxlat": -7.2510838,
+    "maxlon": 112.7502472
+  },
+  "nodes": [
+    4451212844,
+    4451212840,
+    4451212841,
+    4451212845,
+    4451212844
+  ],
+  "geometry": [
+    { "lat": -7.2512121, "lon": 112.7499539 },
+    { "lat": -7.2510838, "lon": 112.7499669 },
+    { "lat": -7.2511117, "lon": 112.7502472 },
+    { "lat": -7.2512400, "lon": 112.7502342 },
+    { "lat": -7.2512121, "lon": 112.7499539 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kusuma Bangsa",
+    "amenity": "bank",
+    "branch": "Kusuma Bangsa",
+    "brand": "BRI",
+    "brand:wikidata": "Q623042",
+    "building": "bank",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "5",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": "100-250",
+    "name": "BRI",
+    "official_name": "Bank Rakyat Indonesia"
+  }
+},
+{
+  "type": "way",
+  "id": 448069251,
+  "bounds": {
+    "minlat": -7.2513811,
+    "minlon": 112.7507097,
+    "maxlat": -7.2511654,
+    "maxlon": 112.7509485
+  },
+  "nodes": [
+    4451212847,
+    4451212848,
+    4451212842,
+    4451212843,
+    4451212853,
+    10005766640,
+    4451212851,
+    4451212847
+  ],
+  "geometry": [
+    { "lat": -7.2512673, "lon": 112.7507144 },
+    { "lat": -7.2512735, "lon": 112.7508542 },
+    { "lat": -7.2511654, "lon": 112.7508609 },
+    { "lat": -7.2511708, "lon": 112.7509485 },
+    { "lat": -7.2513811, "lon": 112.7509353 },
+    { "lat": -7.2513802, "lon": 112.7509154 },
+    { "lat": -7.2513710, "lon": 112.7507097 },
+    { "lat": -7.2512673, "lon": 112.7507144 }
+  ],
+  "tags": {
+    "amenity": "school",
+    "building": "yes",
+    "name": "SD Negeri Kapasari V - 296"
+  }
+},
+{
+  "type": "way",
+  "id": 448069848,
+  "bounds": {
+    "minlat": -7.2500060,
+    "minlon": 112.7463678,
+    "maxlat": -7.2497240,
+    "maxlon": 112.7466494
+  },
+  "nodes": [
+    4451217074,
+    4451217075,
+    4451217077,
+    4451217076,
+    4451217072,
+    4451217071,
+    4451217073,
+    4451217074
+  ],
+  "geometry": [
+    { "lat": -7.2499182, "lon": 112.7463852 },
+    { "lat": -7.2499355, "lon": 112.7463852 },
+    { "lat": -7.2500060, "lon": 112.7465515 },
+    { "lat": -7.2499927, "lon": 112.7465904 },
+    { "lat": -7.2498131, "lon": 112.7466494 },
+    { "lat": -7.2497240, "lon": 112.7464335 },
+    { "lat": -7.2499022, "lon": 112.7463678 },
+    { "lat": -7.2499182, "lon": 112.7463852 }
+  ],
+  "tags": {
+    "addr:full": "jalan kalisari ii 23",
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "4",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Vihara Dana Maitreya",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "way",
+  "id": 448071196,
+  "bounds": {
+    "minlat": -7.2481410,
+    "minlon": 112.7462062,
+    "maxlat": -7.2480692,
+    "maxlon": 112.7462639
+  },
+  "nodes": [
+    4451221556,
+    4451221576,
+    4451221579,
+    4451221559,
+    4451221552,
+    4451221556
+  ],
+  "geometry": [
+    { "lat": -7.2480728, "lon": 112.7462153 },
+    { "lat": -7.2481350, "lon": 112.7462062 },
+    { "lat": -7.2481410, "lon": 112.7462528 },
+    { "lat": -7.2480811, "lon": 112.7462639 },
+    { "lat": -7.2480692, "lon": 112.7462458 },
+    { "lat": -7.2480728, "lon": 112.7462153 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Toko Obat Ban Seng Tong",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "way",
+  "id": 448077525,
+  "bounds": {
+    "minlat": -7.2551134,
+    "minlon": 112.7514645,
+    "maxlat": -7.2549418,
+    "maxlon": 112.7515624
+  },
+  "nodes": [
+    4451269933,
+    4451269934,
+    4451270064,
+    4451270063,
+    4451269933
+  ],
+  "geometry": [
+    { "lat": -7.2549418, "lon": 112.7514645 },
+    { "lat": -7.2549418, "lon": 112.7515624 },
+    { "lat": -7.2551134, "lon": 112.7515624 },
+    { "lat": -7.2551134, "lon": 112.7514645 },
+    { "lat": -7.2549418, "lon": 112.7514645 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Mu'allimin Jalan Ambengan Batu Tengah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448077587,
+  "bounds": {
+    "minlat": -7.2551440,
+    "minlon": 112.7503553,
+    "maxlat": -7.2549299,
+    "maxlon": 112.7506143
+  },
+  "nodes": [
+    4451269974,
+    4451269921,
+    4451270007,
+    4451270037,
+    4451269974
+  ],
+  "geometry": [
+    { "lat": -7.2549758, "lon": 112.7503553 },
+    { "lat": -7.2549299, "lon": 112.7505716 },
+    { "lat": -7.2550774, "lon": 112.7506143 },
+    { "lat": -7.2551440, "lon": 112.7503879 },
+    { "lat": -7.2549758, "lon": 112.7503553 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Kusuma Bangsa",
+    "amenity": "bank",
+    "backup_generator": "no",
+    "brand": "Bank Mandiri",
+    "brand:wikidata": "Q806639",
+    "brand:wikipedia": "en:Bank Mandiri",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "100-250",
+    "name": "Bank Mandiri"
+  }
+},
+{
+  "type": "way",
+  "id": 448077640,
+  "bounds": {
+    "minlat": -7.2537633,
+    "minlon": 112.7501174,
+    "maxlat": -7.2536282,
+    "maxlon": 112.7503347
+  },
+  "nodes": [
+    4451263838,
+    4451263835,
+    4451263844,
+    4451263849,
+    4451263846,
+    4451263854,
+    4451263829,
+    4451263820,
+    4451263838
+  ],
+  "geometry": [
+    { "lat": -7.2537060, "lon": 112.7502737 },
+    { "lat": -7.2536944, "lon": 112.7503254 },
+    { "lat": -7.2537350, "lon": 112.7503347 },
+    { "lat": -7.2537503, "lon": 112.7502661 },
+    { "lat": -7.2537361, "lon": 112.7502629 },
+    { "lat": -7.2537633, "lon": 112.7501411 },
+    { "lat": -7.2536592, "lon": 112.7501174 },
+    { "lat": -7.2536282, "lon": 112.7502560 },
+    { "lat": -7.2537060, "lon": 112.7502737 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Kusuma Bangsa",
+    "amenity": "bank",
+    "backup_generator": "no",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "100-250",
+    "name": "Amar Bank"
+  }
+},
+{
+  "type": "way",
+  "id": 448087885,
+  "bounds": {
+    "minlat": -7.2532755,
+    "minlon": 112.7500260,
+    "maxlat": -7.2515407,
+    "maxlon": 112.7512115
+  },
+  "nodes": [
+    4451366879,
+    4451366884,
+    4451366886,
+    4451370490,
+    4451370491,
+    4452684053,
+    4451370508,
+    4452684054,
+    4451370527,
+    4451370528,
+    4451370562,
+    4451370563,
+    4451370566,
+    4451370571,
+    4451370580,
+    4451370581,
+    4451370564,
+    4451370559,
+    4451370545,
+    4451370544,
+    4451370535,
+    4451370534,
+    4451370516,
+    4451370512,
+    4451370506,
+    4451370501,
+    4451370492,
+    4451370493,
+    4451366885,
+    4451366882,
+    4451366877,
+    4451366876,
+    4451366880,
+    4451366879
+  ],
+  "geometry": [
+    { "lat": -7.2515885, "lon": 112.7502647 },
+    { "lat": -7.2516790, "lon": 112.7502566 },
+    { "lat": -7.2516870, "lon": 112.7501762 },
+    { "lat": -7.2518387, "lon": 112.7501681 },
+    { "lat": -7.2518540, "lon": 112.7500481 },
+    { "lat": -7.2521044, "lon": 112.7500485 },
+    { "lat": -7.2524020, "lon": 112.7500408 },
+    { "lat": -7.2525773, "lon": 112.7500364 },
+    { "lat": -7.2527839, "lon": 112.7500260 },
+    { "lat": -7.2527885, "lon": 112.7500581 },
+    { "lat": -7.2530466, "lon": 112.7500716 },
+    { "lat": -7.2530573, "lon": 112.7502969 },
+    { "lat": -7.2531238, "lon": 112.7501359 },
+    { "lat": -7.2531983, "lon": 112.7501198 },
+    { "lat": -7.2532622, "lon": 112.7501520 },
+    { "lat": -7.2532755, "lon": 112.7502379 },
+    { "lat": -7.2530706, "lon": 112.7511900 },
+    { "lat": -7.2529668, "lon": 112.7512035 },
+    { "lat": -7.2529030, "lon": 112.7511391 },
+    { "lat": -7.2528897, "lon": 112.7510962 },
+    { "lat": -7.2528285, "lon": 112.7510962 },
+    { "lat": -7.2528152, "lon": 112.7511686 },
+    { "lat": -7.2526715, "lon": 112.7511632 },
+    { "lat": -7.2526023, "lon": 112.7512088 },
+    { "lat": -7.2524240, "lon": 112.7512115 },
+    { "lat": -7.2522085, "lon": 112.7512088 },
+    { "lat": -7.2518520, "lon": 112.7512115 },
+    { "lat": -7.2518546, "lon": 112.7511579 },
+    { "lat": -7.2516817, "lon": 112.7511605 },
+    { "lat": -7.2516072, "lon": 112.7511310 },
+    { "lat": -7.2515486, "lon": 112.7510801 },
+    { "lat": -7.2515407, "lon": 112.7506697 },
+    { "lat": -7.2515965, "lon": 112.7506616 },
+    { "lat": -7.2515885, "lon": 112.7502647 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Hi Tech Mall",
+    "shop": "mall"
+  }
+},
+{
+  "type": "way",
+  "id": 448091996,
+  "bounds": {
+    "minlat": -7.2449853,
+    "minlon": 112.7507926,
+    "maxlat": -7.2449141,
+    "maxlon": 112.7508530
+  },
+  "nodes": [
+    4451400591,
+    4451400628,
+    4451400634,
+    4451400602,
+    4451400591
+  ],
+  "geometry": [
+    { "lat": -7.2449141, "lon": 112.7507926 },
+    { "lat": -7.2449706, "lon": 112.7507926 },
+    { "lat": -7.2449853, "lon": 112.7508530 },
+    { "lat": -7.2449234, "lon": 112.7508516 },
+    { "lat": -7.2449141, "lon": 112.7507926 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Gembong II 21",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW IV Kapasari",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 448098152,
+  "bounds": {
+    "minlat": -7.2477544,
+    "minlon": 112.7520779,
+    "maxlat": -7.2475735,
+    "maxlon": 112.7521964
+  },
+  "nodes": [
+    4451451551,
+    4451451554,
+    4451451574,
+    4451451569,
+    4451451551
+  ],
+  "geometry": [
+    { "lat": -7.2475735, "lon": 112.7521258 },
+    { "lat": -7.2475943, "lon": 112.7521964 },
+    { "lat": -7.2477544, "lon": 112.7521486 },
+    { "lat": -7.2477336, "lon": 112.7520779 },
+    { "lat": -7.2475735, "lon": 112.7521258 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kapasari III no 27",
+    "admin_level": "7",
+    "building": "village_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Kantor Kelurahan Kapasari",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 448103849,
+  "bounds": {
+    "minlat": -7.2540979,
+    "minlon": 112.7497005,
+    "maxlat": -7.2539419,
+    "maxlon": 112.7498061
+  },
+  "nodes": [
+    4451498988,
+    4451498985,
+    4451500494,
+    4451500495,
+    4451500498,
+    4451500499,
+    4451500496,
+    4451500497,
+    4451498988
+  ],
+  "geometry": [
+    { "lat": -7.2539622, "lon": 112.7497005 },
+    { "lat": -7.2539419, "lon": 112.7497809 },
+    { "lat": -7.2540405, "lon": 112.7498061 },
+    { "lat": -7.2540480, "lon": 112.7497762 },
+    { "lat": -7.2540857, "lon": 112.7497859 },
+    { "lat": -7.2540979, "lon": 112.7497373 },
+    { "lat": -7.2540602, "lon": 112.7497277 },
+    { "lat": -7.2540607, "lon": 112.7497257 },
+    { "lat": -7.2539622, "lon": 112.7497005 }
+  ],
+  "tags": {
+    "amenity": "bank",
+    "brand": "Bank Central Asia",
+    "brand:wikidata": "Q806626",
+    "brand:wikipedia": "id:Bank Central Asia",
+    "building": "bank",
+    "building:condition": "average",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Bank Central Asia",
+    "official_name": "Bank Central Asia"
+  }
+},
+{
+  "type": "way",
+  "id": 448107598,
+  "bounds": {
+    "minlat": -7.2461732,
+    "minlon": 112.7493358,
+    "maxlat": -7.2459664,
+    "maxlon": 112.7494532
+  },
+  "nodes": [
+    4451536897,
+    4451536901,
+    4451536971,
+    4451536960,
+    4451536897
+  ],
+  "geometry": [
+    { "lat": -7.2459664, "lon": 112.7493905 },
+    { "lat": -7.2459843, "lon": 112.7494532 },
+    { "lat": -7.2461732, "lon": 112.7493985 },
+    { "lat": -7.2461553, "lon": 112.7493358 },
+    { "lat": -7.2459664, "lon": 112.7493905 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Pecindilan",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW II Kapasari",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 448113778,
+  "bounds": {
+    "minlat": -7.2493700,
+    "minlon": 112.7520083,
+    "maxlat": -7.2492342,
+    "maxlon": 112.7521207
+  },
+  "nodes": [
+    4451579616,
+    4451579690,
+    4451579706,
+    4451579621,
+    4451579616
+  ],
+  "geometry": [
+    { "lat": -7.2492342, "lon": 112.7520405 },
+    { "lat": -7.2493477, "lon": 112.7520083 },
+    { "lat": -7.2493700, "lon": 112.7520885 },
+    { "lat": -7.2492566, "lon": 112.7521207 },
+    { "lat": -7.2492342, "lon": 112.7520405 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448233740,
+  "bounds": {
+    "minlat": -7.2497161,
+    "minlon": 112.7486957,
+    "maxlat": -7.2496403,
+    "maxlon": 112.7488904
+  },
+  "nodes": [
+    4452668121,
+    4452668136,
+    4452668157,
+    4452668142,
+    4452668121
+  ],
+  "geometry": [
+    { "lat": -7.2496403, "lon": 112.7487032 },
+    { "lat": -7.2496708, "lon": 112.7488904 },
+    { "lat": -7.2497161, "lon": 112.7488829 },
+    { "lat": -7.2496856, "lon": 112.7486957 },
+    { "lat": -7.2496403, "lon": 112.7487032 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kalianyar 3/22",
+    "amenity": "place_of_worship",
+    "building": "temple",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Yayasan Sahabat Sinoman Indonesia",
+    "religion": "confucian"
+  }
+},
+{
+  "type": "way",
+  "id": 448238299,
+  "bounds": {
+    "minlat": -7.2523276,
+    "minlon": 112.7438153,
+    "maxlat": -7.2522116,
+    "maxlon": 112.7439651
+  },
+  "nodes": [
+    4452703183,
+    4452703185,
+    4452703391,
+    4452703390,
+    4452703183
+  ],
+  "geometry": [
+    { "lat": -7.2522116, "lon": 112.7438339 },
+    { "lat": -7.2522385, "lon": 112.7439651 },
+    { "lat": -7.2523276, "lon": 112.7439465 },
+    { "lat": -7.2523007, "lon": 112.7438153 },
+    { "lat": -7.2522116, "lon": 112.7438339 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Mas Soenjoto No.4",
+    "admin_level": "7",
+    "building": "village_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Kantor Kelurahan Peneleh",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 448239943,
+  "bounds": {
+    "minlat": -7.2507456,
+    "minlon": 112.7442895,
+    "maxlat": -7.2505539,
+    "maxlon": 112.7445182
+  },
+  "nodes": [
+    4452712881,
+    4452712895,
+    4452712857,
+    4452712847,
+    4452712818,
+    4452712827,
+    4452712823,
+    4452712832,
+    4452712826,
+    4452712862,
+    4452712864,
+    4452712902,
+    4452712909,
+    4452712881
+  ],
+  "geometry": [
+    { "lat": -7.2506548, "lon": 112.7444177 },
+    { "lat": -7.2506807, "lon": 112.7444920 },
+    { "lat": -7.2506068, "lon": 112.7445182 },
+    { "lat": -7.2505959, "lon": 112.7444868 },
+    { "lat": -7.2505539, "lon": 112.7443665 },
+    { "lat": -7.2505681, "lon": 112.7443614 },
+    { "lat": -7.2505623, "lon": 112.7443448 },
+    { "lat": -7.2505723, "lon": 112.7443412 },
+    { "lat": -7.2505666, "lon": 112.7443250 },
+    { "lat": -7.2506191, "lon": 112.7443064 },
+    { "lat": -7.2506241, "lon": 112.7443207 },
+    { "lat": -7.2507121, "lon": 112.7442895 },
+    { "lat": -7.2507456, "lon": 112.7443855 },
+    { "lat": -7.2506548, "lon": 112.7444177 }
+  ],
+  "tags": {
+    "amenity": "bank",
+    "building": "bank"
+  }
+},
+{
+  "type": "way",
+  "id": 448240295,
+  "bounds": {
+    "minlat": -7.2495839,
+    "minlon": 112.7453267,
+    "maxlat": -7.2494606,
+    "maxlon": 112.7454316
+  },
+  "nodes": [
+    4452712092,
+    4452712122,
+    4452712114,
+    4452712153,
+    4452712159,
+    4452712174,
+    4452712178,
+    4452712086,
+    4452712084,
+    4452712092
+  ],
+  "geometry": [
+    { "lat": -7.2494677, "lon": 112.7453989 },
+    { "lat": -7.2494999, "lon": 112.7453937 },
+    { "lat": -7.2494906, "lon": 112.7453359 },
+    { "lat": -7.2495469, "lon": 112.7453267 },
+    { "lat": -7.2495537, "lon": 112.7453692 },
+    { "lat": -7.2495764, "lon": 112.7453655 },
+    { "lat": -7.2495839, "lon": 112.7454123 },
+    { "lat": -7.2494656, "lon": 112.7454316 },
+    { "lat": -7.2494606, "lon": 112.7454001 },
+    { "lat": -7.2494677, "lon": 112.7453989 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Klimbungan I",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Muhajidin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448243322,
+  "bounds": {
+    "minlat": -7.2506016,
+    "minlon": 112.7526522,
+    "maxlat": -7.2505590,
+    "maxlon": 112.7527222
+  },
+  "nodes": [
+    4452753499,
+    4452753517,
+    4452753560,
+    4452753536,
+    4452753499
+  ],
+  "geometry": [
+    { "lat": -7.2505590, "lon": 112.7526578 },
+    { "lat": -7.2505703, "lon": 112.7527222 },
+    { "lat": -7.2506016, "lon": 112.7527166 },
+    { "lat": -7.2505903, "lon": 112.7526522 },
+    { "lat": -7.2505590, "lon": 112.7526578 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Ngaglik Makam no 12",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Nurul Islam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448263985,
+  "bounds": {
+    "minlat": -7.2547155,
+    "minlon": 112.7401466,
+    "maxlat": -7.2545705,
+    "maxlon": 112.7402512
+  },
+  "nodes": [
+    4452912272,
+    4452912273,
+    4452912287,
+    4452912286,
+    4452912272
+  ],
+  "geometry": [
+    { "lat": -7.2545705, "lon": 112.7401556 },
+    { "lat": -7.2545766, "lon": 112.7402512 },
+    { "lat": -7.2547155, "lon": 112.7402421 },
+    { "lat": -7.2547094, "lon": 112.7401466 },
+    { "lat": -7.2545705, "lon": 112.7401556 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448269220,
+  "bounds": {
+    "minlat": -7.2489886,
+    "minlon": 112.7427763,
+    "maxlat": -7.2488735,
+    "maxlon": 112.7429394
+  },
+  "nodes": [
+    4452945314,
+    4452945303,
+    4452945313,
+    4452945361,
+    4452945347,
+    4452945355,
+    4452945343,
+    4452945341,
+    4452945338,
+    4452945324,
+    4452945326,
+    4452945309,
+    4452945314
+  ],
+  "geometry": [
+    { "lat": -7.2488952, "lon": 112.7428775 },
+    { "lat": -7.2488735, "lon": 112.7428846 },
+    { "lat": -7.2488911, "lon": 112.7429394 },
+    { "lat": -7.2489886, "lon": 112.7429074 },
+    { "lat": -7.2489723, "lon": 112.7428571 },
+    { "lat": -7.2489784, "lon": 112.7428551 },
+    { "lat": -7.2489633, "lon": 112.7428082 },
+    { "lat": -7.2489568, "lon": 112.7428103 },
+    { "lat": -7.2489526, "lon": 112.7427763 },
+    { "lat": -7.2489200, "lon": 112.7427804 },
+    { "lat": -7.2489249, "lon": 112.7428208 },
+    { "lat": -7.2488815, "lon": 112.7428350 },
+    { "lat": -7.2488952, "lon": 112.7428775 }
+  ],
+  "tags": {
+    "addr:full": "jalan jagalan v",
+    "amenity": "place_of_worship",
+    "building": "church",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Gereja Pantekosta Pusat Surabaya",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 449300207,
+  "bounds": {
+    "minlat": -7.2477912,
+    "minlon": 112.7529267,
+    "maxlat": -7.2476258,
+    "maxlon": 112.7529860
+  },
+  "nodes": [
+    4462735904,
+    4462735903,
+    4462735915,
+    4462735916,
+    4462735904
+  ],
+  "geometry": [
+    { "lat": -7.2476278, "lon": 112.7529267 },
+    { "lat": -7.2476258, "lon": 112.7529797 },
+    { "lat": -7.2477892, "lon": 112.7529860 },
+    { "lat": -7.2477912, "lon": 112.7529330 },
+    { "lat": -7.2476278, "lon": 112.7529267 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "amenity": "place_of_worship",
+    "building": "church",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Gereja Utusan Pantekosta",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 449621799,
+  "bounds": {
+    "minlat": -7.2539040,
+    "minlon": 112.7497412,
+    "maxlat": -7.2537296,
+    "maxlon": 112.7498568
+  },
+  "nodes": [
+    4465683709,
+    4465683707,
+    4465683712,
+    4465683713,
+    4465683709
+  ],
+  "geometry": [
+    { "lat": -7.2537489, "lon": 112.7497412 },
+    { "lat": -7.2537296, "lon": 112.7498163 },
+    { "lat": -7.2538847, "lon": 112.7498568 },
+    { "lat": -7.2539040, "lon": 112.7497817 },
+    { "lat": -7.2537489, "lon": 112.7497412 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kusuma Bangsa",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "brand": "BNI",
+    "brand:wikidata": "Q2882611",
+    "brand:wikipedia": "id:Bank Negara Indonesia",
+    "building": "bank",
+    "building:condition": "average",
+    "building:levels": "3",
+    "building:roof": "asbestos",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": "<50",
+    "name": "BNI",
+    "official_name": "Bank Negara Indonesia",
+    "official_name:en": "State Bank of Indonesia",
+    "official_name:id": "Bank Negara Indonesia"
+  }
+},
+{
+  "type": "way",
+  "id": 449621807,
+  "bounds": {
+    "minlat": -7.2520693,
+    "minlon": 112.7467207,
+    "maxlat": -7.2518357,
+    "maxlon": 112.7468709
+  },
+  "nodes": [
+    4465683377,
+    4465683382,
+    4465683689,
+    4465683387,
+    4465683377
+  ],
+  "geometry": [
+    { "lat": -7.2518357, "lon": 112.7467897 },
+    { "lat": -7.2518623, "lon": 112.7468709 },
+    { "lat": -7.2520693, "lon": 112.7468019 },
+    { "lat": -7.2520427, "lon": 112.7467207 },
+    { "lat": -7.2518357, "lon": 112.7467897 }
+  ],
+  "tags": {
+    "addr:full": "telasih",
+    "addr:street": "Jalan Gading",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Muhammad Cheng Hoo Surabaya",
+    "name:zh-Hant": "泗水鄭和清真寺",
+    "religion": "muslim",
+    "start_date": "2002",
+    "wikipedia": "id:Masjid Cheng Ho Surabaya"
+  }
+},
+{
+  "type": "way",
+  "id": 449622602,
+  "bounds": {
+    "minlat": -7.2545547,
+    "minlon": 112.7460821,
+    "maxlat": -7.2538768,
+    "maxlon": 112.7464209
+  },
+  "nodes": [
+    4465685429,
+    4465685431,
+    4465685441,
+    4465685440,
+    4465685444,
+    4465685443,
+    4465685442,
+    4465685439,
+    4465685438,
+    4465685437,
+    4465685429
+  ],
+  "geometry": [
+    { "lat": -7.2538768, "lon": 112.7461192 },
+    { "lat": -7.2539274, "lon": 112.7464209 },
+    { "lat": -7.2542969, "lon": 112.7463584 },
+    { "lat": -7.2542726, "lon": 112.7462280 },
+    { "lat": -7.2545547, "lon": 112.7461977 },
+    { "lat": -7.2545490, "lon": 112.7461086 },
+    { "lat": -7.2544988, "lon": 112.7461144 },
+    { "lat": -7.2541892, "lon": 112.7461360 },
+    { "lat": -7.2541260, "lon": 112.7461354 },
+    { "lat": -7.2541180, "lon": 112.7460821 },
+    { "lat": -7.2538768, "lon": 112.7461192 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Seruni",
+    "amenity": "school",
+    "name": "SD Negeri Ketabang",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 449622606,
+  "bounds": {
+    "minlat": -7.2535861,
+    "minlon": 112.7456860,
+    "maxlat": -7.2530078,
+    "maxlon": 112.7465943
+  },
+  "nodes": [
+    4465685418,
+    4465685419,
+    4465685423,
+    4465685424,
+    4465685427,
+    4465685428,
+    4465685426,
+    4465685425,
+    4465685422,
+    4465685421,
+    4465685420,
+    4465685418
+  ],
+  "geometry": [
+    { "lat": -7.2530078, "lon": 112.7458043 },
+    { "lat": -7.2532446, "lon": 112.7465943 },
+    { "lat": -7.2535020, "lon": 112.7465425 },
+    { "lat": -7.2535077, "lon": 112.7465348 },
+    { "lat": -7.2535629, "lon": 112.7465239 },
+    { "lat": -7.2535861, "lon": 112.7463590 },
+    { "lat": -7.2535515, "lon": 112.7461150 },
+    { "lat": -7.2535126, "lon": 112.7459889 },
+    { "lat": -7.2534855, "lon": 112.7458534 },
+    { "lat": -7.2534811, "lon": 112.7458356 },
+    { "lat": -7.2534471, "lon": 112.7456860 },
+    { "lat": -7.2530078, "lon": 112.7458043 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kamboja",
+    "amenity": "school",
+    "name": "SMK Negeri 8 Surabaya",
+    "operator:type": "government",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 449629224,
+  "bounds": {
+    "minlat": -7.2521234,
+    "minlon": 112.7392677,
+    "maxlat": -7.2520026,
+    "maxlon": 112.7393632
+  },
+  "nodes": [
+    4465760274,
+    4465760291,
+    4465760354,
+    4465760342,
+    4465760274
+  ],
+  "geometry": [
+    { "lat": -7.2520026, "lon": 112.7393086 },
+    { "lat": -7.2520250, "lon": 112.7393632 },
+    { "lat": -7.2521234, "lon": 112.7393223 },
+    { "lat": -7.2521011, "lon": 112.7392677 },
+    { "lat": -7.2520026, "lon": 112.7393086 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "jl peneleh xi 21-23",
+    "amenity": "school",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Madrasah Diniyah Aisyiyah",
+    "operator:type": "private",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 449629343,
+  "bounds": {
+    "minlat": -7.2512090,
+    "minlon": 112.7396930,
+    "maxlat": -7.2510680,
+    "maxlon": 112.7398465
+  },
+  "nodes": [
+    4465759459,
+    4465759564,
+    4465759627,
+    4465759531,
+    4465759459
+  ],
+  "geometry": [
+    { "lat": -7.2510680, "lon": 112.7397372 },
+    { "lat": -7.2511532, "lon": 112.7398465 },
+    { "lat": -7.2512090, "lon": 112.7398023 },
+    { "lat": -7.2511238, "lon": 112.7396930 },
+    { "lat": -7.2510680, "lon": 112.7397372 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "jalan pandean ii",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Al-Akbar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 449629491,
+  "bounds": {
+    "minlat": -7.2520974,
+    "minlon": 112.7400631,
+    "maxlat": -7.2519484,
+    "maxlon": 112.7402604
+  },
+  "nodes": [
+    4465760241,
+    4465760296,
+    4465760335,
+    4465760281,
+    4465760241
+  ],
+  "geometry": [
+    { "lat": -7.2519484, "lon": 112.7400967 },
+    { "lat": -7.2520345, "lon": 112.7402604 },
+    { "lat": -7.2520974, "lon": 112.7402268 },
+    { "lat": -7.2520114, "lon": 112.7400631 },
+    { "lat": -7.2519484, "lon": 112.7400967 }
+  ],
+  "tags": {
+    "addr:full": "makam peneleh 70-76",
+    "amenity": "school",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Lembaga Pendidikan Ma'Arif NU",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 449629493,
+  "bounds": {
+    "minlat": -7.2521136,
+    "minlon": 112.7407120,
+    "maxlat": -7.2520086,
+    "maxlon": 112.7408009
+  },
+  "nodes": [
+    4465760264,
+    4465760277,
+    4465760331,
+    4465760312,
+    4465760264
+  ],
+  "geometry": [
+    { "lat": -7.2520086, "lon": 112.7407519 },
+    { "lat": -7.2520323, "lon": 112.7408009 },
+    { "lat": -7.2521136, "lon": 112.7407610 },
+    { "lat": -7.2520900, "lon": 112.7407120 },
+    { "lat": -7.2520086, "lon": 112.7407519 }
+  ],
+  "tags": {
+    "addr:full": "jalan makam peneleh",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW XIII Peneleh",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 449650107,
+  "bounds": {
+    "minlat": -7.2488516,
+    "minlon": 112.7405460,
+    "maxlat": -7.2487611,
+    "maxlon": 112.7406209
+  },
+  "nodes": [
+    4465920613,
+    4465920621,
+    4465920650,
+    4465920642,
+    4465920613
+  ],
+  "geometry": [
+    { "lat": -7.2487611, "lon": 112.7405796 },
+    { "lat": -7.2487802, "lon": 112.7406209 },
+    { "lat": -7.2488516, "lon": 112.7405874 },
+    { "lat": -7.2488326, "lon": 112.7405460 },
+    { "lat": -7.2487611, "lon": 112.7405796 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Tambak Bayan Tengah",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "temple",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "250-500",
+    "name": "Vihara Buddha Maitreya Sinar Purnama",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "way",
+  "id": 449650227,
+  "bounds": {
+    "minlat": -7.2503722,
+    "minlon": 112.7388971,
+    "maxlat": -7.2503085,
+    "maxlon": 112.7389591
+  },
+  "nodes": [
+    4465921365,
+    4465921354,
+    4465921380,
+    4465921395,
+    4465921365
+  ],
+  "geometry": [
+    { "lat": -7.2503310, "lon": 112.7388971 },
+    { "lat": -7.2503085, "lon": 112.7389323 },
+    { "lat": -7.2503498, "lon": 112.7389591 },
+    { "lat": -7.2503722, "lon": 112.7389239 },
+    { "lat": -7.2503310, "lon": 112.7388971 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Tambak Bayan",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "church",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Gereja Pantekosta Jemaat Immanuel",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 449661951,
+  "bounds": {
+    "minlat": -7.2511539,
+    "minlon": 112.7368981,
+    "maxlat": -7.2509670,
+    "maxlon": 112.7371013
+  },
+  "nodes": [
+    4466017306,
+    4466017316,
+    4466017348,
+    4466017331,
+    4466017306
+  ],
+  "geometry": [
+    { "lat": -7.2509670, "lon": 112.7369470 },
+    { "lat": -7.2510242, "lon": 112.7371013 },
+    { "lat": -7.2511539, "lon": 112.7370524 },
+    { "lat": -7.2510967, "lon": 112.7368981 },
+    { "lat": -7.2509670, "lon": 112.7369470 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Pahlawan",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "BRI Pahlawan"
+  }
+},
+{
+  "type": "way",
+  "id": 449662054,
+  "bounds": {
+    "minlat": -7.2528114,
+    "minlon": 112.7376824,
+    "maxlat": -7.2526816,
+    "maxlon": 112.7377568
+  },
+  "nodes": [
+    4466017668,
+    4466017671,
+    4466017736,
+    4466017731,
+    4466017668
+  ],
+  "geometry": [
+    { "lat": -7.2526816, "lon": 112.7376913 },
+    { "lat": -7.2526862, "lon": 112.7377568 },
+    { "lat": -7.2528114, "lon": 112.7377479 },
+    { "lat": -7.2528068, "lon": 112.7376824 },
+    { "lat": -7.2526816, "lon": 112.7376913 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "jalan peneleh vi",
+    "amenity": "school",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "steel_frame",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "SD Muhammadiyah 2",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 449662088,
+  "bounds": {
+    "minlat": -7.2532741,
+    "minlon": 112.7383672,
+    "maxlat": -7.2530747,
+    "maxlon": 112.7385593
+  },
+  "nodes": [
+    4467394280,
+    4467394278,
+    4467394308,
+    4467394304,
+    4466017906,
+    4466017896,
+    4466017869,
+    4466017880,
+    4467394280
+  ],
+  "geometry": [
+    { "lat": -7.2531713, "lon": 112.7385175 },
+    { "lat": -7.2531646, "lon": 112.7385593 },
+    { "lat": -7.2532741, "lon": 112.7385313 },
+    { "lat": -7.2532633, "lon": 112.7384832 },
+    { "lat": -7.2532647, "lon": 112.7384827 },
+    { "lat": -7.2532224, "lon": 112.7383672 },
+    { "lat": -7.2530747, "lon": 112.7384222 },
+    { "lat": -7.2531170, "lon": 112.7385377 },
+    { "lat": -7.2531713, "lon": 112.7385175 }
+  ],
+  "tags": {
+    "addr:full": "jalan peneleh iv",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Peneleh",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 449662101,
+  "bounds": {
+    "minlat": -7.2528813,
+    "minlon": 112.7368936,
+    "maxlat": -7.2527505,
+    "maxlon": 112.7370255
+  },
+  "nodes": [
+    4466017714,
+    4466017737,
+    4466017769,
+    4466017779,
+    4466017757,
+    4466017725,
+    4466017711,
+    4466017705,
+    4466017714
+  ],
+  "geometry": [
+    { "lat": -7.2527741, "lon": 112.7369084 },
+    { "lat": -7.2528223, "lon": 112.7368936 },
+    { "lat": -7.2528667, "lon": 112.7369174 },
+    { "lat": -7.2528813, "lon": 112.7369659 },
+    { "lat": -7.2528577, "lon": 112.7370107 },
+    { "lat": -7.2528096, "lon": 112.7370255 },
+    { "lat": -7.2527652, "lon": 112.7370017 },
+    { "lat": -7.2527505, "lon": 112.7369532 },
+    { "lat": -7.2527741, "lon": 112.7369084 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Gemblongan 64",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "50-100",
+    "name": "Masjid Al Munir",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 449818712,
+  "bounds": {
+    "minlat": -7.2462672,
+    "minlon": 112.7442945,
+    "maxlat": -7.2461737,
+    "maxlon": 112.7444187
+  },
+  "nodes": [
+    4467459437,
+    4467459438,
+    4467459453,
+    4467459449,
+    4467459437
+  ],
+  "geometry": [
+    { "lat": -7.2461737, "lon": 112.7443003 },
+    { "lat": -7.2461816, "lon": 112.7444187 },
+    { "lat": -7.2462672, "lon": 112.7444130 },
+    { "lat": -7.2462593, "lon": 112.7442945 },
+    { "lat": -7.2461737, "lon": 112.7443003 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Semut IV",
+    "amenity": "school",
+    "backup_generator": "no",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "SD Al-Aziz",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 449818780,
+  "bounds": {
+    "minlat": -7.2463018,
+    "minlon": 112.7441474,
+    "maxlat": -7.2461448,
+    "maxlon": 112.7442432
+  },
+  "nodes": [
+    4467459431,
+    4467459433,
+    4467459465,
+    4467459462,
+    4467459431
+  ],
+  "geometry": [
+    { "lat": -7.2461448, "lon": 112.7441576 },
+    { "lat": -7.2461505, "lon": 112.7442432 },
+    { "lat": -7.2463018, "lon": 112.7442330 },
+    { "lat": -7.2462961, "lon": 112.7441474 },
+    { "lat": -7.2461448, "lon": 112.7441576 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Semut IV",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Miftahus Sholeh",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 449836035,
+  "bounds": {
+    "minlat": -7.2460521,
+    "minlon": 112.7457781,
+    "maxlat": -7.2459570,
+    "maxlon": 112.7458579
+  },
+  "nodes": [
+    4467585111,
+    4467585112,
+    4467585122,
+    4467585120,
+    4467585111
+  ],
+  "geometry": [
+    { "lat": -7.2459570, "lon": 112.7458076 },
+    { "lat": -7.2459762, "lon": 112.7458579 },
+    { "lat": -7.2460521, "lon": 112.7458284 },
+    { "lat": -7.2460329, "lon": 112.7457781 },
+    { "lat": -7.2459570, "lon": 112.7458076 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Pengampon IV 47",
+    "amenity": "school",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "SD Swasta Shanti",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 450692623,
+  "bounds": {
+    "minlat": -7.2512359,
+    "minlon": 112.7429775,
+    "maxlat": -7.2504550,
+    "maxlon": 112.7439853
+  },
+  "nodes": [
+    4476145062,
+    4476145061,
+    4476145056,
+    4476145054,
+    4476145055,
+    4476145053,
+    4476145057,
+    4476145060,
+    4476145063,
+    4476145064,
+    4476145067,
+    4476145068,
+    4476145066,
+    4476145065,
+    4476145062
+  ],
+  "geometry": [
+    { "lat": -7.2509828, "lon": 112.7429775 },
+    { "lat": -7.2508049, "lon": 112.7430381 },
+    { "lat": -7.2506050, "lon": 112.7431142 },
+    { "lat": -7.2505308, "lon": 112.7431511 },
+    { "lat": -7.2505521, "lon": 112.7431907 },
+    { "lat": -7.2504550, "lon": 112.7432370 },
+    { "lat": -7.2506146, "lon": 112.7436232 },
+    { "lat": -7.2508288, "lon": 112.7439853 },
+    { "lat": -7.2509851, "lon": 112.7439176 },
+    { "lat": -7.2509944, "lon": 112.7439390 },
+    { "lat": -7.2511960, "lon": 112.7438384 },
+    { "lat": -7.2512359, "lon": 112.7438136 },
+    { "lat": -7.2511920, "lon": 112.7435890 },
+    { "lat": -7.2511255, "lon": 112.7433483 },
+    { "lat": -7.2509828, "lon": 112.7429775 }
+  ],
+  "tags": {
+    "addr:full": "jalan undaan kulon 57-59",
+    "amenity": "school",
+    "name": "Yayasan Pendidikan Trisila",
+    "operator:type": "private",
+    "school:type_idn": "sd,smp,sma"
+  }
+},
+{
+  "type": "way",
+  "id": 450696438,
+  "bounds": {
+    "minlat": -7.2501183,
+    "minlon": 112.7427109,
+    "maxlat": -7.2500153,
+    "maxlon": 112.7428232
+  },
+  "nodes": [
+    4476168885,
+    4476168886,
+    4476168888,
+    4476168887,
+    4476168885
+  ],
+  "geometry": [
+    { "lat": -7.2500153, "lon": 112.7427456 },
+    { "lat": -7.2500646, "lon": 112.7428232 },
+    { "lat": -7.2501183, "lon": 112.7427886 },
+    { "lat": -7.2500690, "lon": 112.7427109 },
+    { "lat": -7.2500153, "lon": 112.7427456 }
+  ],
+  "tags": {
+    "addr:full": "jalan jagalan i",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Roudlotut Taaibin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 450697655,
+  "bounds": {
+    "minlat": -7.2497758,
+    "minlon": 112.7447360,
+    "maxlat": -7.2493727,
+    "maxlon": 112.7450401
+  },
+  "nodes": [
+    4476174027,
+    4476174026,
+    4476174028,
+    4476174030,
+    4476174033,
+    4476174034,
+    4476174032,
+    4476174031,
+    4476174029,
+    4476174027
+  ],
+  "geometry": [
+    { "lat": -7.2493770, "lon": 112.7448356 },
+    { "lat": -7.2493727, "lon": 112.7448835 },
+    { "lat": -7.2494788, "lon": 112.7450401 },
+    { "lat": -7.2495739, "lon": 112.7450173 },
+    { "lat": -7.2497429, "lon": 112.7449700 },
+    { "lat": -7.2497758, "lon": 112.7449599 },
+    { "lat": -7.2497123, "lon": 112.7447652 },
+    { "lat": -7.2496973, "lon": 112.7447360 },
+    { "lat": -7.2495167, "lon": 112.7447866 },
+    { "lat": -7.2493770, "lon": 112.7448356 }
+  ],
+  "tags": {
+    "addr:full": "jalan klimbungan I/15",
+    "amenity": "school",
+    "name": "SD Negeri Peneleh I",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 450697661,
+  "bounds": {
+    "minlat": -7.2465806,
+    "minlon": 112.7517348,
+    "maxlat": -7.2463519,
+    "maxlon": 112.7520338
+  },
+  "nodes": [
+    4476175014,
+    4476175020,
+    4476175026,
+    4476175023,
+    4476175014
+  ],
+  "geometry": [
+    { "lat": -7.2463519, "lon": 112.7517810 },
+    { "lat": -7.2464264, "lon": 112.7520338 },
+    { "lat": -7.2465806, "lon": 112.7519876 },
+    { "lat": -7.2465061, "lon": 112.7517348 },
+    { "lat": -7.2463519, "lon": 112.7517810 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kapasari VI",
+    "amenity": "school",
+    "name": "SMK Berdikari 2",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 450697729,
+  "bounds": {
+    "minlat": -7.2534494,
+    "minlon": 112.7379067,
+    "maxlat": -7.2534090,
+    "maxlon": 112.7379877
+  },
+  "nodes": [
+    4476176850,
+    4476176849,
+    4476176851,
+    4476176852,
+    4476176850
+  ],
+  "geometry": [
+    { "lat": -7.2534178, "lon": 112.7379067 },
+    { "lat": -7.2534090, "lon": 112.7379841 },
+    { "lat": -7.2534406, "lon": 112.7379877 },
+    { "lat": -7.2534494, "lon": 112.7379103 },
+    { "lat": -7.2534178, "lon": 112.7379067 }
+  ],
+  "tags": {
+    "addr:full": "jalan peneleh iii",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW III Peneleh",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 450719851,
+  "bounds": {
+    "minlat": -7.2478775,
+    "minlon": 112.7426237,
+    "maxlat": -7.2476392,
+    "maxlon": 112.7429359
+  },
+  "nodes": [
+    4476333476,
+    4476333597,
+    4476333618,
+    4476333601,
+    4476333476
+  ],
+  "geometry": [
+    { "lat": -7.2476392, "lon": 112.7426730 },
+    { "lat": -7.2477204, "lon": 112.7429359 },
+    { "lat": -7.2478775, "lon": 112.7428866 },
+    { "lat": -7.2477963, "lon": 112.7426237 },
+    { "lat": -7.2476392, "lon": 112.7426730 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Jagalan 131-136",
+    "amenity": "school",
+    "building": "school",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "SD-SMP-SMA Sasana Bhakti",
+    "operator:type": "private",
+    "school:type_idn": "sd,smp,sma"
+  }
+},
+{
+  "type": "way",
+  "id": 450920224,
+  "bounds": {
+    "minlat": -7.2493296,
+    "minlon": 112.7528580,
+    "maxlat": -7.2492525,
+    "maxlon": 112.7529038
+  },
+  "nodes": [
+    4478182342,
+    4478182343,
+    4478182345,
+    4478182344,
+    4478182342
+  ],
+  "geometry": [
+    { "lat": -7.2492525, "lon": 112.7528733 },
+    { "lat": -7.2492598, "lon": 112.7529038 },
+    { "lat": -7.2493296, "lon": 112.7528885 },
+    { "lat": -7.2493223, "lon": 112.7528580 },
+    { "lat": -7.2492525, "lon": 112.7528733 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Ngaglik Kuburan",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Balai RW VII Kapasari",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 450921067,
+  "bounds": {
+    "minlat": -7.2478119,
+    "minlon": 112.7505458,
+    "maxlat": -7.2477319,
+    "maxlon": 112.7506659
+  },
+  "nodes": [
+    4478189801,
+    4478189799,
+    4478189800,
+    4478189802,
+    4478189801
+  ],
+  "geometry": [
+    { "lat": -7.2477784, "lon": 112.7505458 },
+    { "lat": -7.2477319, "lon": 112.7505609 },
+    { "lat": -7.2477654, "lon": 112.7506659 },
+    { "lat": -7.2478119, "lon": 112.7506508 },
+    { "lat": -7.2477784, "lon": 112.7505458 }
+  ],
+  "tags": {
+    "addr:full": "kalisari iii",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Farma Wartah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 450921391,
+  "bounds": {
+    "minlat": -7.2500891,
+    "minlon": 112.7472547,
+    "maxlat": -7.2500544,
+    "maxlon": 112.7473363
+  },
+  "nodes": [
+    4478192655,
+    4478192656,
+    4478192658,
+    4478192657,
+    4478192655
+  ],
+  "geometry": [
+    { "lat": -7.2500544, "lon": 112.7472579 },
+    { "lat": -7.2500643, "lon": 112.7473363 },
+    { "lat": -7.2500891, "lon": 112.7473331 },
+    { "lat": -7.2500792, "lon": 112.7472547 },
+    { "lat": -7.2500544, "lon": 112.7472579 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kapsari II",
+    "admin_level": "9",
+    "building": "community_group_office",
+    "building:condition": "average",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW XI Kapasari",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 451030169,
+  "bounds": {
+    "minlat": -7.2481454,
+    "minlon": 112.7523468,
+    "maxlat": -7.2476689,
+    "maxlon": 112.7530846
+  },
+  "nodes": [
+    4478829621,
+    4478829623,
+    4478829619,
+    4478829607,
+    4478829612,
+    4478829616,
+    4478829617,
+    4478829622,
+    4478829621
+  ],
+  "geometry": [
+    { "lat": -7.2480595, "lon": 112.7529106 },
+    { "lat": -7.2481454, "lon": 112.7528932 },
+    { "lat": -7.2480150, "lon": 112.7523468 },
+    { "lat": -7.2476689, "lon": 112.7524304 },
+    { "lat": -7.2478071, "lon": 112.7529565 },
+    { "lat": -7.2479125, "lon": 112.7529323 },
+    { "lat": -7.2479551, "lon": 112.7530846 },
+    { "lat": -7.2480962, "lon": 112.7530550 },
+    { "lat": -7.2480595, "lon": 112.7529106 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Ngaglik 27-29",
+    "amenity": "school",
+    "name": "SMA Negeri 7 Surabaya",
+    "operator:type": "government",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 451030170,
+  "bounds": {
+    "minlat": -7.2497311,
+    "minlon": 112.7472851,
+    "maxlat": -7.2490998,
+    "maxlon": 112.7478072
+  },
+  "nodes": [
+    4478829631,
+    4478829629,
+    4478829628,
+    4478829632,
+    4478829633,
+    4478829634,
+    4478829636,
+    4478829631
+  ],
+  "geometry": [
+    { "lat": -7.2491733, "lon": 112.7478072 },
+    { "lat": -7.2491384, "lon": 112.7476171 },
+    { "lat": -7.2490998, "lon": 112.7473787 },
+    { "lat": -7.2492172, "lon": 112.7473589 },
+    { "lat": -7.2493865, "lon": 112.7473304 },
+    { "lat": -7.2496523, "lon": 112.7472851 },
+    { "lat": -7.2497311, "lon": 112.7477140 },
+    { "lat": -7.2491733, "lon": 112.7478072 }
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "SMA Kristen Petra 3",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 451030171,
+  "bounds": {
+    "minlat": -7.2497657,
+    "minlon": 112.7477362,
+    "maxlat": -7.2487250,
+    "maxlon": 112.7483679
+  },
+  "nodes": [
+    4478829635,
+    4478829637,
+    4478829626,
+    4478829625,
+    4478829624,
+    4478829627,
+    4478829630,
+    4478829635
+  ],
+  "geometry": [
+    { "lat": -7.2497058, "lon": 112.7477362 },
+    { "lat": -7.2497657, "lon": 112.7481962 },
+    { "lat": -7.2489874, "lon": 112.7483384 },
+    { "lat": -7.2488118, "lon": 112.7483679 },
+    { "lat": -7.2487250, "lon": 112.7478934 },
+    { "lat": -7.2490882, "lon": 112.7478137 },
+    { "lat": -7.2491640, "lon": 112.7478217 },
+    { "lat": -7.2497058, "lon": 112.7477362 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kalianyar",
+    "amenity": "school",
+    "name": "KB-TK-SD Kristen Petra 7",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 451030172,
+  "bounds": {
+    "minlat": -7.2474069,
+    "minlon": 112.7495928,
+    "maxlat": -7.2468359,
+    "maxlon": 112.7501891
+  },
+  "nodes": [
+    4478829604,
+    4478829599,
+    4478829598,
+    4478829597,
+    4478829596,
+    4478829600,
+    4478829601,
+    4478829602,
+    4478829604
+  ],
+  "geometry": [
+    { "lat": -7.2474069, "lon": 112.7500723 },
+    { "lat": -7.2469839, "lon": 112.7501891 },
+    { "lat": -7.2469004, "lon": 112.7498776 },
+    { "lat": -7.2468751, "lon": 112.7498857 },
+    { "lat": -7.2468359, "lon": 112.7497609 },
+    { "lat": -7.2471705, "lon": 112.7496395 },
+    { "lat": -7.2471746, "lon": 112.7496226 },
+    { "lat": -7.2472674, "lon": 112.7495928 },
+    { "lat": -7.2474069, "lon": 112.7500723 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Pecindilan 2",
+    "amenity": "school",
+    "name": "SD Negeri Kapasari I",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 451030173,
+  "bounds": {
+    "minlat": -7.2480485,
+    "minlon": 112.7495552,
+    "maxlat": -7.2473803,
+    "maxlon": 112.7507176
+  },
+  "nodes": [
+    4478829620,
+    4478829606,
+    4478829605,
+    4478829603,
+    4478829609,
+    4478829608,
+    4478829611,
+    4478829614,
+    4478829618,
+    4478829620
+  ],
+  "geometry": [
+    { "lat": -7.2480485, "lon": 112.7506009 },
+    { "lat": -7.2476653, "lon": 112.7507176 },
+    { "lat": -7.2474834, "lon": 112.7501198 },
+    { "lat": -7.2473803, "lon": 112.7497650 },
+    { "lat": -7.2476949, "lon": 112.7496604 },
+    { "lat": -7.2476730, "lon": 112.7495847 },
+    { "lat": -7.2477614, "lon": 112.7495552 },
+    { "lat": -7.2478506, "lon": 112.7498824 },
+    { "lat": -7.2479697, "lon": 112.7503136 },
+    { "lat": -7.2480485, "lon": 112.7506009 }
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "SMK Farmasi Surabaya",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 451486454,
+  "bounds": {
+    "minlat": -7.2524332,
+    "minlon": 112.7407040,
+    "maxlat": -7.2521545,
+    "maxlon": 112.7409641
+  },
+  "nodes": [
+    4483210464,
+    4483210466,
+    4483210469,
+    4483210468,
+    4483210467,
+    4483210465,
+    4483210464
+  ],
+  "geometry": [
+    { "lat": -7.2521545, "lon": 112.7407663 },
+    { "lat": -7.2522550, "lon": 112.7409641 },
+    { "lat": -7.2524332, "lon": 112.7408689 },
+    { "lat": -7.2523390, "lon": 112.7407040 },
+    { "lat": -7.2522694, "lon": 112.7407437 },
+    { "lat": -7.2522513, "lon": 112.7407097 },
+    { "lat": -7.2521545, "lon": 112.7407663 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Makam Peneleh",
+    "amenity": "clinic",
+    "healthcare": "clinic",
+    "name": "Puskesmas Peneleh",
+    "operator": "Ministry of Health",
+    "operator:en": "Ministry of Health",
+    "operator:id": "Kementerian Kesehatan",
+    "operator:type": "government",
+    "operator:wikidata": "Q12490745"
+  }
+},
+{
+  "type": "way",
+  "id": 451487428,
+  "bounds": {
+    "minlat": -7.2527662,
+    "minlon": 112.7391023,
+    "maxlat": -7.2524446,
+    "maxlon": 112.7392566
+  },
+  "nodes": [
+    4483219303,
+    4483219305,
+    4483219307,
+    4483219308,
+    4483219306,
+    4483219304,
+    4483219303
+  ],
+  "geometry": [
+    { "lat": -7.2524446, "lon": 112.7391781 },
+    { "lat": -7.2525556, "lon": 112.7391546 },
+    { "lat": -7.2527442, "lon": 112.7391023 },
+    { "lat": -7.2527662, "lon": 112.7391751 },
+    { "lat": -7.2525600, "lon": 112.7392385 },
+    { "lat": -7.2524599, "lon": 112.7392566 },
+    { "lat": -7.2524446, "lon": 112.7391781 }
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "SMP PGRI Surabaya",
+    "operator:type": "private",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 451511744,
+  "bounds": {
+    "minlat": -7.2435865,
+    "minlon": 112.7335989,
+    "maxlat": -7.2432775,
+    "maxlon": 112.7339160
+  },
+  "nodes": [
+    4483411995,
+    4483411990,
+    4483411998,
+    4483412004,
+    4483412012,
+    4483412011,
+    4483411995
+  ],
+  "geometry": [
+    { "lat": -7.2432775, "lon": 112.7336865 },
+    { "lat": -7.2433492, "lon": 112.7339160 },
+    { "lat": -7.2434718, "lon": 112.7338771 },
+    { "lat": -7.2434329, "lon": 112.7337524 },
+    { "lat": -7.2435865, "lon": 112.7337036 },
+    { "lat": -7.2435537, "lon": 112.7335989 },
+    { "lat": -7.2432775, "lon": 112.7336865 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kemayoran Baru No. 1",
+    "backup_generator": "no",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": ">500",
+    "government": "prosecutor",
+    "name": "Kantor Kejaksaan Negeri Tanjung Perak",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 452207036,
+  "bounds": {
+    "minlat": -7.2480797,
+    "minlon": 112.7444820,
+    "maxlat": -7.2477365,
+    "maxlon": 112.7446456
+  },
+  "nodes": [
+    4489966836,
+    4489966837,
+    4489966840,
+    4489966842,
+    4489966844,
+    4489966843,
+    4489966838,
+    4489966836
+  ],
+  "geometry": [
+    { "lat": -7.2477365, "lon": 112.7444981 },
+    { "lat": -7.2477565, "lon": 112.7446456 },
+    { "lat": -7.2479061, "lon": 112.7446195 },
+    { "lat": -7.2479913, "lon": 112.7446041 },
+    { "lat": -7.2480797, "lon": 112.7445927 },
+    { "lat": -7.2480671, "lon": 112.7444820 },
+    { "lat": -7.2478556, "lon": 112.7444907 },
+    { "lat": -7.2477365, "lon": 112.7444981 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Kelenteng Pak Kik Bio - Hian Thian Siang Tee",
+    "name:en": "Pak Kik Bio - Hian Thian Siang Tee",
+    "name:id": "Kelenteng Pak Kik Bio - Hian Thian Siang Tee",
+    "name:zh": "北极庙 玄天上帝",
+    "name:zh-Hans": "北极庙 玄天上帝",
+    "name:zh-Hant": "北極廟 玄天上帝",
+    "religion": "taoist"
+  }
+},
+{
+  "type": "way",
+  "id": 453934417,
+  "bounds": {
+    "minlat": -7.2453995,
+    "minlon": 112.7416323,
+    "maxlat": -7.2452790,
+    "maxlon": 112.7417235
+  },
+  "nodes": [
+    4505926911,
+    4505926910,
+    4505926948,
+    4505926957,
+    4505926911
+  ],
+  "geometry": [
+    { "lat": -7.2452937, "lon": 112.7416323 },
+    { "lat": -7.2452790, "lon": 112.7417000 },
+    { "lat": -7.2453847, "lon": 112.7417235 },
+    { "lat": -7.2453995, "lon": 112.7416558 },
+    { "lat": -7.2452937, "lon": 112.7416323 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Johar Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 453938111,
+  "bounds": {
+    "minlat": -7.2467767,
+    "minlon": 112.7360810,
+    "maxlat": -7.2461960,
+    "maxlon": 112.7369216
+  },
+  "nodes": [
+    4505952908,
+    4505952910,
+    4505952909,
+    4505952904,
+    4624634605,
+    4624634606,
+    4505952901,
+    4505952908
+  ],
+  "geometry": [
+    { "lat": -7.2466338, "lon": 112.7360810 },
+    { "lat": -7.2467767, "lon": 112.7367197 },
+    { "lat": -7.2467035, "lon": 112.7368530 },
+    { "lat": -7.2463809, "lon": 112.7369216 },
+    { "lat": -7.2463115, "lon": 112.7366028 },
+    { "lat": -7.2462929, "lon": 112.7366062 },
+    { "lat": -7.2461960, "lon": 112.7361742 },
+    { "lat": -7.2466338, "lon": 112.7360810 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Tembaan",
+    "amenity": "school",
+    "name": "SD - SMP Katolik Stella Maris",
+    "operator:type": "private",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 453938172,
+  "bounds": {
+    "minlat": -7.2477887,
+    "minlon": 112.7372141,
+    "maxlat": -7.2476032,
+    "maxlon": 112.7373455
+  },
+  "nodes": [
+    4505953137,
+    4505953067,
+    4505953077,
+    4553430665,
+    4553430668,
+    4553430679,
+    4505953137
+  ],
+  "geometry": [
+    { "lat": -7.2477631, "lon": 112.7372141 },
+    { "lat": -7.2476032, "lon": 112.7372488 },
+    { "lat": -7.2476224, "lon": 112.7373388 },
+    { "lat": -7.2477319, "lon": 112.7373150 },
+    { "lat": -7.2477384, "lon": 112.7373455 },
+    { "lat": -7.2477887, "lon": 112.7373346 },
+    { "lat": -7.2477631, "lon": 112.7372141 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kawatan VI",
+    "amenity": "school",
+    "backup_generator": "no",
+    "building": "school",
+    "building:condition": "poor",
+    "building:floor": "tekhel",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "SD & TK Halimah",
+    "operator:type": "private",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 453938208,
+  "bounds": {
+    "minlat": -7.2478002,
+    "minlon": 112.7373931,
+    "maxlat": -7.2476039,
+    "maxlon": 112.7375350
+  },
+  "nodes": [
+    4505953068,
+    4505953070,
+    4514745281,
+    4505953089,
+    4505953159,
+    4505953146,
+    4505953068
+  ],
+  "geometry": [
+    { "lat": -7.2476039, "lon": 112.7374216 },
+    { "lat": -7.2476122, "lon": 112.7374740 },
+    { "lat": -7.2476286, "lon": 112.7374714 },
+    { "lat": -7.2476386, "lon": 112.7375350 },
+    { "lat": -7.2478002, "lon": 112.7375090 },
+    { "lat": -7.2477820, "lon": 112.7373931 },
+    { "lat": -7.2476039, "lon": 112.7374216 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Kawatan VI",
+    "amenity": "school",
+    "backup_generator": "no",
+    "building": "school",
+    "building:condition": "good",
+    "building:floor": "tekhel",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "SMP Wachid Hasyim",
+    "name:etymology:wikidata": "Q981398",
+    "name:etymology:wikipedia": "id:Abdul Wahid Hasyim",
+    "operator:type": "private",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 454193758,
+  "bounds": {
+    "minlat": -7.2508139,
+    "minlon": 112.7348054,
+    "maxlat": -7.2506057,
+    "maxlon": 112.7349950
+  },
+  "nodes": [
+    4507895525,
+    4507895532,
+    4507895542,
+    4507895541,
+    4507895525
+  ],
+  "geometry": [
+    { "lat": -7.2506057, "lon": 112.7348546 },
+    { "lat": -7.2506463, "lon": 112.7349950 },
+    { "lat": -7.2508139, "lon": 112.7349458 },
+    { "lat": -7.2507733, "lon": 112.7348054 },
+    { "lat": -7.2506057, "lon": 112.7348546 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan BuButan Kulon",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Darul Ulum",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454193763,
+  "bounds": {
+    "minlat": -7.2504065,
+    "minlon": 112.7360995,
+    "maxlat": -7.2502515,
+    "maxlon": 112.7362038
+  },
+  "nodes": [
+    4507895438,
+    4507895445,
+    4507895490,
+    4507895484,
+    4507895438
+  ],
+  "geometry": [
+    { "lat": -7.2502515, "lon": 112.7361396 },
+    { "lat": -7.2502700, "lon": 112.7362038 },
+    { "lat": -7.2504065, "lon": 112.7361637 },
+    { "lat": -7.2503879, "lon": 112.7360995 },
+    { "lat": -7.2502515, "lon": 112.7361396 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Bubutan V No. 19",
+    "admin_level": "7",
+    "backup_generator": "no",
+    "building": "village_office",
+    "building:condition": "good",
+    "building:floor": "tekhel",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Kantor Kelurahan Alun Alun Contong",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 454197297,
+  "bounds": {
+    "minlat": -7.2514378,
+    "minlon": 112.7329269,
+    "maxlat": -7.2512127,
+    "maxlon": 112.7331296
+  },
+  "nodes": [
+    4507916943,
+    4507916950,
+    4507916978,
+    4507916972,
+    4507916943
+  ],
+  "geometry": [
+    { "lat": -7.2512127, "lon": 112.7329822 },
+    { "lat": -7.2512572, "lon": 112.7331296 },
+    { "lat": -7.2514378, "lon": 112.7330743 },
+    { "lat": -7.2513933, "lon": 112.7329269 },
+    { "lat": -7.2512127, "lon": 112.7329822 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Koblen",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Mu'tamar Said",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454197352,
+  "bounds": {
+    "minlat": -7.2517338,
+    "minlon": 112.7330854,
+    "maxlat": -7.2514838,
+    "maxlon": 112.7332548
+  },
+  "nodes": [
+    4507916987,
+    4507917491,
+    8312158923,
+    4507917535,
+    8312158925,
+    8312158924,
+    4507917526,
+    8312158922,
+    4507916987
+  ],
+  "geometry": [
+    { "lat": -7.2514838, "lon": 112.7331679 },
+    { "lat": -7.2515144, "lon": 112.7332548 },
+    { "lat": -7.2516298, "lon": 112.7332134 },
+    { "lat": -7.2517003, "lon": 112.7331881 },
+    { "lat": -7.2516898, "lon": 112.7331584 },
+    { "lat": -7.2517338, "lon": 112.7331426 },
+    { "lat": -7.2517137, "lon": 112.7330854 },
+    { "lat": -7.2515995, "lon": 112.7331264 },
+    { "lat": -7.2514838, "lon": 112.7331679 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Koblen No. 7",
+    "admin_level": "9",
+    "backup_generator": "no",
+    "building": "community_group_office",
+    "building:condition": "poor",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW XI",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 454204116,
+  "bounds": {
+    "minlat": -7.2482964,
+    "minlon": 112.7339600,
+    "maxlat": -7.2480279,
+    "maxlon": 112.7341432
+  },
+  "nodes": [
+    4507965514,
+    4507965529,
+    4507965526,
+    4507965513,
+    4507965514
+  ],
+  "geometry": [
+    { "lat": -7.2480503, "lon": 112.7341432 },
+    { "lat": -7.2482964, "lon": 112.7341043 },
+    { "lat": -7.2482740, "lon": 112.7339600 },
+    { "lat": -7.2480279, "lon": 112.7339989 },
+    { "lat": -7.2480503, "lon": 112.7341432 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Penghela No 42",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "church",
+    "building:condition": "good",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "250-500",
+    "name": "GKT Nazareth",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 454990543,
+  "bounds": {
+    "minlat": -7.2468364,
+    "minlon": 112.7409678,
+    "maxlat": -7.2466752,
+    "maxlon": 112.7411836
+  },
+  "nodes": [
+    4514665540,
+    4514665541,
+    4514665548,
+    4514665547,
+    4514665540
+  ],
+  "geometry": [
+    { "lat": -7.2466752, "lon": 112.7409811 },
+    { "lat": -7.2466938, "lon": 112.7411836 },
+    { "lat": -7.2468364, "lon": 112.7411703 },
+    { "lat": -7.2468178, "lon": 112.7409678 },
+    { "lat": -7.2466752, "lon": 112.7409811 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Sulung Sekolahan No 2",
+    "amenity": "place_of_worship",
+    "backup_generator": "yes",
+    "building": "church",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "5",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "250-500",
+    "name": "Gereja Kristen Indonesia Sulung",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 454990546,
+  "bounds": {
+    "minlat": -7.2461073,
+    "minlon": 112.7401398,
+    "maxlat": -7.2456559,
+    "maxlon": 112.7406140
+  },
+  "nodes": [
+    4514665524,
+    4674174051,
+    4674174052,
+    4674174050,
+    4514665525,
+    4514665533,
+    4674174049,
+    4674174048,
+    4514665532,
+    4514665524
+  ],
+  "geometry": [
+    { "lat": -7.2457183, "lon": 112.7401398 },
+    { "lat": -7.2457137, "lon": 112.7403481 },
+    { "lat": -7.2456616, "lon": 112.7403469 },
+    { "lat": -7.2456559, "lon": 112.7406039 },
+    { "lat": -7.2457133, "lon": 112.7406052 },
+    { "lat": -7.2461015, "lon": 112.7406140 },
+    { "lat": -7.2461073, "lon": 112.7403522 },
+    { "lat": -7.2460529, "lon": 112.7403509 },
+    { "lat": -7.2460574, "lon": 112.7401475 },
+    { "lat": -7.2457183, "lon": 112.7401398 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Pahlawan",
+    "admin_level": "4",
+    "backup_generator": "yes",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "8",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": ">500",
+    "name": "Kantor Sekretariat Daerah Provinsi Jawa Timur",
+    "office": "government",
+    "start_date": "1982-12-11"
+  }
+},
+{
+  "type": "way",
+  "id": 454990547,
+  "bounds": {
+    "minlat": -7.2506249,
+    "minlon": 112.7365850,
+    "maxlat": -7.2504350,
+    "maxlon": 112.7367752
+  },
+  "nodes": [
+    4514665555,
+    4514665556,
+    4514665558,
+    4514665557,
+    4514665555
+  ],
+  "geometry": [
+    { "lat": -7.2504350, "lon": 112.7366451 },
+    { "lat": -7.2504935, "lon": 112.7367752 },
+    { "lat": -7.2506249, "lon": 112.7367151 },
+    { "lat": -7.2505664, "lon": 112.7365850 },
+    { "lat": -7.2504350, "lon": 112.7366451 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Bubutan V",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "250-500",
+    "name": "Masjid Asy Syakur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454990548,
+  "bounds": {
+    "minlat": -7.2467948,
+    "minlon": 112.7404764,
+    "maxlat": -7.2466353,
+    "maxlon": 112.7407410
+  },
+  "nodes": [
+    4514665538,
+    4514665539,
+    4514665543,
+    4514665542,
+    4514665538
+  ],
+  "geometry": [
+    { "lat": -7.2466353, "lon": 112.7404848 },
+    { "lat": -7.2466499, "lon": 112.7407410 },
+    { "lat": -7.2467948, "lon": 112.7407326 },
+    { "lat": -7.2467802, "lon": 112.7404764 },
+    { "lat": -7.2466353, "lon": 112.7404848 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Sulung Sekolahan",
+    "amenity": "school",
+    "backup_generator": "no",
+    "building": "school",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "name": "SD Negeri Alun Alun Contong I",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 454990549,
+  "bounds": {
+    "minlat": -7.2473175,
+    "minlon": 112.7416681,
+    "maxlat": -7.2469043,
+    "maxlon": 112.7419860
+  },
+  "nodes": [
+    4514665552,
+    4514665550,
+    4514665551,
+    4514665553,
+    4514665552
+  ],
+  "geometry": [
+    { "lat": -7.2472635, "lon": 112.7416681 },
+    { "lat": -7.2469043, "lon": 112.7417526 },
+    { "lat": -7.2469583, "lon": 112.7419860 },
+    { "lat": -7.2473175, "lon": 112.7419015 },
+    { "lat": -7.2472635, "lon": 112.7416681 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "temple",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "4",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": ">500",
+    "name": "Vihara Mahavira Graha",
+    "religion": "buddhist"
+  }
+},
+{
+  "type": "way",
+  "id": 454990550,
+  "bounds": {
+    "minlat": -7.2459305,
+    "minlon": 112.7423049,
+    "maxlat": -7.2456035,
+    "maxlon": 112.7427435
+  },
+  "nodes": [
+    4514665522,
+    4514665526,
+    4514665531,
+    4514665523,
+    4514665522
+  ],
+  "geometry": [
+    { "lat": -7.2456035, "lon": 112.7423244 },
+    { "lat": -7.2458759, "lon": 112.7423049 },
+    { "lat": -7.2459305, "lon": 112.7426949 },
+    { "lat": -7.2456307, "lon": 112.7427435 },
+    { "lat": -7.2456035, "lon": 112.7423244 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Sulung No. 41-47",
+    "amenity": "school",
+    "name": "SMK YPPI",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 455003050,
+  "bounds": {
+    "minlat": -7.2466620,
+    "minlon": 112.7407485,
+    "maxlat": -7.2465920,
+    "maxlon": 112.7408003
+  },
+  "nodes": [
+    4514745276,
+    4514745277,
+    4514745279,
+    4514745278,
+    4514745276
+  ],
+  "geometry": [
+    { "lat": -7.2465920, "lon": 112.7407494 },
+    { "lat": -7.2465927, "lon": 112.7408003 },
+    { "lat": -7.2466620, "lon": 112.7407994 },
+    { "lat": -7.2466613, "lon": 112.7407485 },
+    { "lat": -7.2465920, "lon": 112.7407494 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Sulung Sekolahan",
+    "admin_level": "9",
+    "backup_generator": "no",
+    "building": "community_group_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Balai RW I Sulung",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 455003052,
+  "bounds": {
+    "minlat": -7.2496935,
+    "minlon": 112.7371718,
+    "maxlat": -7.2494015,
+    "maxlon": 112.7374647
+  },
+  "nodes": [
+    4514745288,
+    4514745789,
+    4514745793,
+    4514745794,
+    4514745287,
+    4514745286,
+    4514745285,
+    4514745288
+  ],
+  "geometry": [
+    { "lat": -7.2495515, "lon": 112.7371718 },
+    { "lat": -7.2495938, "lon": 112.7372997 },
+    { "lat": -7.2496501, "lon": 112.7372808 },
+    { "lat": -7.2496935, "lon": 112.7374120 },
+    { "lat": -7.2495366, "lon": 112.7374647 },
+    { "lat": -7.2494707, "lon": 112.7374314 },
+    { "lat": -7.2494015, "lon": 112.7372222 },
+    { "lat": -7.2495515, "lon": 112.7371718 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Pahlawan",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "brand": "BRI",
+    "brand:wikidata": "Q623042",
+    "brand:wikipedia": "id:Bank Rakyat Indonesia",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "250-500",
+    "name": "BRI",
+    "official_name": "Bank Rakyat Indonesia",
+    "official_name:en": "People's Bank of Indonesia",
+    "official_name:id": "Bank Rakyat Indonesia"
+  }
+},
+{
+  "type": "way",
+  "id": 455003053,
+  "bounds": {
+    "minlat": -7.2525539,
+    "minlon": 112.7358294,
+    "maxlat": -7.2524173,
+    "maxlon": 112.7360659
+  },
+  "nodes": [
+    4514745821,
+    4514745822,
+    4514745826,
+    4514745825,
+    4514745821
+  ],
+  "geometry": [
+    { "lat": -7.2524173, "lon": 112.7358500 },
+    { "lat": -7.2524685, "lon": 112.7360659 },
+    { "lat": -7.2525539, "lon": 112.7360453 },
+    { "lat": -7.2525027, "lon": 112.7358294 },
+    { "lat": -7.2524173, "lon": 112.7358500 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Baliwerti No. 115",
+    "amenity": "bank",
+    "backup_generator": "yes",
+    "brand": "Bank Mandiri",
+    "brand:wikidata": "Q806639",
+    "brand:wikipedia": "en:Bank Mandiri",
+    "building": "bank",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Bank Mandiri"
+  }
+},
+{
+  "type": "way",
+  "id": 455003054,
+  "bounds": {
+    "minlat": -7.2458750,
+    "minlon": 112.7412524,
+    "maxlat": -7.2454765,
+    "maxlon": 112.7414719
+  },
+  "nodes": [
+    4514745246,
+    4514745247,
+    4514745261,
+    4514745260,
+    4514745246
+  ],
+  "geometry": [
+    { "lat": -7.2454765, "lon": 112.7412707 },
+    { "lat": -7.2454858, "lon": 112.7414719 },
+    { "lat": -7.2458750, "lon": 112.7414536 },
+    { "lat": -7.2458657, "lon": 112.7412524 },
+    { "lat": -7.2454765, "lon": 112.7412707 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Johar",
+    "admin_level": "4",
+    "backup_generator": "yes",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": ">500",
+    "name": "DPMPTSP Provinsi Jawa Timur",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 455003062,
+  "bounds": {
+    "minlat": -7.2458361,
+    "minlon": 112.7409529,
+    "maxlat": -7.2455152,
+    "maxlon": 112.7411789
+  },
+  "nodes": [
+    4514745256,
+    4514745248,
+    4514745249,
+    4514745251,
+    4514745250,
+    4514745257,
+    4514745256
+  ],
+  "geometry": [
+    { "lat": -7.2458341, "lon": 112.7409529 },
+    { "lat": -7.2455152, "lon": 112.7409624 },
+    { "lat": -7.2455215, "lon": 112.7411789 },
+    { "lat": -7.2456664, "lon": 112.7411746 },
+    { "lat": -7.2456620, "lon": 112.7410251 },
+    { "lat": -7.2458361, "lon": 112.7410199 },
+    { "lat": -7.2458341, "lon": 112.7409529 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Johar",
+    "admin_level": "4",
+    "backup_generator": "yes",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "5",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "name": "Kantor Pengelola Keuangan Dan Aset Daerah",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 455003063,
+  "bounds": {
+    "minlat": -7.2515534,
+    "minlon": 112.7360058,
+    "maxlat": -7.2514656,
+    "maxlon": 112.7360798
+  },
+  "nodes": [
+    4514745809,
+    4514745810,
+    4514745812,
+    4514745811,
+    4514745809
+  ],
+  "geometry": [
+    { "lat": -7.2514656, "lon": 112.7360141 },
+    { "lat": -7.2514722, "lon": 112.7360798 },
+    { "lat": -7.2515534, "lon": 112.7360715 },
+    { "lat": -7.2515467, "lon": 112.7360058 },
+    { "lat": -7.2514656, "lon": 112.7360141 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Bubutan I",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "poor",
+    "building:floor": "tekhel",
+    "building:levels": "3",
+    "building:roof": "tin",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid An Nur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 455014159,
+  "bounds": {
+    "minlat": -7.2478789,
+    "minlon": 112.7405561,
+    "maxlat": -7.2476115,
+    "maxlon": 112.7406694
+  },
+  "nodes": [
+    4514803328,
+    4514803329,
+    4514803523,
+    4514803521,
+    4514803328
+  ],
+  "geometry": [
+    { "lat": -7.2476115, "lon": 112.7405598 },
+    { "lat": -7.2476130, "lon": 112.7406694 },
+    { "lat": -7.2478789, "lon": 112.7406657 },
+    { "lat": -7.2478774, "lon": 112.7405561 },
+    { "lat": -7.2476115, "lon": 112.7405598 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "RS Sky Palace Pasar Besar Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 455014163,
+  "bounds": {
+    "minlat": -7.2478435,
+    "minlon": 112.7407395,
+    "maxlat": -7.2476341,
+    "maxlon": 112.7408975
+  },
+  "nodes": [
+    4514803334,
+    4514803340,
+    4514803500,
+    4514803497,
+    4514803334
+  ],
+  "geometry": [
+    { "lat": -7.2476341, "lon": 112.7407636 },
+    { "lat": -7.2476506, "lon": 112.7408975 },
+    { "lat": -7.2478435, "lon": 112.7408734 },
+    { "lat": -7.2478270, "lon": 112.7407395 },
+    { "lat": -7.2476341, "lon": 112.7407636 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Pasar Besar Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 455014233,
+  "bounds": {
+    "minlat": -7.2440507,
+    "minlon": 112.7354842,
+    "maxlat": -7.2436050,
+    "maxlon": 112.7360944
+  },
+  "nodes": [
+    4514803277,
+    4514803824,
+    4514803706,
+    4514803823,
+    4514803701,
+    4514803699,
+    4514803700,
+    4514803280,
+    4514803277
+  ],
+  "geometry": [
+    { "lat": -7.2436050, "lon": 112.7355781 },
+    { "lat": -7.2439749, "lon": 112.7354842 },
+    { "lat": -7.2440507, "lon": 112.7358731 },
+    { "lat": -7.2439669, "lon": 112.7358912 },
+    { "lat": -7.2439616, "lon": 112.7359489 },
+    { "lat": -7.2439582, "lon": 112.7360475 },
+    { "lat": -7.2439582, "lon": 112.7360696 },
+    { "lat": -7.2436928, "lon": 112.7360944 },
+    { "lat": -7.2436050, "lon": 112.7355781 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Kebon Rojo",
+    "amenity": "bank",
+    "brand": "BTPN",
+    "brand:en": "BTPN",
+    "brand:id": "BTPN",
+    "brand:wikidata": "Q12474535",
+    "name": "BTPN",
+    "official_name": "Bank BTPN"
+  }
+},
+{
+  "type": "way",
+  "id": 455433669,
+  "bounds": {
+    "minlat": -7.2526127,
+    "minlon": 112.7333958,
+    "maxlat": -7.2519934,
+    "maxlon": 112.7344177
+  },
+  "nodes": [
+    4518422619,
+    4518422633,
+    4518422638,
+    4518422632,
+    4518422619
+  ],
+  "geometry": [
+    { "lat": -7.2519934, "lon": 112.7334937 },
+    { "lat": -7.2523094, "lon": 112.7333958 },
+    { "lat": -7.2526127, "lon": 112.7343097 },
+    { "lat": -7.2522694, "lon": 112.7344177 },
+    { "lat": -7.2519934, "lon": 112.7334937 }
+  ],
+  "tags": {
+    "amenity": "school",
+    "name": "KB, TK, SD, SMP, SMA Pirngadi",
+    "operator:type": "private",
+    "school:type_idn": "sd,smp,sma"
+  }
+},
+{
+  "type": "way",
+  "id": 455433672,
+  "bounds": {
+    "minlat": -7.2521806,
+    "minlon": 112.7337197,
+    "maxlat": -7.2518009,
+    "maxlon": 112.7342134
+  },
+  "nodes": [
+    4518422606,
+    4518422623,
+    4518422629,
+    4518422614,
+    4518422606
+  ],
+  "geometry": [
+    { "lat": -7.2518009, "lon": 112.7337942 },
+    { "lat": -7.2520545, "lon": 112.7337197 },
+    { "lat": -7.2521806, "lon": 112.7341343 },
+    { "lat": -7.2519236, "lon": 112.7342134 },
+    { "lat": -7.2518009, "lon": 112.7337942 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Koblen Tengah No. 21",
+    "amenity": "school",
+    "name": "SD Negeri Bubutan II",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 455433676,
+  "bounds": {
+    "minlat": -7.2526233,
+    "minlon": 112.7345663,
+    "maxlat": -7.2523652,
+    "maxlon": 112.7348274
+  },
+  "nodes": [
+    4518422635,
+    4518422636,
+    4518422639,
+    4518422637,
+    4518422635
+  ],
+  "geometry": [
+    { "lat": -7.2523652, "lon": 112.7346249 },
+    { "lat": -7.2524238, "lon": 112.7348274 },
+    { "lat": -7.2526233, "lon": 112.7347688 },
+    { "lat": -7.2525648, "lon": 112.7345663 },
+    { "lat": -7.2523652, "lon": 112.7346249 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Bubutan No. 69",
+    "amenity": "place_of_worship",
+    "backup_generator": "yes",
+    "building": "church",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "100-250",
+    "name": "GPIB Immanuel",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 455433699,
+  "bounds": {
+    "minlat": -7.2533833,
+    "minlon": 112.7334591,
+    "maxlat": -7.2532672,
+    "maxlon": 112.7335862
+  },
+  "nodes": [
+    4518422645,
+    4518422647,
+    4518422649,
+    4518422648,
+    4518422645
+  ],
+  "geometry": [
+    { "lat": -7.2532672, "lon": 112.7334850 },
+    { "lat": -7.2532972, "lon": 112.7335862 },
+    { "lat": -7.2533833, "lon": 112.7335603 },
+    { "lat": -7.2533534, "lon": 112.7334591 },
+    { "lat": -7.2532672, "lon": 112.7334850 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Yasan Praja No. 20",
+    "admin_level": "7",
+    "backup_generator": "yes",
+    "building": "village_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Kantor Kelurahan Bubutan",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 455433700,
+  "bounds": {
+    "minlat": -7.2482196,
+    "minlon": 112.7361542,
+    "maxlat": -7.2481059,
+    "maxlon": 112.7362916
+  },
+  "nodes": [
+    4518422450,
+    4518422451,
+    4518422453,
+    4518422452,
+    4518422450
+  ],
+  "geometry": [
+    { "lat": -7.2481059, "lon": 112.7361743 },
+    { "lat": -7.2481325, "lon": 112.7362916 },
+    { "lat": -7.2482196, "lon": 112.7362716 },
+    { "lat": -7.2481929, "lon": 112.7361542 },
+    { "lat": -7.2481059, "lon": 112.7361743 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Maspati IV",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": "100-250",
+    "name": "Masjid Assakinah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 455433701,
+  "bounds": {
+    "minlat": -7.2542864,
+    "minlon": 112.7335694,
+    "maxlat": -7.2540468,
+    "maxlon": 112.7337501
+  },
+  "nodes": [
+    4518422660,
+    4518422661,
+    4518422666,
+    4518422665,
+    4518422660
+  ],
+  "geometry": [
+    { "lat": -7.2540468, "lon": 112.7336378 },
+    { "lat": -7.2540842, "lon": 112.7337501 },
+    { "lat": -7.2542864, "lon": 112.7336817 },
+    { "lat": -7.2542490, "lon": 112.7335694 },
+    { "lat": -7.2540468, "lon": 112.7336378 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Koblen Kidul",
+    "amenity": "school",
+    "backup_generator": "yes",
+    "building": "school",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "250-500",
+    "name": "SD Negeri Bubutan III",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 455433703,
+  "bounds": {
+    "minlat": -7.2506268,
+    "minlon": 112.7348287,
+    "maxlat": -7.2503198,
+    "maxlon": 112.7354081
+  },
+  "nodes": [
+    4518422469,
+    4518422473,
+    4518422472,
+    4518422476,
+    4518422478,
+    4518422475,
+    4518422477,
+    4518422474,
+    4518422469
+  ],
+  "geometry": [
+    { "lat": -7.2503198, "lon": 112.7349199 },
+    { "lat": -7.2504385, "lon": 112.7348800 },
+    { "lat": -7.2504359, "lon": 112.7348613 },
+    { "lat": -7.2505599, "lon": 112.7348287 },
+    { "lat": -7.2506268, "lon": 112.7350805 },
+    { "lat": -7.2505034, "lon": 112.7351171 },
+    { "lat": -7.2505765, "lon": 112.7353793 },
+    { "lat": -7.2504688, "lon": 112.7354081 },
+    { "lat": -7.2503198, "lon": 112.7349199 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Bubutan No. 87",
+    "amenity": "school",
+    "name": "SMK Bubutan Surabaya",
+    "operator:type": "private",
+    "school:type_idn": "sma"
+  }
+},
+{
+  "type": "way",
+  "id": 455596560,
+  "bounds": {
+    "minlat": -7.2444290,
+    "minlon": 112.7364452,
+    "maxlat": -7.2439753,
+    "maxlon": 112.7369260
+  },
+  "nodes": [
+    4519848022,
+    4519848021,
+    4519848020,
+    4519848024,
+    4519848025,
+    4519848028,
+    4519848029,
+    4519848026,
+    4519848027,
+    4519848023,
+    4519848022
+  ],
+  "geometry": [
+    { "lat": -7.2440405, "lon": 112.7367826 },
+    { "lat": -7.2439959, "lon": 112.7367751 },
+    { "lat": -7.2439753, "lon": 112.7368757 },
+    { "lat": -7.2442301, "lon": 112.7369260 },
+    { "lat": -7.2442367, "lon": 112.7368925 },
+    { "lat": -7.2443511, "lon": 112.7369139 },
+    { "lat": -7.2444290, "lon": 112.7365760 },
+    { "lat": -7.2443817, "lon": 112.7364968 },
+    { "lat": -7.2443214, "lon": 112.7364839 },
+    { "lat": -7.2441124, "lon": 112.7364452 },
+    { "lat": -7.2440405, "lon": 112.7367826 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Bubutan 145-147",
+    "amenity": "school",
+    "name": "SD Negeri Krembangan Selatan III",
+    "operator:type": "government",
+    "school:type_idn": "sd"
+  }
+},
+{
+  "type": "way",
+  "id": 1557888963,
+  "bounds": {
+    "minlat": -7.2511329,
+    "minlon": 112.7338525,
+    "maxlat": -7.2505591,
+    "maxlon": 112.7343754
+  },
+  "nodes": [
+    14170047722,
+    14170047723,
+    14170047724,
+    14170047725,
+    14170047729,
+    14170047728,
+    14170047727,
+    14170047726,
+    14170047722
+  ],
+  "geometry": [
+    { "lat": -7.2505591, "lon": 112.7339622 },
+    { "lat": -7.2506954, "lon": 112.7343754 },
+    { "lat": -7.2511329, "lon": 112.7342308 },
+    { "lat": -7.2510143, "lon": 112.7338957 },
+    { "lat": -7.2509962, "lon": 112.7338747 },
+    { "lat": -7.2509727, "lon": 112.7338577 },
+    { "lat": -7.2509458, "lon": 112.7338533 },
+    { "lat": -7.2509147, "lon": 112.7338525 },
+    { "lat": -7.2505591, "lon": 112.7339622 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Raden Saleh",
+    "amenity": "school",
+    "backup_generator": "yes",
+    "capacity:persons": "250-500",
+    "grades": "7-9",
+    "name": "SMP Negeri 43 Surabaya",
+    "operator:type": "government",
+    "school:type_idn": "smp"
+  }
+},
+{
+  "type": "way",
+  "id": 1567512907,
+  "bounds": {
+    "minlat": -7.2451769,
+    "minlon": 112.7434241,
+    "maxlat": -7.2451220,
+    "maxlon": 112.7435365
+  },
+  "nodes": [
+    14275723571,
+    14275723572,
+    14275723573,
+    14275723574,
+    14275723571
+  ],
+  "geometry": [
+    { "lat": -7.2451220, "lon": 112.7434267 },
+    { "lat": -7.2451245, "lon": 112.7435359 },
+    { "lat": -7.2451769, "lon": 112.7435365 },
+    { "lat": -7.2451729, "lon": 112.7434241 },
+    { "lat": -7.2451220, "lon": 112.7434267 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "65",
+    "addr:postcode": "60161",
+    "addr:province": "Jawa Timur",
+    "addr:street": "Jalan Semut Baru",
+    "addr:unit": "B10",
+    "building": "yes",
+    "name": "PT. UNIKARGO INDOTAMA TIMUR",
+    "office": "company",
+    "opening_hours": "Mo-Fr 08:00-17:00",
+    "phone": "+62 31 99093788",
+    "website": "https://unikargo.co.id"
+  }
+},
+{
+  "type": "relation",
+  "id": 6979362,
+  "bounds": {
+    "minlat": -7.2438688,
+    "minlon": 112.7339808,
+    "maxlat": -7.2432722,
+    "maxlon": 112.7349398
+  },
+  "members": [
+    {
+      "type": "way",
+      "ref": 451511812,
+      "role": "outer",
+      "geometry": [
+         { "lat": -7.2432722, "lon": 112.7341138 },
+         { "lat": -7.2432967, "lon": 112.7342121 },
+         { "lat": -7.2433154, "lon": 112.7342871 },
+         { "lat": -7.2433569, "lon": 112.7344541 },
+         { "lat": -7.2434295, "lon": 112.7347458 },
+         { "lat": -7.2435165, "lon": 112.7347238 },
+         { "lat": -7.2435269, "lon": 112.7347658 },
+         { "lat": -7.2435696, "lon": 112.7347550 },
+         { "lat": -7.2435949, "lon": 112.7348565 },
+         { "lat": -7.2436550, "lon": 112.7348413 },
+         { "lat": -7.2436795, "lon": 112.7349398 },
+         { "lat": -7.2438170, "lon": 112.7349050 },
+         { "lat": -7.2437943, "lon": 112.7348139 },
+         { "lat": -7.2437665, "lon": 112.7347024 },
+         { "lat": -7.2438349, "lon": 112.7346851 },
+         { "lat": -7.2438236, "lon": 112.7346397 },
+         { "lat": -7.2438688, "lon": 112.7346283 },
+         { "lat": -7.2437518, "lon": 112.7341582 },
+         { "lat": -7.2437010, "lon": 112.7339808 },
+         { "lat": -7.2432722, "lon": 112.7341138 }
+      ]
+    },
+    {
+      "type": "way",
+      "ref": 486275309,
+      "role": "inner",
+      "geometry": [
+         { "lat": -7.2434573, "lon": 112.7343322 },
+         { "lat": -7.2434829, "lon": 112.7344396 },
+         { "lat": -7.2437050, "lon": 112.7343859 },
+         { "lat": -7.2436795, "lon": 112.7342785 },
+         { "lat": -7.2434573, "lon": 112.7343322 }
+      ]
+    }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "backup_generator": "no",
+    "building": "government_office",
+    "building:condition": "good",
+    "building:levels": "3",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "glass",
+    "capacity:persons": ">500",
+    "government": "legislative",
+    "name": "Kantor DPRD Provinsi Jawa Timur",
+    "office": "government",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 18985436,
+  "bounds": {
+    "minlat": -7.2462778,
+    "minlon": 112.7387835,
+    "maxlat": -7.2454198,
+    "maxlon": 112.7398155
+  },
+  "members": [
+    {
+      "type": "way",
+      "ref": 155883876,
+      "role": "outer",
+      "geometry": [
+         { "lat": -7.2454848, "lon": 112.7389623 },
+         { "lat": -7.2454564, "lon": 112.7391669 },
+         { "lat": -7.2454537, "lon": 112.7396319 },
+         { "lat": -7.2454210, "lon": 112.7396319 },
+         { "lat": -7.2454198, "lon": 112.7396989 },
+         { "lat": -7.2455275, "lon": 112.7396969 },
+         { "lat": -7.2455271, "lon": 112.7396876 },
+         { "lat": -7.2455892, "lon": 112.7396876 },
+         { "lat": -7.2455907, "lon": 112.7396433 },
+         { "lat": -7.2456191, "lon": 112.7396435 },
+         { "lat": -7.2456151, "lon": 112.7397945 },
+         { "lat": -7.2457955, "lon": 112.7397964 },
+         { "lat": -7.2457937, "lon": 112.7398153 },
+         { "lat": -7.2459633, "lon": 112.7398155 },
+         { "lat": -7.2459614, "lon": 112.7397982 },
+         { "lat": -7.2461426, "lon": 112.7397961 },
+         { "lat": -7.2461406, "lon": 112.7396438 },
+         { "lat": -7.2462042, "lon": 112.7396440 },
+         { "lat": -7.2462036, "lon": 112.7396184 },
+         { "lat": -7.2462570, "lon": 112.7396161 },
+         { "lat": -7.2462535, "lon": 112.7392289 },
+         { "lat": -7.2462778, "lon": 112.7390496 },
+         { "lat": -7.2462408, "lon": 112.7390423 },
+         { "lat": -7.2462743, "lon": 112.7388062 },
+         { "lat": -7.2461243, "lon": 112.7387835 },
+         { "lat": -7.2460810, "lon": 112.7390463 },
+         { "lat": -7.2459729, "lon": 112.7390267 },
+         { "lat": -7.2459884, "lon": 112.7389413 },
+         { "lat": -7.2458302, "lon": 112.7389189 },
+         { "lat": -7.2458196, "lon": 112.7390050 },
+         { "lat": -7.2454848, "lon": 112.7389623 }
+      ]
+    },
+    {
+      "type": "way",
+      "ref": 1377185419,
+      "role": "inner",
+      "geometry": [
+         { "lat": -7.2456661, "lon": 112.7396106 },
+         { "lat": -7.2456661, "lon": 112.7397507 },
+         { "lat": -7.2458329, "lon": 112.7397507 },
+         { "lat": -7.2458329, "lon": 112.7397192 },
+         { "lat": -7.2457784, "lon": 112.7397192 },
+         { "lat": -7.2457773, "lon": 112.7396082 },
+         { "lat": -7.2456661, "lon": 112.7396106 }
+      ]
+    },
+    {
+      "type": "way",
+      "ref": 1377185420,
+      "role": "inner",
+      "geometry": [
+         { "lat": -7.2460923, "lon": 112.7396106 },
+         { "lat": -7.2460923, "lon": 112.7397507 },
+         { "lat": -7.2459255, "lon": 112.7397507 },
+         { "lat": -7.2459255, "lon": 112.7397192 },
+         { "lat": -7.2459800, "lon": 112.7397192 },
+         { "lat": -7.2459811, "lon": 112.7396082 },
+         { "lat": -7.2460923, "lon": 112.7396106 }
+      ]
+    },
+    {
+      "type": "way",
+      "ref": 466821829,
+      "role": "inner",
+      "geometry": [
+         { "lat": -7.2457590, "lon": 112.7391878 },
+         { "lat": -7.2457560, "lon": 112.7392143 },
+         { "lat": -7.2456753, "lon": 112.7392260 },
+         { "lat": -7.2456706, "lon": 112.7395159 },
+         { "lat": -7.2460890, "lon": 112.7395172 },
+         { "lat": -7.2460935, "lon": 112.7392477 },
+         { "lat": -7.2457590, "lon": 112.7391878 }
+      ]
+    }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Pahlawan",
+    "admin_level": "4",
+    "backup_generator": "yes",
+    "building": "governor_office",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "3",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": ">500",
+    "government": "governor_office",
+    "name": "Kantor Gubernur Provinsi Jawa Timur",
+    "name:id": "Kantor Gubernur Provinsi Jawa Timur",
+    "office": "government",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

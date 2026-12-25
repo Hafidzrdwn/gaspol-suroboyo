@@ -11,7 +11,10 @@ export type SolidKind =
   | 'shrub'
   | 'streetLamp'
   | 'trafficLight'
-  | 'cone';
+  | 'cone'
+  | 'roadSign'
+  | 'signPole'
+  | 'flag';
 
 /** Jatuh atau terpental searah `heading`. */
 export interface Knock {
@@ -25,6 +28,8 @@ export interface Solid {
   key: string;
   index: number;
   kind: SolidKind;
+  /** Bentuknya, untuk jenis yang punya beberapa. */
+  form: number;
   x: number;
   y: number;
   yaw: number;
@@ -49,6 +54,10 @@ export const SOLID_RULES: Record<SolidKind, SolidRule> = {
   streetLamp: { radiusM: 0.12, toppleNs: 9000 },
   trafficLight: { radiusM: 0.1, toppleNs: 7500 },
   cone: { radiusM: 0.2, toppleNs: 0 },
+  roadSign: { radiusM: 0.06, toppleNs: 2500 },
+  /** Tiang palang iklan pada skala 1. Tiang spanduk dan papan penunjuk memakai skala kecil. */
+  signPole: { radiusM: 0.3, toppleNs: Number.POSITIVE_INFINITY },
+  flag: { radiusM: 0.05, toppleNs: 1200 },
 };
 const CELL_M = 16;
 /** Selesai bergerak, tinggal tergeletak. */

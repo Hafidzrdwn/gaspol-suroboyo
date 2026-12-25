@@ -5,6 +5,7 @@ import type { SignalLight } from '../../world/mapLoader';
 import { isInSite, type Site } from '../../world/placeSites';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
+import { createBlankSigns, createSigns } from '../signs/signTexture';
 import { Daylight } from '../sky/daylight';
 import { createBlankSurfaces, createSurfaces } from '../textures/surfaceTexture';
 import type { Nursery } from '../trees/growTrees';
@@ -20,6 +21,8 @@ import { addSiteMeshes } from './siteField';
 
 /** Kabut penuh sebelum tepi chunk terjauh, supaya chunk tidak terlihat muncul. */
 const FOG_MARGIN_M = 12;
+/** Kabut dihitung dari kedalaman, jadi tepi layar baru tertutup sedikit lebih jauh. */
+const BEYOND_FOG = 1.2;
 /** Bayangan daun palsu mulai di tempat bayangan sungguhan memudar. */
 const REAL_SHADE_M = { from: 60, to: 78 } as const;
 const LEAF_SHADE = 0.8;
@@ -35,6 +38,7 @@ export class CityScene extends Daylight {
     uLight: { value: this.colors.light },
     uToLight: { value: this.toLight },
     uSurfaces: { value: createBlankSurfaces() },
+    uSigns: { value: createBlankSigns() },
     uTime: { value: 0 },
     uSway: { value: 1 },
     uFogFar: { value: 1 },
@@ -66,6 +70,10 @@ export class CityScene extends Daylight {
     this.uniforms.uSurfaces.value = texture;
     this.hasSurfaces = true;
     this.surfacesMs = Math.round(tookMs);
+  }
+
+  async loadSigns(streets: readonly string[]): Promise<void> {
+    this.uniforms.uSigns.value = await createSigns(streets);
   }
 
   growTrees(nursery: Nursery): void {
@@ -124,11 +132,12 @@ export class CityScene extends Daylight {
     uniforms.uFogFar.value = this.fogFarM;
     uniforms.uTime.value += dt;
     uniforms.uEye.value.copy(camera.position);
-    for (const mesh of this.meshes.values()) mesh.showParts(camera.position, quality.partsM);
+    const hiddenM = this.fogFarM * BEYOND_FOG;
+    for (const mesh of this.meshes.values()) mesh.show(camera.position, quality.partsM, hiddenM);
     this.updateLeafShade();
     this.solids.forEachMoved(this.move);
     this.signals.update(this.seconds);
-    this.props.update(this.lamps > 0);
+    this.props.update(this.lamps > 0, camera.position, hiddenM);
     this.trees.update();
   }
 

@@ -14,6 +14,8 @@
     { "id": "spbu-gembong", "kind": "fuel", "name": "SPBU Gembong", "lat": -7.245144, "lon": 112.747946, "source": "osm" },
     { "id": "spbu-pahlawan", "kind": "fuel", "name": "SPBU Pahlawan", "lat": -7.249716, "lon": 112.737149, "source": "osm" },
     { "id": "bengkel-undaan-wetan", "kind": "repair", "name": "Bengkel Undaan Wetan", "lat": -7.248608, "lon": 112.746694, "source": "manual" },
-    { "id": "bengkel-peneleh", "kind": "repair", "name": "Bengkel Peneleh", "lat": -7.249331, "lon": 112.741307, "source": "manual" }
+    { "id": "bengkel-peneleh", "kind": "repair", "name": "Bengkel Peneleh", "lat": -7.249331, "lon": 112.741307, "source": "manual" },
+    { "id": "spbu-sumatera", "kind": "fuel", "name": "SPBU Sumatera", "lat": -7.268374, "lon": 112.751029, "source": "osm" },
+    { "id": "spbu-kayoon", "kind": "fuel", "name": "SPBU Kayoon", "lat": -7.269838, "lon": 112.746379, "source": "osm" }
   ]
 }

@@ -22,6 +22,12 @@ const CITY = `
 /** Diambil terpisah supaya data kota yang sudah ada tidak perlu diunduh ulang. */
 const SIGNALS = `
   node["highway"~"^(traffic_signals|crossing)$"];`;
+/** Tempat usaha menentukan jenis papan toko di tiap gedung. Namanya tidak dipakai. */
+const SHOPS = `
+  nwr["shop"];
+  nwr["office"];
+  nwr["amenity"~"^(restaurant|fast_food|cafe|food_court|bank|pharmacy|clinic|dentist|school|place_of_worship)$"];
+  nwr["tourism"~"^(hotel|guest_house|hostel)$"];`;
 
 function buildQuery({ bounds }: Area, filters: string): string {
   const { south, west, north, east } = growBounds(bounds, MARGIN_M);
@@ -71,4 +77,5 @@ const force = process.argv.includes('--force');
 for (const area of AREAS) {
   await download(`data/raw/${area.id}.json`, buildQuery(area, CITY), force);
   await download(`data/raw/signals-${area.id}.json`, buildQuery(area, SIGNALS), force);
+  await download(`data/raw/shops-${area.id}.json`, buildQuery(area, SHOPS), force);
 }

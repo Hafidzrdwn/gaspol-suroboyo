@@ -11,7 +11,6 @@ import {
 import { type Road, RoadIndex } from './roadIndex';
 
 const MAP_ROOT = '/map';
-const AREA_IDS = ['pusat-a', 'pusat-b'] as const;
 /** Manifest, graf, dan dinding untuk tiap petak. */
 const FILES_PER_AREA = 3;
 
@@ -44,10 +43,10 @@ export async function fetchBytes(url: string): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-async function fetchManifest(area: string): Promise<MapManifest> {
-  const response = await fetch(`${MAP_ROOT}/${area}/manifest.json`);
-  if (!response.ok) throw new Error(`Manifest ${area} gagal dimuat (${response.status})`);
-  return (await response.json()) as MapManifest;
+async function fetchJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${MAP_ROOT}/${path}`);
+  if (!response.ok) throw new Error(`${path} gagal dimuat (${response.status})`);
+  return (await response.json()) as T;
 }
 
 function wallsIn(file: Gspl<ColliderHeader>, ref: BufferRef): Segment[] {
@@ -85,18 +84,19 @@ const lightsOf = ({ header }: Gspl<GraphHeader>): SignalLight[] =>
 
 /** Memuat semua yang dibutuhkan sebelum pemain boleh bergerak. */
 export async function loadCityMap(onProgress: (share: number) => void): Promise<CityMap> {
+  const areaIds = await fetchJson<string[]>('areas.json');
   let done = 0;
   const track = async <T>(work: Promise<T>): Promise<T> => {
     const result = await work;
     done++;
-    onProgress(done / (AREA_IDS.length * FILES_PER_AREA));
+    onProgress(done / (areaIds.length * FILES_PER_AREA));
     return result;
   };
   const areas = await Promise.all(
-    AREA_IDS.map(async (id) => {
+    areaIds.map(async (id) => {
       const root = `${MAP_ROOT}/${id}`;
       const [manifest, graph, colliders] = await Promise.all([
-        track(fetchManifest(id)),
+        track(fetchJson<MapManifest>(`${id}/manifest.json`)),
         track(fetchBytes(`${root}/graph.gspl`).then(openGspl<GraphHeader>)),
         track(fetchBytes(`${root}/colliders.gspl`).then(openGspl<ColliderHeader>)),
       ]);
@@ -107,7 +107,7 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
       return { manifest, graph, colliders, chunks };
     }),
   );
-  const loaded = new Set<string>(AREA_IDS);
+  const loaded = new Set(areaIds);
   const allRoads = areas.flatMap(({ graph }) => roadsOf(graph));
   return {
     allRoads,

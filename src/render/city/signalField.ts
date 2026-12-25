@@ -20,6 +20,8 @@ class SignalGroup {
   private readonly lights: readonly SignalLight[];
   private readonly lit: InstancedBufferAttribute;
   private readonly layers: PropLayers;
+  /** Selalu digambar semua, karena jumlahnya kecil. */
+  private readonly shown: ReadonlySet<string>;
 
   constructor(
     scene: Scene,
@@ -29,6 +31,7 @@ class SignalGroup {
     hasArm: boolean,
   ) {
     this.key = hasArm ? KEYS.arm : KEYS.plain;
+    this.shown = new Set([this.key]);
     this.lights = lights.filter((light) => light.hasArm === hasArm);
     this.lit = new InstancedBufferAttribute(new Float32Array(this.lights.length), 1);
     const lenses = mergeGeometries(signalLenses(hasArm)).setAttribute('lit', this.lit);
@@ -41,6 +44,7 @@ class SignalGroup {
         key: this.key,
         index,
         kind: 'trafficLight',
+        form: 0,
         x,
         y,
         yaw,
@@ -66,7 +70,7 @@ class SignalGroup {
       this.lit.array[i] = row;
       this.lit.needsUpdate = true;
     }
-    this.layers.flush();
+    this.layers.flush(this.shown, false);
   }
 }
 

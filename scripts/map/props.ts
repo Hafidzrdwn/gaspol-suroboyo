@@ -1,4 +1,5 @@
 import { hasSidewalk } from '../../src/world/roadTraits';
+import { AdvertPlacer } from './adverts';
 import type { ChunkMeshes } from './chunkMeshes';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { distance, hash01, lerpPoint } from './geometry';
@@ -6,6 +7,9 @@ import type { OsmData } from './osm';
 import type { Point } from './project';
 import { type Planted, PropPlacer } from './propPlacer';
 import type { RoadEdge, RoadGraph } from './roads';
+import { type PlacedSignal, polesOf } from './signals';
+import type { StreetNames } from './streetNames';
+import { TrafficSignPlacer } from './trafficSigns';
 import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees } from './trees';
 import type { FlatArea } from './water';
 
@@ -22,8 +26,9 @@ export interface PropWorld extends OpenLand {
   data: OsmData;
   graph: RoadGraph;
   parks: readonly FlatArea[];
-  /** Tiang lampu merah, yang dipasang lebih dulu. */
-  poles: readonly Point[];
+  /** Tiang lampu merah dipasang lebih dulu. */
+  signals: readonly PlacedSignal[];
+  names: StreetNames;
   /** Pohon di petak yang sudah dibangun. */
   across: readonly Planted[];
 }
@@ -59,11 +64,22 @@ function addCones(edge: RoadEdge, placer: PropPlacer): void {
   });
 }
 
+/** Rambu dan papan lebih dulu, lalu iklan. Lampu jalan dan pohon mengisi sisanya. */
+function addSigns(out: ChunkMeshes, { graph, signals, names }: PropWorld, placer: PropPlacer): void {
+  const traffic = new TrafficSignPlacer(out, placer, names);
+  const adverts = new AdvertPlacer(out, placer);
+  for (const signal of signals) traffic.crossing(signal);
+  for (const edge of graph.edges) if (BUSY.has(edge.cls)) traffic.line(edge);
+  for (const edge of graph.edges) adverts.line(edge);
+}
+
 export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
-  const { graph, roads, parks } = world;
-  const placer = new PropPlacer(out, freeSpotCheck(world), world.poles, world.across);
+  const { graph, roads, parks, signals } = world;
+  const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
+  const placer = new PropPlacer(out, freeSpotCheck(world), poles, world.across);
   addTaggedTrees(world.data, placer);
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
+  addSigns(out, world, placer);
   for (const edge of walkable) {
     alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2));
     addMedianPlants(edge, roads, placer);

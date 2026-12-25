@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION } from '../../src/world/mapFormat';
+import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION, SIGN_MOUNTS } from '../../src/world/mapFormat';
 import type { ChunkDraft } from './chunkMeshes';
 
 const align = (bytes: number) => Math.ceil(bytes / 4) * 4;
@@ -52,6 +52,17 @@ const packDecks = ({ decks }: ChunkDraft) =>
     ]),
   );
 
+/** Arah dibawa ke -180 sampai 180 derajat supaya muat. */
+const packSigns = ({ signs }: ChunkDraft) =>
+  Int16Array.from(
+    signs.flatMap(({ x, y, z, yaw, width, height, art, mount, poleAside }) => [
+      ...toCentimetres([x, y, z, Math.atan2(Math.sin(yaw), Math.cos(yaw)), width, height]),
+      art,
+      SIGN_MOUNTS.indexOf(mount),
+      ...toCentimetres([poleAside]),
+    ]),
+  );
+
 export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const writer = new BufferWriter();
   const meshes = [...draft.layers].map(([layer, mesh]) => ({
@@ -70,5 +81,7 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
   }));
   const { cx, cy } = draft;
   const decks = writer.add(packDecks(draft));
-  return writer.encode({ version: MAP_FORMAT_VERSION, cx, cy, meshes, props, decks } satisfies ChunkHeader);
+  const signs = writer.add(packSigns(draft));
+  const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx, cy, meshes, props, decks, signs };
+  return writer.encode(header);
 }

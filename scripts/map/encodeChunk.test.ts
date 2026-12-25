@@ -1,7 +1,18 @@
 import { expect, test } from 'vitest';
+import { readSigns } from '../../src/render/signs/signParts';
 import { decodeChunk } from '../../src/world/decodeChunk';
 import { ChunkMeshes } from './chunkMeshes';
 import { encodeChunk } from './encodeChunk';
+
+const SIGN = {
+  z: 3.8,
+  yaw: -1.57,
+  width: 3.6,
+  height: 0.9,
+  art: 40,
+  mount: 'board',
+  poleAside: 2.65,
+} as const;
 
 function sampleChunk(x: number) {
   const out = new ChunkMeshes();
@@ -19,6 +30,7 @@ function sampleChunk(x: number) {
   });
   out.addProp({ kind: 'palm', form: 2 }, [30, 40], 1.5, 1.25);
   out.addDeck([10, 20], { at: [12, 21, 9.6], radius: 2.5, yaw: -1.57, style: 40000, tint: 7 });
+  out.addSign({ ...SIGN, x: 10, y: 20 });
   return [...out.chunks.values()][0]!;
 }
 
@@ -35,6 +47,7 @@ test('chunk yang dibaca balik sama dengan yang ditulis', async () => {
   expect(chunk.props[0]).toMatchObject({ kind: 'palm', form: 2 });
   expect([...chunk.props[0]!.instances]).toEqual([-98, -88, 1.5, 1.25]);
   expect([...chunk.decks]).toEqual([-11600, -10700, 960, 250, -157, 40000 - 65536, 7]);
+  expect(readSigns(chunk.signs)).toEqual([{ ...SIGN, x: -118, y: -108 }]);
 });
 
 test('titik di luar jangkauan Int16 ditolak', () => {

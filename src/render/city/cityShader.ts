@@ -1,7 +1,10 @@
 import { LATERAL_ZERO } from '../../world/roadTraits';
+import { ATLAS } from '../../world/signArt';
+import { SIGN_HEAD } from '../signs/signShader';
 import { LOOK } from './looks';
 import { CELL_SCALE, LOOK_STEP, RANK_STEP } from './packChunk';
 import { PALETTE } from './palette';
+import { TEXEL_STEP } from './partSheet';
 import { ROAD_HEAD, UNPACK_TRAITS } from './roadShader';
 import { WALL_HEAD } from './wallShader';
 
@@ -26,6 +29,7 @@ float look = mod(floor(detail.z / ${LOOK_STEP}.0), ${RANK_STEP / LOOK_STEP}.0);
 vTone = uPalette[int(mod(detail.z, ${LOOK_STEP}.0))];
 vPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;
 if (look > 0.5 && look < 1.5) vDetail = vec4(detail.xy / ${CELL_SCALE}.0, detail.w, look);
+else if (look > ${LOOK.yard}.5) vDetail = vec4(detail.xy / vec2(${ATLAS.width * TEXEL_STEP}.0, ${ATLAS.height * TEXEL_STEP}.0), detail.w * 0.01, look);
 else vDetail = vec4((detail.x - ${LATERAL_ZERO}.0) * 0.01, detail.y * 0.01, 0.0, look);
 ${UNPACK_TRAITS}
 `;
@@ -82,6 +86,7 @@ float insideBox(vec2 f, vec2 low, vec2 high, vec2 blur) {
 
 ${ROAD_HEAD}
 ${WALL_HEAD}
+${SIGN_HEAD}
 // Tepi luar peta bayangan memudar, jadi batasnya tidak terlihat bergeser bersama pemain.
 float shadowFade(vec4 coord) {
   vec2 fromCenter = abs(coord.xy * 2.0 - 1.0);
@@ -98,7 +103,9 @@ vec3 placeDx = dFdx(vPlace);
 vec3 placeDy = dFdy(vPlace);
 bool isBuilt = vDetail.w > ${LOOK.grass}.5 && vDetail.w < ${LOOK.metal}.5;
 isBuilt = isBuilt || (vDetail.w > 0.5 && vDetail.w < ${LOOK.wall}.5);
-if (isBuilt) {
+if (vDetail.w > ${LOOK.yard}.5) {
+  paintSign(city, way, vPlace, vDetail.z);
+} else if (isBuilt) {
   vec3 outward = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);
   paintBuilt(city, vDetail.w, place, placeDx, placeDy, way, outward, floor(vDetail.z + 0.5));
   city.tone *= 1.0 - 0.42 * uGrounding * (1.0 - smoothstep(0.0, 1.5, vPlace.y));

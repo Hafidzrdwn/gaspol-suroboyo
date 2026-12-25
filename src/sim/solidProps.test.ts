@@ -11,7 +11,7 @@ const STEP_S = 1 / 120;
 /** Melaju lurus tanpa gas dari 10 m sebelum benda sampai 2 detik kemudian. */
 function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number) {
   const grid = new SolidGrid();
-  const solid: Solid = { key: 'a', index: 0, kind, x: 10, y: 0, yaw: 0, scale: 1, knock: null };
+  const solid: Solid = { key: 'a', index: 0, kind, form: 0, x: 10, y: 0, yaw: 0, scale: 1, knock: null };
   grid.add('a', [solid]);
   const s = createVehicle(spec);
   s.speed = speed;

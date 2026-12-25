@@ -1,4 +1,4 @@
-import { chunkCenter, chunkCoord, type MeshLayer, type PropKind } from '../../src/world/mapFormat';
+import { chunkCenter, chunkCoord, type MeshLayer, type PropKind, type Sign } from '../../src/world/mapFormat';
 import { LATERAL_ZERO } from '../../src/world/roadTraits';
 import type { Point } from './project';
 
@@ -34,6 +34,7 @@ export interface ChunkDraft {
   layers: Map<MeshLayer, MeshDraft>;
   props: Map<string, PropDraft>;
   decks: DeckDraft[];
+  signs: Sign[];
 }
 
 export interface Face {
@@ -60,7 +61,7 @@ export class ChunkMeshes {
     const cy = chunkCoord(y);
     const found = this.chunks.get(`${cx},${cy}`);
     if (found) return found;
-    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map(), decks: [] };
+    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map(), decks: [], signs: [] };
     this.chunks.set(`${cx},${cy}`, chunk);
     return chunk;
   }
@@ -118,6 +119,11 @@ export class ChunkMeshes {
     const chunk = this.chunkAt(anchor);
     const [x, y, z] = deck.at;
     chunk.decks.push({ ...deck, at: [x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), z] });
+  }
+
+  addSign(sign: Sign): void {
+    const chunk = this.chunkAt([sign.x, sign.y]);
+    chunk.signs.push({ ...sign, x: sign.x - chunkCenter(chunk.cx), y: sign.y - chunkCenter(chunk.cy) });
   }
 
   addProp({ kind, form }: Omit<PropDraft, 'values'>, [x, y]: Point, yaw: number, scale: number): void {
