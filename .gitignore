@@ -17,3 +17,6 @@ dist/
 .env
 .env.*
 *.log
+
+# Video acuan milik orang lain, hanya disimpan lokal
+/references/
