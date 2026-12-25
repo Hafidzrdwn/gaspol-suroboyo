@@ -18,7 +18,7 @@ const CELL_M = 16;
 const RESTITUTION = 0.18;
 const WALL_FRICTION = 0.12;
 const HEAD_ON_COS = Math.SQRT1_2;
-const key = (cx: number, cy: number) => cx * 73856093 + cy;
+export const cellKey = (cx: number, cy: number) => cx * 73856093 + cy;
 
 export class SegmentGrid {
   private readonly cells = new Map<number, Segment[]>();
@@ -34,9 +34,9 @@ export class SegmentGrid {
     const y1 = Math.floor(Math.max(seg.ay, seg.by) / CELL_M);
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
-        const bucket = this.cells.get(key(cx, cy));
+        const bucket = this.cells.get(cellKey(cx, cy));
         if (bucket) bucket.push(seg);
-        else this.cells.set(key(cx, cy), [seg]);
+        else this.cells.set(cellKey(cx, cy), [seg]);
       }
     }
   }
@@ -45,7 +45,7 @@ export class SegmentGrid {
     const cx = Math.floor(x / CELL_M);
     const cy = Math.floor(y / CELL_M);
     for (let i = -1; i <= 1; i++) {
-      for (let j = -1; j <= 1; j++) this.cells.get(key(cx + i, cy + j))?.forEach(visit);
+      for (let j = -1; j <= 1; j++) this.cells.get(cellKey(cx + i, cy + j))?.forEach(visit);
     }
   }
 }
@@ -64,7 +64,7 @@ export function resolveWalls(spec: VehicleSpec, s: VehicleState, grid: SegmentGr
   }
 }
 
-function impactSide(towardWall: number): ImpactSide {
+export function impactSideOf(towardWall: number): ImpactSide {
   if (towardWall > HEAD_ON_COS) return 'front';
   return towardWall < -HEAD_ON_COS ? 'rear' : 'flank';
 }
@@ -84,10 +84,13 @@ function pushOut(
   const dy = cy - (seg.ay + ey * t);
   const dist = Math.hypot(dx, dy);
   if (dist >= radius || dist < 1e-6) return;
-  const nx = dx / dist;
-  const ny = dy / dist;
-  s.x += nx * (radius - dist);
-  s.y += ny * (radius - dist);
+  bounceOff(s, dx / dist, dy / dist, radius - dist, impact);
+}
+
+/** Mendorong keluar sejauh `overlap` ke arah `n`, memantulkan, lalu mencatat tumbukannya. */
+export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: number, impact: Impact): void {
+  s.x += nx * overlap;
+  s.y += ny * overlap;
   const cos = Math.cos(s.yaw);
   const sin = Math.sin(s.yaw);
   let vx = s.speed * cos - s.slip * sin;
@@ -101,5 +104,5 @@ function pushOut(
   s.slip = -vx * sin + vy * cos;
   if (-into <= impact.speed) return;
   impact.speed = -into;
-  impact.side = impactSide(-(nx * cos + ny * sin));
+  impact.side = impactSideOf(-(nx * cos + ny * sin));
 }

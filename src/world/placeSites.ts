@@ -71,10 +71,11 @@ const siteWalls = (site: Site): Segment[] =>
   });
 
 /** Petak harus tersambung ke jalan tanpa dinding dan tidak menimpa jalan lain. */
-function isFree(site: Site, { walls, roads }: CityMap): boolean {
+function isFree(site: Site, { walls, roads, signals }: CityMap): boolean {
   const { depth, width } = SITE_SIZE[site.kind];
   const isOpen = (from: [number, number], to: [number, number]) => clearShare(walls, ...from, ...to) === 1;
   const front = depth / 2 + SITE_SETBACK_M + 1;
+  if (signals.some(({ x, y }) => isInSite(site, x, y, 1))) return false;
   return (
     PROBES.every((share) => {
       const across = fromSite(site, share * depth, width / 2);

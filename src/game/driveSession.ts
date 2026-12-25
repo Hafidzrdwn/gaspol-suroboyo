@@ -2,6 +2,7 @@ import { createImpact, resolveWalls, type SegmentGrid } from '../sim/collide';
 import { applyImpact, wearTires } from '../sim/damage';
 import { shouldFall, standUp, startFall, stepFall } from '../sim/fall';
 import { lag } from '../sim/math';
+import type { SolidGrid } from '../sim/solidProps';
 import { createVehicle, stepVehicle } from '../sim/stepVehicle';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from '../sim/types';
 import { STEP_S } from './loop';
@@ -16,12 +17,14 @@ export interface Pose {
 
 export interface DriveWorld {
   grid: SegmentGrid;
+  /** Pohon, tiang, dan benda jalan yang bisa ditabrak. */
+  solids?: SolidGrid;
   start: Pose;
   surfaceAt(x: number, y: number): Surface;
   /** Tempat aman terdekat saat pemain menekan pulihkan. */
   recover(from: Pose): Pose;
-  /** Dipanggil tiap frame dengan posisi pemain, untuk memuat dunia di sekitarnya. */
-  visit?(x: number, y: number): void;
+  /** Dipanggil tiap frame dengan posisi pemain dan jam sim, untuk memperbarui dunia di sekitarnya. */
+  visit?(x: number, y: number, seconds: number): void;
   /** Mengatur seberapa jauh dunia dimuat. */
   setReach?(chunkRadius: number): void;
 }
@@ -54,6 +57,8 @@ export class DriveSession {
   spec: VehicleSpec;
   state: VehicleState;
   manualShift = false;
+  /** Lama permainan berjalan menurut sim. */
+  seconds = 0;
   private hasConsequences = true;
   readonly impact = createImpact();
   readonly visual: VisualState;
@@ -101,6 +106,8 @@ export class DriveSession {
   step(input: ControlInput): void {
     const { spec, state, world, context, current } = this;
     Object.assign(this.previous, current);
+    this.seconds += STEP_S;
+    world.solids?.advance(STEP_S, state.x, state.y);
     if (this.isDown) {
       this.waitToStand();
       return;
@@ -110,6 +117,7 @@ export class DriveSession {
     context.autoShift = !(this.manualShift && this.canShift);
     stepVehicle(spec, state, input, context);
     resolveWalls(spec, state, world.grid, this.impact);
+    world.solids?.resolve(spec, state, this.impact);
     if (this.hasConsequences) this.applyConsequences();
     else state.energy = 1;
     for (const key of VISUAL_KEYS) if (key in state) current[key] = state[key as keyof Pose];

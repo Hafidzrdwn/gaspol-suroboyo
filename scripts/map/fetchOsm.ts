@@ -4,7 +4,7 @@ import { growBounds } from './project';
 
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 const MARGIN_M = 60;
-const FILTERS = `
+const CITY = `
   way["highway"];
   way["building"];
   relation["building"]["type"="multipolygon"];
@@ -19,19 +19,22 @@ const FILTERS = `
   node["natural"="tree"];
   nwr["tourism"]["name"];
   nwr["historic"]["name"];`;
+/** Diambil terpisah supaya data kota yang sudah ada tidak perlu diunduh ulang. */
+const SIGNALS = `
+  node["highway"~"^(traffic_signals|crossing)$"];`;
 
-function buildQuery({ bounds }: Area): string {
+function buildQuery({ bounds }: Area, filters: string): string {
   const { south, west, north, east } = growBounds(bounds, MARGIN_M);
   const bbox = [south, west, north, east].map((degrees) => degrees.toFixed(6)).join(',');
-  return `[out:json][timeout:120][bbox:${bbox}];\n(${FILTERS}\n);\nout body geom;`;
+  return `[out:json][timeout:120][bbox:${bbox}];\n(${filters}\n);\nout body geom;`;
 }
 
 function userAgent(): string {
   const contact = process.env.OSM_CONTACT_EMAIL;
-  return contact ? `GaspolSuroboyo/1.0 (${contact})` : 'GaspolSuroboyo/1.0';
+  return contact ? `osm-map-fetch/1.0 (${contact})` : 'osm-map-fetch/1.0';
 }
 
-function explainManualWay(status: number, area: Area, file: string): never {
+function explainManualWay(status: number, query: string, file: string): never {
   const reason =
     status >= 500
       ? `Server Overpass sedang bermasalah (status ${status}). Coba lagi beberapa menit lagi, atau pakai cara manual:`
@@ -41,12 +44,11 @@ function explainManualWay(status: number, area: Area, file: string): never {
 2. Jalankan, pilih Export, lalu unduh data mentah OSM.
 3. Simpan sebagai ${file}, lalu jalankan npm run map:build.
 
-${buildQuery(area)}`);
+${query}`);
   process.exit(1);
 }
 
-async function fetchArea(area: Area, force: boolean): Promise<void> {
-  const file = `data/raw/${area.id}.json`;
+async function download(file: string, query: string, force: boolean): Promise<void> {
   if (existsSync(file) && !force) {
     console.log(`${file} sudah ada, dilewati. Pakai --force untuk mengambil ulang.`);
     return;
@@ -54,15 +56,19 @@ async function fetchArea(area: Area, force: boolean): Promise<void> {
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'User-Agent': userAgent() },
-    body: new URLSearchParams({ data: buildQuery(area) }),
+    body: new URLSearchParams({ data: query }),
   });
-  if (!response.ok) explainManualWay(response.status, area, file);
+  if (!response.ok) explainManualWay(response.status, query, file);
   const text = await response.text();
   const { elements } = JSON.parse(text) as { elements: unknown[] };
-  if (elements.length === 0) throw new Error(`Overpass mengirim data kosong untuk ${area.id}`);
+  if (elements.length === 0) throw new Error(`Overpass mengirim data kosong untuk ${file}`);
   writeFileSync(file, text);
   console.log(`${file}: ${elements.length} objek, ${(text.length / 1e6).toFixed(1)} MB`);
 }
 
 mkdirSync('data/raw', { recursive: true });
-for (const area of AREAS) await fetchArea(area, process.argv.includes('--force'));
+const force = process.argv.includes('--force');
+for (const area of AREAS) {
+  await download(`data/raw/${area.id}.json`, buildQuery(area, CITY), force);
+  await download(`data/raw/signals-${area.id}.json`, buildQuery(area, SIGNALS), force);
+}

@@ -8,6 +8,7 @@ const build = assembleArea({
   area: FIXTURE_AREA,
   neighbors: {},
   data: FIXTURE,
+  signalData: null,
   landmarks: [],
   places: [],
   start: {

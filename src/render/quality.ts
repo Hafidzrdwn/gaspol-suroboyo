@@ -5,7 +5,6 @@ export interface Quality {
   maxPixelRatio: number;
   /** Benda yang membuat bayangan sungguhan. Lingkaran gelap di bawah kendaraan selalu ada. */
   shadow: 'none' | 'vehicle' | 'city';
-  propShare: number;
   fogFarM: number;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
@@ -18,7 +17,6 @@ export const QUALITY: Record<QualityTier, Quality> = {
     chunkRadius: 1,
     maxPixelRatio: 1,
     shadow: 'none',
-    propShare: 0.4,
     fogFarM: 280,
     sheen: false,
     sway: false,
@@ -28,7 +26,6 @@ export const QUALITY: Record<QualityTier, Quality> = {
     chunkRadius: 2,
     maxPixelRatio: 1.5,
     shadow: 'vehicle',
-    propShare: 0.75,
     fogFarM: 520,
     sheen: true,
     sway: true,
@@ -38,7 +35,6 @@ export const QUALITY: Record<QualityTier, Quality> = {
     chunkRadius: 3,
     maxPixelRatio: 2,
     shadow: 'city',
-    propShare: 1,
     fogFarM: 800,
     sheen: true,
     sway: true,

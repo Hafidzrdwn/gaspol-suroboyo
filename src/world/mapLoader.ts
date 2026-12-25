@@ -6,6 +6,7 @@ import {
   chunkFile,
   type GraphHeader,
   type MapManifest,
+  type SignalPole,
 } from './mapFormat';
 import { type Road, RoadIndex } from './roadIndex';
 
@@ -28,6 +29,13 @@ export interface CityMap {
   allRoads: Road[];
   roads: RoadIndex;
   walls: SegmentGrid;
+  signals: SignalLight[];
+}
+
+/** Satu tiang lampu merah beserta gilirannya. */
+export interface SignalLight extends SignalPole {
+  phase: number;
+  phases: number;
 }
 
 export async function fetchBytes(url: string): Promise<ArrayBuffer> {
@@ -70,6 +78,11 @@ const roadsOf = (file: Gspl<GraphHeader>): Road[] =>
     points: readFloats(file, points),
   }));
 
+const lightsOf = ({ header }: Gspl<GraphHeader>): SignalLight[] =>
+  header.signals.flatMap(({ phases, approaches }) =>
+    approaches.flatMap(({ phase, pole }) => (pole ? [{ ...pole, phase, phases }] : [])),
+  );
+
 /** Memuat semua yang dibutuhkan sebelum pemain boleh bergerak. */
 export async function loadCityMap(onProgress: (share: number) => void): Promise<CityMap> {
   let done = 0;
@@ -101,6 +114,7 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     manifests: areas.map(({ manifest }) => manifest),
     chunks: areas.flatMap(({ chunks }) => chunks),
     roads: new RoadIndex(allRoads),
+    signals: areas.flatMap(({ graph }) => lightsOf(graph)),
     walls: new SegmentGrid(areas.flatMap(({ colliders }) => segmentsOf(colliders, loaded))),
   };
 }

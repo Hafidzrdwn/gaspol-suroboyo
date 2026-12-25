@@ -1,6 +1,8 @@
 import { BufferAttribute, BufferGeometry, type InstancedMesh, Mesh, type PerspectiveCamera } from 'three';
+import type { Solid, SolidGrid } from '../../sim/solidProps';
 import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
+import type { SignalLight } from '../../world/mapLoader';
 import { isInSite, type Site } from '../../world/placeSites';
 import { chunkMatrix } from '../coords';
 import type { GroundFocus } from '../motion';
@@ -10,6 +12,7 @@ import { type CityUniforms, createCityMaterial } from './cityMaterial';
 import { packChunk } from './packChunk';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
+import { SignalField } from './signalField';
 import { addSiteMeshes } from './siteField';
 
 /** Kabut penuh sebelum tepi chunk terjauh, supaya chunk tidak terlihat muncul. */
@@ -33,8 +36,23 @@ export class CityScene extends Daylight {
   };
   private readonly material = createCityMaterial(this.uniforms);
   private readonly meshes = new Map<string, Mesh>();
-  private readonly props = new PropField(this.scene, this.uniforms);
+  private readonly solids: SolidGrid;
+  private readonly props: PropField;
+  private readonly signals: SignalField;
+  private seconds = 0;
   private siteMeshes: InstancedMesh[] = [];
+
+  constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid) {
+    super(readHours);
+    this.solids = solids;
+    this.props = new PropField(this.scene, this.uniforms, solids);
+    this.signals = new SignalField(this.scene, this.props.solid, solids, lights);
+  }
+
+  /** Jam sim untuk giliran lampu merah. */
+  setClock(seconds: number): void {
+    this.seconds = seconds;
+  }
 
   override setQuality(quality: Quality): void {
     super.setQuality(quality);
@@ -83,8 +101,15 @@ export class CityScene extends Daylight {
     uniforms.uLamps.value = this.lamps;
     uniforms.uFogFar.value = this.fogFarM;
     uniforms.uTime.value += dt;
-    this.props.update(quality.propShare, this.lamps > 0);
+    this.solids.forEachMoved(this.move);
+    this.signals.update(this.seconds);
+    this.props.update(this.lamps > 0);
   }
+
+  private readonly move = (solid: Solid): void => {
+    if (solid.kind === 'trafficLight') this.signals.move(solid);
+    else this.props.move(solid);
+  };
 
   protected override get fogFarM(): number {
     const { fogFarM, chunkRadius } = this.quality;

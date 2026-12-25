@@ -1,5 +1,6 @@
 import { CityScene } from '../render/city/cityScene';
 import type { SegmentGrid } from '../sim/collide';
+import { SolidGrid } from '../sim/solidProps';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
@@ -51,9 +52,14 @@ function startOf({ manifests }: CityMap): Pose {
   return start;
 }
 
-function driveWorld(map: CityMap, sites: readonly Site[], streamer: ChunkStreamer, start: Pose): DriveWorld {
+function driveWorld(
+  { map, sites, scene, streamer }: Pick<City, 'map' | 'sites' | 'scene' | 'streamer'>,
+  solids: SolidGrid,
+  start: Pose,
+): DriveWorld {
   return {
     grid: map.walls,
+    solids,
     start,
     surfaceAt(x, y) {
       const surface = map.roads.surfaceAt(x, y);
@@ -63,7 +69,10 @@ function driveWorld(map: CityMap, sites: readonly Site[], streamer: ChunkStreame
       const hit = map.roads.nearest(x, y);
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;
     },
-    visit: (x, y) => streamer.update(x, y),
+    visit(x, y, seconds) {
+      streamer.update(x, y);
+      scene.setClock(seconds);
+    },
     setReach(chunkRadius) {
       streamer.radius = chunkRadius;
     },
@@ -76,14 +85,19 @@ function driveWorld(map: CityMap, sites: readonly Site[], streamer: ChunkStreame
  */
 export async function loadCity(onProgress: (share: number) => void, last: Pose | null): Promise<City> {
   const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
-  const scene = new CityScene(() => worldClock.hours());
+  const solids = new SolidGrid();
+  const scene = new CityScene(() => worldClock.hours(), map.signals, solids);
   const start = startOf(map);
   const network = new RoadNetwork(map.allRoads, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
   const sites = placeSites(map, network);
   scene.addSites(sites);
   const streamer = new ChunkStreamer(map.chunks, scene, FIRST_VIEW_RADIUS);
   const hit = last && map.roads.nearest(last.x, last.y);
-  const world = driveWorld(map, sites, streamer, hit ? poseOnRoad(hit, last.yaw, map.walls) : start);
+  const world = driveWorld(
+    { map, sites, scene, streamer },
+    solids,
+    hit ? poseOnRoad(hit, last.yaw, map.walls) : start,
+  );
   await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
   onProgress(1);
   return { map, world, scene, streamer, network, sites, start };

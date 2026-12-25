@@ -133,7 +133,7 @@ export class Drive implements LoopHooks {
     const shownSeconds = isRunning ? frameSeconds : 0;
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
-    session.world.visit?.(x, y);
+    session.world.visit?.(x, y, session.seconds);
     frame.surface = session.surface;
     frame.condition = session.state.condition;
     frame.down = downShare(session.state);
@@ -154,7 +154,7 @@ export class Drive implements LoopHooks {
   private renderTitle(frameSeconds: number): void {
     const { tour, session, stage } = this;
     tour.update(frameSeconds);
-    session.world.visit?.(tour.camera.x, tour.camera.y);
+    session.world.visit?.(tour.camera.x, tour.camera.y, session.seconds);
     stage.renderTour(tour.camera, session.visual, frameSeconds);
   }
 

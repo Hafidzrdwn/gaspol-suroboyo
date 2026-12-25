@@ -1,5 +1,6 @@
 import type { GUI } from 'lil-gui';
 import type { DriveSession } from '../game/driveSession';
+import { SOLID_RULES } from '../sim/solidProps';
 
 /** Bensin dan kondisi bisa digeser langsung, untuk mencoba SPBU, bengkel, dan derek. */
 export function addConditionControls(gui: GUI, session: DriveSession): void {
@@ -42,4 +43,11 @@ export function addConditionControls(gui: GUI, session: DriveSession): void {
   folder.add(actions, 'stall').name('Matikan mesin');
   folder.add(actions, 'ruin').name('Habiskan semuanya');
   folder.add(actions, 'restore').name('Pulihkan semuanya');
+}
+
+/** Momentum yang merobohkan tiang. Mobil 1.120 kg pada 30 km/jam punya sekitar 9.300. */
+export function addSolidControls(gui: GUI): void {
+  const folder = gui.addFolder('Ambang roboh (kg m/s)').close();
+  folder.add(SOLID_RULES.streetLamp, 'toppleNs', 0, 30000, 500).name('Tiang lampu');
+  folder.add(SOLID_RULES.trafficLight, 'toppleNs', 0, 30000, 500).name('Lampu merah');
 }

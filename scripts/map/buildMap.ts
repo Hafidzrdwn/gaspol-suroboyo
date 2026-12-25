@@ -33,7 +33,8 @@ function writeArea(build: AreaBuild): void {
 }
 
 function report(build: AreaBuild): void {
-  const { graph, buildings, blocked, walls, manifest, files } = build;
+  const { graph, buildings, blocked, walls, manifest, files, signals } = build;
+  const approaches = signals.flatMap((signal) => signal.approaches);
   const kilometres = graph.edges.reduce((sum, edge) => sum + edgeLength(edge), 0) / 1000;
   const bytes = [...files.values()].reduce((sum, file) => sum + file.length, 0);
   const count = (kind: string) => manifest.places.filter((place) => place.kind === kind).length;
@@ -44,6 +45,7 @@ ${manifest.id}
   Gedung           ${buildings.length}, dibuang karena dilewati jalan ${blocked.length} (${named.join(', ') || 'tanpa nama'})
   Gedung sintetis  0
   Dinding          ${walls.length} ruas
+  Lampu merah      ${signals.length} persimpangan, ${approaches.filter(({ pole }) => pole).length} tiang untuk ${approaches.length} arah datang
   Chunk            ${manifest.chunks.length}
   Ukuran           ${(bytes / KB).toFixed(0)} KB
   Tempat           ${count('fuel')} SPBU, ${count('repair')} bengkel
@@ -67,6 +69,7 @@ const builds: AreaBuild[] = [];
 const problems: string[] = [];
 for (const area of AREAS) {
   const raw = `data/raw/${area.id}.json`;
+  const signalFile = `data/raw/signals-${area.id}.json`;
   if (!existsSync(raw)) {
     console.log(`${raw} belum ada, petak dilewati. Jalankan npm run map:fetch dulu.`);
     continue;
@@ -75,6 +78,7 @@ for (const area of AREAS) {
     area,
     neighbors: neighborsOf(area),
     data: readJson<OsmData>(raw),
+    signalData: existsSync(signalFile) ? readJson<OsmData>(signalFile) : null,
     landmarks: landmarks.filter((landmark) => landmark.area === area.id),
     places,
     start,

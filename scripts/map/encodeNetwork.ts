@@ -2,11 +2,13 @@ import { type ColliderHeader, type GraphHeader, MAP_FORMAT_VERSION } from '../..
 import type { Wall } from './colliders';
 import { BufferWriter } from './encodeChunk';
 import type { RoadGraph } from './roads';
+import type { PlacedSignal } from './signals';
 
-export function encodeGraph(graph: RoadGraph): Uint8Array {
+export function encodeGraph(graph: RoadGraph, signals: readonly PlacedSignal[]): Uint8Array {
   const writer = new BufferWriter();
   const nodeIds = [...graph.nodes.keys()];
   const position = new Map(nodeIds.map((id, i) => [id, i]));
+  const edgeAt = new Map(graph.edges.map((edge, i) => [edge, i]));
   const header: GraphHeader = {
     version: MAP_FORMAT_VERSION,
     nodeIds,
@@ -21,6 +23,10 @@ export function encodeGraph(graph: RoadGraph): Uint8Array {
       oneway,
       bridge,
       points: writer.add(Float32Array.from(points.flat())),
+    })),
+    signals: signals.map(({ phases, approaches }) => ({
+      phases,
+      approaches: approaches.map(({ edge, ...rest }) => ({ ...rest, edge: edgeAt.get(edge)! })),
     })),
   };
   return writer.encode(header);

@@ -5,7 +5,7 @@ import { VEHICLES, type VehicleEntry } from '../game/vehicles';
 import { defaultFeel } from '../render/camera/cameraModes';
 import type { VehicleSpec } from '../sim/types';
 import { addCameraControls } from './cameraPanel';
-import { addConditionControls } from './conditionPanel';
+import { addConditionControls, addSolidControls } from './conditionPanel';
 import { addSpecControls, changedNumbers } from './specTuning';
 import { addStats } from './stats';
 import { addWorldControls } from './worldPanel';
@@ -40,6 +40,7 @@ export function createDebugPanel(drive: Drive, city: City | null): () => void {
   });
   const stopStats = addStats(gui, drive, city);
   addConditionControls(gui, drive.session);
+  addSolidControls(gui);
   addWorldControls(gui, drive);
   addCameraControls(gui, drive);
   const names = VEHICLES.map(({ name }) => name);

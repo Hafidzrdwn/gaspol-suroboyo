@@ -1,58 +1,38 @@
 import type { PropKind } from '../../src/world/mapFormat';
-import type { Building } from './buildings';
 import type { ChunkMeshes } from './chunkMeshes';
-import {
-  distance,
-  distanceToSegment,
-  hash01,
-  inRect,
-  insideRings,
-  lerpPoint,
-  rectOf,
-  signedArea,
-} from './geometry';
-import { type Junction, junctionsOf, type RoadIndex } from './junctions';
+import { type FreeSpot, freeSpotCheck, type OpenLand, Spacing } from './freeSpot';
+import { distance, hash01, insideRings, lerpPoint, signedArea } from './geometry';
 import type { OsmData } from './osm';
 import { centerOf } from './osm';
-import type { Point, Rect } from './project';
+import type { Point } from './project';
 import { hasSidewalk } from './roadMesh';
 import type { RoadEdge, RoadGraph } from './roads';
-import { SpatialIndex } from './spatialIndex';
-import { type FlatArea, isInAny } from './water';
+import type { FlatArea } from './water';
 
 const TREE_EVERY_M = 13;
 const LAMP_EVERY_M = 34;
 const LAMP_OFFSET_M = 0.7;
 const TREE_OFFSET_M = 1.5;
+/** Kerucut parkir berjajar tiga di tepi trotoar. */
+const CONES_EVERY_M = 60;
+const CONES_CHANCE = 0.3;
+const CONE_OFFSET_M = 0.5;
+const CONE_ROW_M = 1.4;
+const CONE_SPACING_M = 1;
+const LAMP_SPACING_M = 8;
+const PLANT_SPACING_M = 2.5;
 const PARK_M2_PER_TREE = 110;
 const MAX_TREES_PER_PARK = 160;
 const GREEN = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
-const SIGNALED = new Set(['trunk', 'primary', 'secondary']);
 
-export interface PropWorld {
+type Gaps = readonly [wallM: number, roadM: number];
+
+export interface PropWorld extends OpenLand {
   data: OsmData;
-  zone: Rect;
   graph: RoadGraph;
-  roads: RoadIndex;
-  buildings: readonly Building[];
-  water: readonly FlatArea[];
   parks: readonly FlatArea[];
-}
-
-type FreeSpot = (p: Point, wallGap: number, roadGap: number) => boolean;
-
-function freeSpotCheck({ zone, roads, buildings, water }: PropWorld): FreeSpot {
-  const index = new SpatialIndex<Building>();
-  for (const building of buildings) index.add(rectOf(building.rings[0]!), building);
-  return (p, wallGap, roadGap) => {
-    if (!inRect(p, zone) || roads.clearance(p, 8) < roadGap || isInAny(p, water)) return false;
-    for (const { rings } of index.near(rectOf([p], wallGap))) {
-      if (insideRings(p, rings)) return false;
-      const ring = rings[0]!;
-      if (ring.some((a, i) => distanceToSegment(p, a, ring[(i + 1) % ring.length]!) < wallGap)) return false;
-    }
-    return true;
-  };
+  /** Tiang lampu merah, yang dipasang lebih dulu. */
+  poles: readonly Point[];
 }
 
 /** Mengunjungi titik di tepi jalan pada jarak tetap, bergantian kiri dan kanan. */
@@ -78,20 +58,58 @@ function alongRoad(
   });
 }
 
-function addRoadside(out: ChunkMeshes, edge: RoadEdge, isFree: FreeSpot): void {
+/** Memasang benda hanya kalau letaknya sah dan cukup jauh dari benda lain. */
+class PropPlacer {
+  private readonly out: ChunkMeshes;
+  private readonly isFree: FreeSpot;
+  private readonly all = new Spacing();
+  private readonly lights = new Spacing();
+
+  constructor(out: ChunkMeshes, isFree: FreeSpot, poles: readonly Point[]) {
+    this.out = out;
+    this.isFree = isFree;
+    for (const pole of poles) for (const spacing of [this.all, this.lights]) spacing.add(pole);
+  }
+
+  lamp(p: Point, yaw: number): void {
+    if (!this.lights.isApart(p, LAMP_SPACING_M) || !this.isFree(p, 0.4, LAMP_OFFSET_M - 0.2)) return;
+    this.put('streetLamp', p, yaw, 1);
+    this.lights.add(p);
+  }
+
+  plant(kind: 'tree' | 'palm', p: Point, yaw: number, scale: number, [wallGap, roadGap]: Gaps): void {
+    if (this.all.isApart(p, PLANT_SPACING_M) && this.isFree(p, wallGap, roadGap))
+      this.put(kind, p, yaw, scale);
+  }
+
+  cone(p: Point): void {
+    if (this.all.isApart(p, CONE_SPACING_M) && this.isFree(p, 0.4, CONE_OFFSET_M - 0.2))
+      this.put('cone', p, 0, 1);
+  }
+
+  private put(kind: PropKind, p: Point, yaw: number, scale: number): void {
+    this.out.addProp(kind, p, yaw, scale);
+    this.all.add(p);
+  }
+}
+
+function addRoadside(edge: RoadEdge, placer: PropPlacer): void {
   if (!hasSidewalk(edge)) return;
-  alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => {
-    if (isFree(p, 0.4, LAMP_OFFSET_M - 0.2)) out.addProp('streetLamp', p, yaw, 1);
-  });
+  alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw));
   if (!GREEN.has(edge.cls)) return;
-  const kind: PropKind = edge.cls === 'trunk' || edge.cls === 'primary' ? 'palm' : 'tree';
+  const kind = edge.cls === 'trunk' || edge.cls === 'primary' ? 'palm' : 'tree';
   alongRoad(edge, TREE_EVERY_M, TREE_OFFSET_M, (p, yaw, n) => {
     const random = hash01(edge.wayId, n);
-    if (random < 0.75 && isFree(p, 1.6, 1.2)) out.addProp(kind, p, yaw + random * 6, 0.8 + random * 0.5);
+    if (random < 0.75) placer.plant(kind, p, yaw + random * 6, 0.8 + random * 0.5, [1.6, 1.2]);
+  });
+  alongRoad(edge, CONES_EVERY_M, CONE_OFFSET_M, (p, yaw, n) => {
+    if (hash01(edge.wayId, n + 499) > CONES_CHANCE) return;
+    for (const along of [-CONE_ROW_M, 0, CONE_ROW_M])
+      placer.cone([p[0] - Math.sin(yaw) * along, p[1] + Math.cos(yaw) * along]);
   });
 }
 
-function addParkTrees(out: ChunkMeshes, { rings, rect }: FlatArea, salt: number, isFree: FreeSpot): void {
+function addParkTrees({ rings, rect }: FlatArea, salt: number, placer: PropPlacer): void {
   const area = Math.abs(signedArea(rings[0]!));
   const width = rect.maxX - rect.minX;
   const height = rect.maxY - rect.minY;
@@ -99,37 +117,18 @@ function addParkTrees(out: ChunkMeshes, { rings, rect }: FlatArea, salt: number,
   // Titik acak disebar di kotak pembungkus, jadi jumlahnya dinaikkan sebesar porsi kotak yang kosong.
   for (let i = 0; i < (wanted * width * height) / area; i++) {
     const p: Point = [rect.minX + hash01(i, salt) * width, rect.minY + hash01(i, salt + 7919) * height];
-    if (insideRings(p, rings) && isFree(p, 1.8, 1.5)) out.addProp('tree', p, i, 0.8 + hash01(i, 3) * 0.6);
-  }
-}
-
-function addTrafficLights(out: ChunkMeshes, { at, edges }: Junction): void {
-  const big = edges.filter((edge) => SIGNALED.has(edge.cls));
-  if (big.length < 3) return;
-  for (const edge of big) {
-    const fromStart = distance(edge.points[0]!, at) < 0.01;
-    if (edge.oneway && fromStart) continue;
-    const next = fromStart ? edge.points[1]! : edge.points.at(-2)!;
-    const yaw = Math.atan2(next[1] - at[1], next[0] - at[0]);
-    const back = Math.max(...big.map(({ width }) => width / 2)) + 1.5;
-    const left = edge.width / 2 + 0.6;
-    const p: Point = [
-      at[0] + Math.cos(yaw) * back + Math.sin(yaw) * left,
-      at[1] + Math.sin(yaw) * back - Math.cos(yaw) * left,
-    ];
-    out.addProp('trafficLight', p, yaw, 1);
+    if (insideRings(p, rings)) placer.plant('tree', p, i, 0.8 + hash01(i, 3) * 0.6, [1.8, 1.5]);
   }
 }
 
 export function addProps(out: ChunkMeshes, world: PropWorld): void {
-  const isFree = freeSpotCheck(world);
+  const placer = new PropPlacer(out, freeSpotCheck(world), world.poles);
   for (const element of world.data.elements) {
     const p = element.tags?.natural === 'tree' ? centerOf(element) : null;
-    if (p && isFree(p, 0.5, 0.5)) out.addProp('tree', p, element.id % 6, 1);
+    if (p) placer.plant('tree', p, element.id % 6, 1, [0.5, 0.5]);
   }
-  for (const edge of world.graph.edges) addRoadside(out, edge, isFree);
+  for (const edge of world.graph.edges) addRoadside(edge, placer);
   world.parks.forEach((park, i) => {
-    addParkTrees(out, park, i, isFree);
+    addParkTrees(park, i, placer);
   });
-  for (const junction of junctionsOf(world.graph).values()) addTrafficLights(out, junction);
 }

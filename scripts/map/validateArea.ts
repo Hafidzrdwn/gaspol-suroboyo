@@ -1,8 +1,11 @@
 import { decodeChunk, openGspl, readFloats } from '../../src/world/decodeChunk';
-import type { ColliderHeader, GraphHeader } from '../../src/world/mapFormat';
+import { type ColliderHeader, chunkCenter, type GraphHeader } from '../../src/world/mapFormat';
 import type { AreaBuild } from './assembleArea';
+import { freeSpotCheck } from './freeSpot';
 import { insideRings } from './geometry';
-import { mainGraphShare } from './junctions';
+import { mainGraphShare, RoadIndex } from './junctions';
+import type { Point } from './project';
+import { isDoubled, polesOf } from './signals';
 
 const MIN_MAIN_GRAPH_SHARE = 0.85;
 
@@ -36,11 +39,40 @@ async function checkNetwork({ files }: AreaBuild): Promise<string[]> {
   ];
 }
 
+async function propPoints(files: AreaBuild['files']): Promise<Array<[kind: string, at: Point]>> {
+  const packed = [...files].filter(([name]) => name.startsWith('c_')).map(([, bytes]) => bytes);
+  const chunks = await Promise.all(packed.map((bytes) => decodeChunk(asBlobPart(bytes))));
+  return chunks.flatMap(({ cx, cy, props }) =>
+    props.flatMap(({ kind, instances }) =>
+      Array.from({ length: instances.length / 4 }, (_, i): [string, Point] => [
+        kind,
+        [instances[i * 4]! + chunkCenter(cx), instances[i * 4 + 1]! + chunkCenter(cy)],
+      ]),
+    ),
+  );
+}
+
+/** Tidak boleh ada benda di aspal, di dalam gedung, atau lampu merah yang dobel. */
+export async function checkPlacement(build: AreaBuild): Promise<string[]> {
+  const isFree = freeSpotCheck({ ...build, roads: new RoadIndex(build.graph) });
+  const poles = polesOf(build.signals);
+  const placed = [
+    ...(await propPoints(build.files)),
+    ...poles.map(({ x, y }): [string, Point] => ['lampu merah', [x, y]]),
+  ];
+  const misplaced = placed.filter(([, at]) => !isFree(at, 0, 0));
+  const doubled = poles.filter((a, i) => poles.some((b, j) => j > i && isDoubled(a, b)));
+  return [
+    ...misplaced.map(([kind, at]) => `${kind} salah tempat di ${at.map(Math.round).join(', ')}`),
+    ...doubled.map(({ x, y }) => `lampu merah dobel di ${Math.round(x)}, ${Math.round(y)}`),
+  ];
+}
+
 /** Daftar masalah yang harus menghentikan build. Kosong berarti aman. */
 export async function validateArea(build: AreaBuild): Promise<string[]> {
   const chunks = [...build.files].filter(([name]) => name.startsWith('c_'));
   const problems = (await Promise.all(chunks.map(([name, bytes]) => checkChunk(name, bytes)))).flat();
-  problems.push(...(await checkNetwork(build)));
+  problems.push(...(await checkNetwork(build)), ...(await checkPlacement(build)));
   const share = mainGraphShare(build.graph);
   if (share < MIN_MAIN_GRAPH_SHARE) {
     problems.push(`Graf utama hanya memuat ${(share * 100).toFixed(1)}% panjang jalan`);

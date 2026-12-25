@@ -1,4 +1,4 @@
-export const MAP_FORMAT_VERSION = 1;
+export const MAP_FORMAT_VERSION = 2;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -8,7 +8,7 @@ export interface BufferRef {
 }
 
 export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'marking' | 'water' | 'building' | 'roof';
-export type PropKind = 'tree' | 'palm' | 'streetLamp' | 'trafficLight' | 'bench' | 'cone' | 'stall';
+export type PropKind = 'tree' | 'palm' | 'streetLamp' | 'bench' | 'cone' | 'stall';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
 export interface ChunkMesh {
@@ -53,12 +53,39 @@ export interface GraphEdge {
   points: BufferRef;
 }
 
+/** Tiang lampu merah. `yaw` menghadap kendaraan yang datang. */
+export interface SignalPole {
+  x: number;
+  y: number;
+  yaw: number;
+  /** Lengan menjulur ke atas lajur, untuk jalan lebar. */
+  hasArm: boolean;
+}
+
+export interface SignalApproach {
+  /** Nomor sisi di `edges`. */
+  edge: number;
+  /** Benar kalau kendaraan masuk ke persimpangan lewat ujung akhir sisi. */
+  atEnd: boolean;
+  /** Arah dengan fase yang sama menyala bersama. */
+  phase: number;
+  stopAlongM: number;
+  pole: SignalPole | null;
+}
+
+/** Satu persimpangan nyata, yang bisa terdiri dari beberapa simpul. */
+export interface SignalGroup {
+  phases: number;
+  approaches: SignalApproach[];
+}
+
 export interface GraphHeader {
   version: number;
   /** ID yang sama di dua petak berarti simpul yang sama. ID negatif adalah potongan di batas petak. */
   nodeIds: number[];
   nodes: BufferRef;
   edges: GraphEdge[];
+  signals: SignalGroup[];
 }
 
 export interface ColliderHeader {

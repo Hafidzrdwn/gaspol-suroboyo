@@ -53,7 +53,9 @@ varying float vClear;
 void main() {
   vSpread = uv;
   vec4 seen = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-  vClear = 1.0 - smoothstep(uFogFar * 0.2, uFogFar * 0.75, -seen.z);
+  // Lampu yang roboh tidak lagi menerangi aspal.
+  float upright = step(0.99, normalize(instanceMatrix[1].xyz).y);
+  vClear = upright - upright * smoothstep(uFogFar * 0.2, uFogFar * 0.75, -seen.z);
   gl_Position = projectionMatrix * seen;
 }
 `;

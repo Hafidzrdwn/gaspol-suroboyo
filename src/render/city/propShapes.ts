@@ -1,6 +1,6 @@
 import { type BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, type Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { PropKind } from '../../world/mapFormat';
+import type { SolidKind } from '../../sim/solidProps';
 import { box, loft, rod, type Vec3, warp } from '../vehicles/shapes';
 
 const BARK = '#6b5442';
@@ -60,7 +60,7 @@ const palm = () => [
   ...Array.from({ length: 7 }, (_, i) => painted(frond((i / 7) * 2 * Math.PI), LEAF.dark, LEAF.light)),
 ];
 
-/** Lengan lampu dan muka lampu lalu lintas mengarah ke +X. */
+/** Lengan lampu mengarah ke +X. */
 const streetLamp = () => [
   painted(rod([0, -0.1, 0], [0, 6.6, 0], 0.075, 0.05, 5), POLE),
   painted(rod([0, 6.5, 0], [1.5, 6.95, 0], 0.045, 0.035, 4), POLE),
@@ -68,17 +68,16 @@ const streetLamp = () => [
   painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
 ];
 
-const trafficLight = () => [
-  painted(rod([0, -0.1, 0], [0, 3.6, 0], 0.06, 0.05, 5), POLE),
-  painted(box([0.2, 0.95, 0.32], [0.05, 3.3, 0]), '#23282d'),
-  ...['#c8372d', '#ffc233', '#3f9a5f'].map((color, i) =>
-    painted(box([0.03, 0.2, 0.2], [0.16, 3.6 - i * 0.29, 0]), color, color, i === 2 ? 2 : 0.1),
-  ),
+const cone = () => [
+  painted(box([0.38, 0.04, 0.38], [0, 0.02, 0]), '#2b2f33'),
+  painted(rod([0, 0.04, 0], [0, 0.34, 0], 0.15, 0.092, 8), '#e8662a'),
+  painted(rod([0, 0.34, 0], [0, 0.48, 0], 0.092, 0.066, 8), '#f4efe6'),
+  painted(rod([0, 0.48, 0], [0, 0.72, 0], 0.066, 0.022, 8), '#e8662a'),
 ];
 
-const SHAPES: Partial<Record<PropKind, () => BufferGeometry[]>> = { tree, palm, streetLamp, trafficLight };
+const SHAPES: Partial<Record<SolidKind, () => BufferGeometry[]>> = { tree, palm, streetLamp, cone };
 /** Goyangan pucuk dalam meter. Batang bawah diam. */
-const SWAY_M: Partial<Record<PropKind, number>> = { tree: 0.09, palm: 0.16 };
+const SWAY_M: Partial<Record<SolidKind, number>> = { tree: 0.09, palm: 0.16 };
 
 function addSway(shape: BufferGeometry, topM: number): void {
   const position = shape.getAttribute('position');
@@ -90,8 +89,8 @@ function addSway(shape: BufferGeometry, topM: number): void {
   }
 }
 
-/** `null` untuk jenis yang belum dipakai data peta. */
-export function buildPropShape(kind: PropKind): BufferGeometry | null {
+/** `null` untuk jenis yang digambar di tempat lain. */
+export function buildPropShape(kind: SolidKind): BufferGeometry | null {
   const parts = SHAPES[kind]?.();
   if (!parts) return null;
   const shape = mergeGeometries(parts);

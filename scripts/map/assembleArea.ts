@@ -1,4 +1,4 @@
-import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
+import { chunkFile, MAP_FORMAT_VERSION, type MapManifest, type SignalPole } from '../../src/world/mapFormat';
 import type { Area } from './areas';
 import { addBuilding } from './buildingMesh';
 import { type Building, blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
@@ -12,8 +12,10 @@ import {
   shoreWalls,
   type Wall,
 } from './colliders';
+import { signalCrossings } from './crossings';
 import { encodeChunk } from './encodeChunk';
 import { encodeColliders, encodeGraph } from './encodeNetwork';
+import { freeSpotCheck } from './freeSpot';
 import { RoadIndex } from './junctions';
 import {
   isLandmarkFootprint,
@@ -24,12 +26,13 @@ import {
   resolveStart,
   type StartEntry,
 } from './landmarks';
-import type { OsmData } from './osm';
+import { centerOf, type OsmData } from './osm';
 import { LEVEL_M, TINT } from './palette';
 import { growBounds, projectBounds, type Rect } from './project';
 import { addProps } from './props';
 import { addRoads } from './roadMesh';
 import { buildRoadGraph, type RoadGraph } from './roads';
+import { type PlacedSignal, placeSignals, polesOf } from './signals';
 import { addFlatArea, addGround, type FlatArea, parseParks, parseWater } from './water';
 
 const MARGIN_M = 60;
@@ -39,6 +42,8 @@ export interface AreaInput {
   area: Area;
   neighbors: Partial<Record<Side, string>>;
   data: OsmData;
+  /** Titik lampu merah dari OSM, `null` kalau belum pernah diunduh. */
+  signalData: OsmData | null;
   landmarks: readonly LandmarkEntry[];
   places: readonly PlaceEntry[];
   start: StartEntry | null;
@@ -55,6 +60,7 @@ export interface AreaBuild {
   water: FlatArea[];
   parks: FlatArea[];
   walls: Wall[];
+  signals: PlacedSignal[];
   missingLandmarks: string[];
 }
 
@@ -108,7 +114,12 @@ function readWorld(input: AreaInput): World {
   return { zone, graph, roads, landmarks, buildings, blocked, water, parks };
 }
 
-function buildMeshes(data: OsmData, world: World, barriers: readonly Wall[]): ChunkMeshes {
+function buildMeshes(
+  data: OsmData,
+  world: World,
+  barriers: readonly Wall[],
+  poles: SignalPole[],
+): ChunkMeshes {
   const out = new ChunkMeshes();
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
@@ -116,8 +127,13 @@ function buildMeshes(data: OsmData, world: World, barriers: readonly Wall[]): Ch
   addRoads(out, world.graph);
   for (const building of world.buildings) addBuilding(out, building, world.roads);
   for (const barrier of barriers) addBarrier(out, barrier);
-  addProps(out, { data, ...world });
+  addProps(out, { data, poles: poles.map(({ x, y }) => [x, y]), ...world });
   return out;
+}
+
+function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
+  const mapped = signalData?.elements.filter(({ tags }) => tags?.highway === 'traffic_signals').map(centerOf);
+  return placeSignals(signalCrossings(world.graph, mapped ?? null), freeSpotCheck(world));
 }
 
 export function assembleArea(input: AreaInput): AreaBuild {
@@ -125,9 +141,10 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const { roads, landmarks, ...shown } = world;
   const bounds = projectBounds(input.area.bounds);
   const { walls, seams, visible } = collectWalls(input, world, roads);
-  const chunks = [...buildMeshes(input.data, world, visible).chunks.values()];
+  const signals = findSignals(input, world);
+  const chunks = [...buildMeshes(input.data, world, visible, polesOf(signals)).chunks.values()];
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
-  files.set('graph.gspl', encodeGraph(world.graph));
+  files.set('graph.gspl', encodeGraph(world.graph, signals));
   files.set('colliders.gspl', encodeColliders(walls, seams));
   const manifest: MapManifest = {
     version: MAP_FORMAT_VERSION,
@@ -138,5 +155,5 @@ export function assembleArea(input: AreaInput): AreaBuild {
     places: resolvePlaces(input.places, bounds),
     start: input.start && resolveStart(input.start, roads, bounds),
   };
-  return { ...shown, manifest, files, walls, missingLandmarks: landmarks.missing };
+  return { ...shown, manifest, files, walls, signals, missingLandmarks: landmarks.missing };
 }
