@@ -1,10 +1,10 @@
-import { hasSidewalk, RED_BOX_ORDER, SIDEWALK_M } from '../../src/world/roadTraits';
+import { hasSidewalk, RED_BOX_ORDER, SIDEWALK_M, walkwayM } from '../../src/world/roadTraits';
 import { distanceToSegment, segmentsCross } from './geometry';
 import type { RoadIndex, RoadSegment } from './junctions';
 import { rankOf } from './roadSurface';
 import type { RoadEdge, RoadGraph } from './roads';
 
-const reachOf = ({ width, cls }: RoadEdge) => width / 2 + (hasSidewalk(cls) ? SIDEWALK_M : 0);
+const reachOf = ({ width, cls, name }: RoadEdge) => width / 2 + (hasSidewalk(cls) ? walkwayM(name) : 0);
 
 function isOverlapping(s: RoadSegment, t: RoadSegment): boolean {
   const reach = reachOf(s.edge) + reachOf(t.edge);

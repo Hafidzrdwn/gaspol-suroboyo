@@ -1,6 +1,7 @@
 import { type ArtGroup, artOf, aspectOf, BANNERS, BILLBOARDS } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
 import { hash01 } from './geometry';
+import { isHeritageStreet } from './heritage';
 import { edgeLength } from './junctions';
 import { BIG_ROADS, kerbSpot, leftSides } from './kerbside';
 import type { Point } from './project';
@@ -40,6 +41,7 @@ export class AdvertPlacer {
   }
 
   line(edge: RoadEdge): void {
+    if (isHeritageStreet(edge.name)) return;
     if (BIG_ROADS.has(edge.cls)) {
       this.addBillboards(edge);
       this.addFlags(edge);

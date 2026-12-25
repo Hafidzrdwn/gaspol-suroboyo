@@ -3,49 +3,17 @@ import type { SignMount } from '../../src/world/mapFormat';
 import { artOf, aspectOf, MENUS, MURALS, POSTERS, SHOPS } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
 import { hash01, lerpPoint } from './geometry';
+import { HERITAGE_LOOKS, OFF_STREET } from './heritage';
 import { pick } from './palette';
 import type { Point } from './project';
 import type { Trade } from './shopTrades';
+import { USUAL } from './usualTrades';
 import { Variety } from './variety';
 
-const STREET_TRADES: readonly Trade[] = [
-  'food',
-  'food',
-  'food',
-  'cafe',
-  'store',
-  'store',
-  'health',
-  'fashion',
-  'fashion',
-  'tech',
-  'motor',
-  'motor',
-  'build',
-  'print',
-  'beauty',
-  'gold',
-  'bakery',
-  'school',
-];
-/** Usaha yang dipilih kalau OSM tidak mencatat apa pun di gedung itu. */
-const USUAL: Record<FacadeKind, readonly Trade[]> = {
-  house: ['home'],
-  oldShop: STREET_TRADES,
-  newShop: [...STREET_TRADES, 'fastfood', 'bank', 'office'],
-  colonial: ['cafe', 'cafe', 'food', 'bakery', 'fashion', 'bank', 'gold'],
-  artDeco: ['cafe', 'fashion', 'office', 'bank', 'food', 'gold'],
-  office: ['office', 'office', 'bank'],
-  glassTower: ['office', 'bank'],
-  hotel: ['hotel'],
-  warehouse: ['motor', 'build', 'print'],
-  minimart: ['store'],
-  fastfood: ['fastfood'],
-  cafe: ['cafe'],
-};
 const EATERIES: ReadonlySet<Trade> = new Set(['food', 'cafe', 'fastfood']);
 const CLOTH_CHANCE = 0.6;
 const BLADE_CHANCE = 0.4;
+const HERITAGE_BLADE_CHANCE = 0.18;
 const CLOTH_M = 1.7;
 export const MURAL = { minM: 4.5, maxM: 6.5, low: 0.35, chance: 0.05, nearRoadM: 9, maxHeightM: 8 } as const;
 /** Lebar satu petak ruko. */
@@ -53,7 +21,7 @@ const UNIT_M = 6.5;
 const MAX_UNITS = 6;
 /** Tepat di atas kanopi. */
 const ABOVE_AWNING_M = FLOOR_M + 0.18;
-const BOARD = { minM: 1.6, maxM: 6.4 } as const;
+const BOARD = { minM: 1.6, maxM: 6.4, heritageMaxM: 3.8 } as const;
 const BLADE = { width: 0.6, height: 2.4, low: 4.9 } as const;
 const POSTER = { width: 0.42, height: 0.58, gap: 0.05 } as const;
 
@@ -69,6 +37,7 @@ export interface Front {
   kind: FacadeKind;
   seed: number;
   isTight: boolean;
+  isHeritage: boolean;
 }
 
 /** Memasang papan, kain, poster, dan mural di dinding. */
@@ -79,10 +48,12 @@ export class SignHanger {
   private readonly menus = new Variety();
   private readonly murals = new Variety();
   private readonly byTrade = new Map<Trade, number[]>();
+  private readonly calm: number[] = [];
 
   constructor(out: ChunkMeshes) {
     this.out = out;
-    SHOPS.forEach(({ trade }, i) => {
+    SHOPS.forEach(({ trade, look }, i) => {
+      if (HERITAGE_LOOKS.has(look) && !OFF_STREET.has(trade)) this.calm.push(artOf('shop', i));
       this.byTrade.set(trade, [...(this.byTrade.get(trade) ?? []), artOf('shop', i)]);
     });
   }
@@ -99,6 +70,13 @@ export class SignHanger {
     this.out.addSign({ x, y, z, yaw, width: size[0], height: size[1], art, mount, poleAside: 0 });
   }
 
+  /** Di gedung cagar budaya, usaha yang tidak tercatat boleh memakai papan tenang mana pun. */
+  private artsFor(known: Trade | undefined, front: Front, random: number): readonly number[] {
+    if (!front.isHeritage) return this.byTrade.get(known ?? pick(USUAL[front.kind], random))!;
+    const calm = known ? this.calm.filter((art) => this.byTrade.get(known)!.includes(art)) : this.calm;
+    return calm.length > 0 ? calm : this.byTrade.get(known!)!;
+  }
+
   /** Satu papan tiap petak ruko, kadang ditambah kain di bawahnya dan papan yang menjorok. */
   shopfront(front: Front, trades: readonly Trade[]): void {
     const { length, height, seed } = front;
@@ -106,15 +84,25 @@ export class SignHanger {
     const unit = length / units;
     for (let n = 0; n < units; n++) {
       const random = (salt: number) => hash01(seed + n * 101, salt);
-      const trade = trades[n] ?? pick(USUAL[front.kind], random(1));
       const at = (n + 0.5) * unit;
-      const art = this.shops.pick(this.byTrade.get(trade)!, lerpPoint(front.a, front.b, at / length), seed);
-      const width = Math.min(BOARD.maxM, Math.max(BOARD.minM, unit * (0.78 + 0.16 * random(2))));
+      const art = this.shops.pick(
+        this.artsFor(trades[n], front, random(1)),
+        lerpPoint(front.a, front.b, at / length),
+        seed,
+      );
+      const width = Math.min(
+        front.isHeritage ? BOARD.heritageMaxM : BOARD.maxM,
+        Math.max(BOARD.minM, unit * (0.78 + 0.16 * random(2))),
+      );
       const tall = width / aspectOf('shop');
       const low = height > FLOOR_M + 1 ? ABOVE_AWNING_M : height - 0.1;
       this.hang(front, at, low + tall / 2, [width, tall], art, 'board');
-      if (EATERIES.has(trade) && random(3) < CLOTH_CHANCE) this.hangCloth(front, at);
-      const hasBlade = !front.isTight && height > BLADE.low + BLADE.height && random(4) < BLADE_CHANCE;
+      if (!front.isHeritage && EATERIES.has(SHOPS[art - artOf('shop', 0)]!.trade) && random(3) < CLOTH_CHANCE)
+        this.hangCloth(front, at);
+      const hasBlade =
+        !front.isTight &&
+        height > BLADE.low + BLADE.height &&
+        random(4) < (front.isHeritage ? HERITAGE_BLADE_CHANCE : BLADE_CHANCE);
       if (hasBlade)
         this.hang(
           front,

@@ -24,6 +24,7 @@ const GLOW: Record<SignMount, number> = {
   gate: 20,
   cable: 0,
   lights: 0,
+  plate: 16,
 };
 /** Tempelan digambar di atas dinding di belakangnya. */
 const PASTED_ORDER = 24;
@@ -107,6 +108,12 @@ const HANG: Record<SignMount, (hung: Hung) => void> = {
         STEEL,
         true,
       );
+  },
+  plate({ sign, frame, z, near }) {
+    const u = [-sign.width / 2, sign.width / 2] as const;
+    near.metal.block(frame, { u, v: [-0.02, 0.02], z }, STEEL, true);
+    for (const side of [frame, flipped(frame)])
+      near.sign.picture(side, { u, v: 0.03, z }, cellOf(sign.art), { glow: GLOW.plate });
   },
   gate: hangGate,
   cable: hangCable,

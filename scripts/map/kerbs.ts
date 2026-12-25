@@ -1,5 +1,5 @@
 import type { RoadClass } from '../../src/world/mapFormat';
-import { hasSidewalk, KERB_HEIGHT_M, packTraits, SIDEWALK_M } from '../../src/world/roadTraits';
+import { hasSidewalk, KERB_HEIGHT_M, packTraits } from '../../src/world/roadTraits';
 import type { ChunkMeshes, Vec3 } from './chunkMeshes';
 import type { RoadIndex } from './junctions';
 import { type KerbSample, MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
@@ -9,6 +9,8 @@ import type { RoadOrder } from './roadOrder';
 import type { RoadEdge, RoadGraph } from './roads';
 
 const KERB_WIDTH_M = 0.22;
+/** Dipotong ke `reach` tiap contoh, jadi selalu tepi terluar trotoar. */
+const OUTER = Number.POSITIVE_INFINITY;
 const STRIPED: ReadonlySet<RoadClass> = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const PATTERNED = new Set(['Jalan Tunjungan']);
 
@@ -63,9 +65,9 @@ function addPiece(out: ChunkMeshes, a: KerbSample, b: KerbSample, kerb: Panel, w
   ];
   addPanel(out, kerb, across(0, LEVEL_M.sidewalk, 0, KERB_HEIGHT_M), away(a, -1));
   addPanel(out, kerb, across(0, KERB_HEIGHT_M, KERB_WIDTH_M, KERB_HEIGHT_M), UP);
-  addPanel(out, walk, across(KERB_WIDTH_M, KERB_HEIGHT_M, SIDEWALK_M + 1, KERB_HEIGHT_M), UP);
+  addPanel(out, walk, across(KERB_WIDTH_M, KERB_HEIGHT_M, OUTER, KERB_HEIGHT_M), UP);
   if (a.isMedian) return;
-  addPanel(out, walk, across(SIDEWALK_M, LEVEL_M.ground, SIDEWALK_M, KERB_HEIGHT_M), away(a, 1));
+  addPanel(out, walk, across(OUTER, LEVEL_M.ground, OUTER, KERB_HEIGHT_M), away(a, 1));
 }
 
 /** Penutup ujung, di mulut gang dan persimpangan. */
@@ -74,8 +76,8 @@ function addCap(out: ChunkMeshes, end: KerbSample, inner: KerbSample, kerb: Pane
   const length = Math.hypot(dx, dy) || 1;
   const corners: Corner[] = [
     [end, 0, LEVEL_M.sidewalk],
-    [end, SIDEWALK_M + 1, LEVEL_M.sidewalk],
-    [end, SIDEWALK_M + 1, KERB_HEIGHT_M],
+    [end, OUTER, LEVEL_M.sidewalk],
+    [end, OUTER, KERB_HEIGHT_M],
     [end, 0, KERB_HEIGHT_M],
   ];
   addPanel(out, kerb, corners, [dx / length, dy / length, 0]);

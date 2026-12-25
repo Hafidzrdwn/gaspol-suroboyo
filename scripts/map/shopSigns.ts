@@ -17,7 +17,7 @@ const isChain = (kind: FacadeKind): kind is ChainKind =>
 
 function frontsOf(
   { rings, height, seed }: Building,
-  { kind, sides }: ReturnType<BuildingStyles['of']>,
+  { kind, sides, isHeritage }: ReturnType<BuildingStyles['of']>,
   wanted: readonly WallSide[] = ['front', 'tight'],
 ): Front[] {
   const ring = rings[0]!;
@@ -27,7 +27,9 @@ function frontsOf(
     const length = distance(a, b);
     if (!wanted.includes(side) || length < MIN_FRONT_M) return [];
     const yaw = Math.atan2(a[0] - b[0], b[1] - a[1]);
-    return [{ edge: i, a, b, length, yaw, height, kind, seed: seed + i, isTight: side === 'tight' }];
+    return [
+      { edge: i, a, b, length, yaw, height, kind, seed: seed + i, isTight: side === 'tight', isHeritage },
+    ];
   });
 }
 
@@ -57,7 +59,7 @@ export function addShopSigns(
       else if (front.kind !== 'house') hanger.towerName(front, known);
       else if (random < HOME_SIGN_CHANCE) hanger.homeSign(front);
       const posters = POSTER_CHANCE[front.kind === 'house' ? 'home' : 'business'];
-      if (hash01(front.seed, 7) < posters) hanger.posterRow(front);
+      if (!front.isHeritage && hash01(front.seed, 7) < posters) hanger.posterRow(front);
     }
   }
 }

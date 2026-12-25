@@ -1,6 +1,15 @@
 """Kain menu warung, palang iklan, poster tempel, mural, dan papan jalan."""
 import math
 
+# Pipa lampu hias di atas Tunjungan.
+LEDS = {
+    "ledRose": (255, 96, 190),
+    "ledViolet": (170, 110, 255),
+    "ledSky": (90, 170, 255),
+    "ledGold": (255, 190, 90),
+    "ledMint": (90, 255, 190),
+}
+
 from PIL import Image, ImageDraw, ImageFilter
 
 from lettering import contrast, cover, disc, light, mix, write
@@ -136,6 +145,8 @@ def board_part(sign, size, _rng):
     pen = ImageDraw.Draw(image)
     if sign["part"] == "bulb":
         return Image.new("RGB", size, (255, 226, 168))
+    if sign["part"] in LEDS:
+        return Image.new("RGB", size, LEDS[sign["part"]])
     if sign["part"] == "guideBoard":
         pen.rounded_rectangle((w * 0.03, h * 0.03, w * 0.97, h * 0.97), w * 0.06, outline="#f4f7f2", width=round(w * 0.02))
         return image

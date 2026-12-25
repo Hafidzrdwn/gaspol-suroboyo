@@ -10,7 +10,7 @@ import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
-import { hasSidewalk, KERB_HEIGHT_M, SIDEWALK_M, YARD_HEIGHT_M } from '../world/roadTraits';
+import { hasSidewalk, KERB_HEIGHT_M, walkwayM, YARD_HEIGHT_M } from '../world/roadTraits';
 import { openRoads, RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
@@ -66,7 +66,7 @@ function driveWorld(
   const heightAt = (x: number, y: number) => {
     const hit = map.roads.nearest(x, y);
     if ((hit && hit.clearance <= 0) || sites.some((site) => isInSite(site, x, y))) return 0;
-    const isSidewalk = hit && hit.clearance <= SIDEWALK_M && hasSidewalk(hit.road.cls);
+    const isSidewalk = hit && hit.clearance <= walkwayM(hit.road.name) && hasSidewalk(hit.road.cls);
     return isSidewalk ? KERB_HEIGHT_M : YARD_HEIGHT_M;
   };
   solids.groundAt = heightAt;

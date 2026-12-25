@@ -110,6 +110,14 @@ export class PartSheet {
     this.face(frame, [0, -1, 0], corners.toReversed(), tint);
   }
 
+  /** Bidang bercahaya yang terbaca dari kedua arah. */
+  glowing(frame: Frame, corners: ReadonlyArray<readonly number[]>, cell: Cell, glow: number): void {
+    this.face(frame, [0, 1, 0], corners, 0);
+    this.paint(cell, glow);
+    this.face(frame, [0, -1, 0], corners.toReversed(), 0);
+    this.paint(cell, glow);
+  }
+
   drum(frame: Frame, radius: number, z: Span, tint: number, sides = 8): void {
     const rim = Array.from({ length: sides }, (_, i) => {
       const angle = ((i + 0.5) / sides) * 2 * Math.PI;

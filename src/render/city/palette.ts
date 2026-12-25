@@ -24,7 +24,7 @@ const PALETTE_HEX = [
   '#6E9A4C',
   '#8E8B82',
   '#8A7F76',
-  '#C4AD90',
+  '#B7B6B1',
   '#8C4B42',
   '#F2F2EE',
   '#A8A59C',

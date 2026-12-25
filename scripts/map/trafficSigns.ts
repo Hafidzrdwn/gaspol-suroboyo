@@ -33,6 +33,7 @@ const GUIDE = {
   low: 5.3,
   poleGap: 0.7,
 } as const;
+const PLATE = { width: 1.5, gap: 0.09, z: 2.45 } as const;
 /** Tiang papan penunjuk terhadap tiang palang iklan. */
 const GUIDE_POLE = 0.4;
 
@@ -68,6 +69,27 @@ export class TrafficSignPlacer {
     for (const approach of approaches) {
       if (approach.hasZebra) this.post('crossing', this.before(approach, ZEBRA_SIGN_BACK_M, POST_GAP_M));
       if (BIG_ROADS.has(approach.edge.cls)) this.guide(approach, exits);
+    }
+  }
+
+  /** Papan nama jalan kecil yang menempel di tiang lampu merah. */
+  namePlates({ approaches }: PlacedSignal): void {
+    for (const { pole, edge } of approaches) {
+      const art = pole && edge.name !== '' ? this.names.artFor(edge.name) : undefined;
+      if (!pole || art === undefined) continue;
+      const [x, y] = beside({ at: [pole.x, pole.y], heading: pole.yaw }, 0, PLATE.width / 2 + PLATE.gap);
+      const height = PLATE.width / aspectOf('street');
+      this.out.addSign({
+        x,
+        y,
+        z: PLATE.z,
+        yaw: pole.yaw,
+        width: PLATE.width,
+        height,
+        art,
+        mount: 'plate',
+        poleAside: 0,
+      });
     }
   }
 

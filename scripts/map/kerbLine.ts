@@ -1,4 +1,4 @@
-import { hasSidewalk, SIDEWALK_M } from '../../src/world/roadTraits';
+import { hasSidewalk, walkwayM } from '../../src/world/roadTraits';
 import { axisGap, distance, lerpPoint } from './geometry';
 import type { RoadIndex } from './junctions';
 import type { Point } from './project';
@@ -45,9 +45,10 @@ function extended(points: readonly Point[]): Point[] {
 
 /** Lebar yang tersedia sampai aspal berikutnya. Jalan kembar searah berbagi median di tengahnya. */
 function reachAt(at: Pick<KerbSample, 'base' | 'out'>, edge: RoadEdge, heading: number, roads: RoadIndex) {
-  if (roads.clearance(outward(at, SIDEWALK_M), SEARCH_M) >= SIDEWALK_M - ROAD_GAP_M) {
+  const wide = walkwayM(edge.name);
+  if (roads.clearance(outward(at, wide), SEARCH_M) >= wide - ROAD_GAP_M) {
     const isOpen = roads.clearance(outward(at, 3 * PROBE_M), SEARCH_M) >= 0;
-    if (isOpen) return { reach: SIDEWALK_M, isMedian: false };
+    if (isOpen) return { reach: wide, isMedian: false };
   }
   let gap = 0;
   for (let r = PROBE_M; r <= MAX_MEDIAN_M; r += PROBE_M) {
@@ -63,14 +64,15 @@ function reachAt(at: Pick<KerbSample, 'base' | 'out'>, edge: RoadEdge, heading: 
     across.edge.oneway &&
     hasSidewalk(across.edge.cls) &&
     axisGap(Math.atan2(across.b[1] - across.a[1], across.b[0] - across.a[0]), heading) < PARALLEL_RAD;
-  const reach = isTwin ? gap / 2 + MEDIAN_OVERLAP_M : Math.min(SIDEWALK_M, gap - ROAD_GAP_M);
+  const reach = isTwin ? gap / 2 + MEDIAN_OVERLAP_M : Math.min(wide, gap - ROAD_GAP_M);
   return { reach: reach < MIN_REACH_M ? 0 : reach, isMedian: isTwin };
 }
 
 function samplesOf(edge: RoadEdge, side: 1 | -1, roads: RoadIndex): KerbSample[] {
+  const wide = walkwayM(edge.name);
   const line = extended(edge.points);
   const inner = offsetLine(line, (side * edge.width) / 2);
-  const outer = offsetLine(line, side * (edge.width / 2 + SIDEWALK_M));
+  const outer = offsetLine(line, side * (edge.width / 2 + wide));
   let along = 0;
   return inner.slice(1).flatMap((b, i) => {
     const a = inner[i]!;
@@ -82,7 +84,7 @@ function samplesOf(edge: RoadEdge, side: 1 | -1, roads: RoadIndex): KerbSample[]
       const share = (n + (i === 0 ? 0 : 1)) / pieces;
       const base = lerpPoint(a, b, share);
       const far = lerpPoint(outer[i]!, outer[i + 1]!, share);
-      const out: Point = [(far[0] - base[0]) / SIDEWALK_M, (far[1] - base[1]) / SIDEWALK_M];
+      const out: Point = [(far[0] - base[0]) / wide, (far[1] - base[1]) / wide];
       const isCorner = share === 0 || share === 1;
       return {
         base,

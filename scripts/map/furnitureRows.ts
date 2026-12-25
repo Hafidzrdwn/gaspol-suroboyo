@@ -1,4 +1,5 @@
 import type { PropKind } from '../../src/world/mapFormat';
+import { isHeritageStreet } from './heritage';
 import { BIG_ROADS } from './kerbside';
 import type { RoadEdge } from './roads';
 
@@ -88,12 +89,22 @@ const KAMPUNG: readonly Row[] = [
 /** Jl. Tunjungan: lentera antik, patok besi, bangku, dan pot berjajar. */
 const TUNJUNGAN: readonly Row[] = [
   { kind: 'gardenLamp', forms: [2], everyM: 17, chance: 1, gapM: 0.5, wallM: 0.4 },
-  { kind: 'bench', forms: [0], everyM: 19, chance: 0.75, gapM: 1.35, wallM: 0.45 },
-  { kind: 'bin', forms: [0], everyM: 43, chance: 0.8, gapM: 1.3, wallM: 0.4 },
+  { kind: 'bench', forms: [0, 2], everyM: 19, chance: 0.8, gapM: 2.6, wallM: 0.5 },
+  { kind: 'bin', forms: [1], everyM: 37, chance: 0.8, gapM: 1.3, wallM: 0.4 },
   { ...BECAK, everyM: 130 },
   { kind: 'planter', forms: [0, 2], everyM: 9, chance: 0.6, gapM: 0.6, wallM: 0.5 },
   { kind: 'bollard', forms: [1], everyM: 2.4, chance: 0.9, gapM: 0.28, wallM: 0.3 },
 ];
+/** Koridor niaga lama: motor parkir berderet rapat di depan toko, gerobak di sela-selanya. */
+const MARKET: readonly Row[] = [
+  { ...BIKES, everyM: 13, chance: 0.75, count: [5, 11] },
+  { ...CART, everyM: 31, chance: 0.6 },
+  { ...TENT, everyM: 80, chance: 0.4 },
+  { ...BECAK, everyM: 60 },
+  { kind: 'bin', forms: [0], everyM: 41, chance: 0.6, gapM: 1.3, wallM: 0.4 },
+  { kind: 'planter', forms: [0, 2], everyM: 17, chance: 0.4, gapM: 0.62, wallM: 0.5 },
+];
+const MARKET_STREETS: ReadonlySet<string> = new Set(['Jalan Praban', 'Jalan Blauran', 'Jalan Gemblongan']);
 /** Empat bola batu di tiap sudut persimpangan jalan besar. */
 export const CORNER_BOLLARDS: Row = {
   kind: 'bollard',
@@ -108,7 +119,8 @@ export const CORNER_BOLLARDS: Row = {
 
 /** Susunan perabot menurut kelas jalan. */
 export function rowsOf({ name, cls }: RoadEdge): readonly Row[] {
-  if (name === 'Jalan Tunjungan') return TUNJUNGAN;
+  if (isHeritageStreet(name)) return TUNJUNGAN;
+  if (MARKET_STREETS.has(name)) return MARKET;
   if (BIG_ROADS.has(cls)) return AVENUE;
   if (cls === 'tertiary') return STREET;
   if (cls === 'living_street') return KAMPUNG;

@@ -3,46 +3,28 @@ import { box, rod, type Vec3 } from '../vehicles/shapes';
 import { bush } from './plantShapes';
 import { painted } from './propShapes';
 
-const CONCRETE = '#b5afa3';
-const PALE = '#d8d2c4';
-const WOOD = '#8a5a34';
-const IRON = '#23282b';
+export const CONCRETE = '#b5afa3';
+export const PALE = '#d8d2c4';
+export const WOOD = '#8a5a34';
+export const IRON = '#23282b';
 const GREEN = '#1f6b45';
 const GOLD = '#c79a3b';
 const YELLOW = '#e9b71f';
 const BLACK = '#1c1d1f';
 const ORANGE = '#e8591f';
-const WHITE = '#f1eee6';
+export const WHITE = '#f1eee6';
 const GLOBE = '#fff3d6';
 const LEAF = '#4d8a38';
 const BLOOM = '#c9307c';
 /** Tanah kampung dan taman lebih rendah daripada trotoar yang ditinggikan. */
 const LOW_GROUND_M = -0.2;
 
-const block = (size: Vec3, center: Vec3, color: string) => painted(box(size, center), color);
-const post = (from: Vec3, to: Vec3, a: number, b: number, color: string, sides = 6) =>
+export const block = (size: Vec3, center: Vec3, color: string) => painted(box(size, center), color);
+export const post = (from: Vec3, to: Vec3, a: number, b: number, color: string, sides = 6) =>
   painted(rod(from, to, a, b, sides), color);
 const ball = (radius: number, center: Vec3, color: string, glow = 0) =>
   painted(new SphereGeometry(radius, 8, 5).translate(...center), color, color, glow);
-const lowered = (parts: BufferGeometry[]) => parts.map((part) => part.translate(0, LOW_GROUND_M, 0));
-
-/** Bilah kayu di kaki besi untuk trotoar, dan bangku beton untuk taman. Menghadap +X. */
-export function bench(form: number): BufferGeometry[] {
-  if (form === 1)
-    return lowered([
-      block([0.46, 0.1, 1.7], [0, 0.44, 0], PALE),
-      block([0.34, 0.42, 0.24], [0, 0.2, 0.55], CONCRETE),
-      block([0.34, 0.42, 0.24], [0, 0.2, -0.55], CONCRETE),
-    ]);
-  const slats = [-0.16, 0, 0.16].map((x) => block([0.12, 0.04, 1.55], [x, 0.45, 0], WOOD));
-  const back = [0.66, 0.82].map((y) => block([0.04, 0.11, 1.55], [-0.27, y, 0], WOOD));
-  const legs = [-0.6, 0.6].flatMap((z) => [
-    block([0.46, 0.05, 0.05], [0, 0.4, z], IRON),
-    block([0.05, 0.42, 0.05], [0.2, 0.2, z], IRON),
-    block([0.05, 0.92, 0.05], [-0.24, 0.45, z], IRON),
-  ]);
-  return [...slats, ...back, ...legs];
-}
+export const lowered = (parts: BufferGeometry[]) => parts.map((part) => part.translate(0, LOW_GROUND_M, 0));
 
 /** Lentera kaca bersisi enam di atas tiang besi, seperti di Kampung Peneleh. */
 const lantern = (x: number, y: number) => [
@@ -51,7 +33,7 @@ const lantern = (x: number, y: number) => [
   post([x, y - 0.06, 0], [x, y, 0], 0.05, 0.1, IRON),
 ];
 
-/** 0 tiang hijau berbola dua, 1 lentera kampung, 2 lentera ganda Tunjungan. */
+/** 0 tiang hijau berbola dua, 1 lentera kampung, 2 lima lentera Tunjungan. */
 export function gardenLamp(form: number): BufferGeometry[] {
   if (form === 0)
     return [
@@ -75,11 +57,22 @@ export function gardenLamp(form: number): BufferGeometry[] {
     ball(0.08, [0, 4.05, 0], GOLD),
     ...lantern(-0.6, 3.72),
     ...lantern(0.6, 3.72),
+    block([0.05, 0.06, 1.3], [0, 3.62, 0], IRON),
+    ...[-0.6, 0.6].flatMap((z) => lantern(0, 3.72).map((part) => part.translate(0, 0, z))),
+    ...lantern(0, 4.1),
   ];
 }
 
-/** Dua bak hijau dan kuning di satu rangka, untuk sampah organik dan anorganik. */
-export const bin = () => [
+/** Bak biru bertutup putih di rangka baja, seperti di trotoar Tunjungan. */
+const blueBin = () => [
+  block([0.42, 0.72, 0.46], [0, 0.5, 0], '#2467b0'),
+  block([0.46, 0.08, 0.5], [0, 0.9, 0], WHITE),
+  block([0.02, 0.16, 0.3], [0.22, 0.72, 0], WHITE),
+  ...[-0.26, 0.26].map((z) => block([0.05, 1.12, 0.04], [0, 0.56, z], '#9aa3a8')),
+  block([0.5, 0.04, 0.6], [0, 1.14, 0], '#9aa3a8'),
+];
+
+const twinBins = () => [
   ...[
     { z: -0.27, color: '#2a8a4a' },
     { z: 0.27, color: YELLOW },
@@ -90,6 +83,8 @@ export const bin = () => [
   ...[-0.55, 0, 0.55].map((z) => block([0.04, 0.8, 0.04], [-0.05, 0.4, z], IRON)),
   block([0.04, 0.04, 1.12], [-0.05, 0.62, 0], IRON),
 ];
+/** 0 dua bak hijau dan kuning untuk sampah terpilah, 1 bak biru Tunjungan. */
+export const bin = (form: number) => (form === 1 ? blueBin() : twinBins());
 
 const drumPot = () => [
   ...[0, 1, 2, 3].map((n) =>

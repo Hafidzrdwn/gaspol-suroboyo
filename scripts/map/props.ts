@@ -81,6 +81,7 @@ function addSigns(
   const traffic = new TrafficSignPlacer(out, placer, names);
   const adverts = new AdvertPlacer(out, placer);
   for (const signal of signals) traffic.crossing(signal);
+  for (const signal of signals) traffic.namePlates(signal);
   for (const edge of graph.edges) if (BUSY.has(edge.cls)) traffic.line(edge);
   for (const edge of graph.edges) kampung.line(edge);
   for (const edge of graph.edges) adverts.line(edge);

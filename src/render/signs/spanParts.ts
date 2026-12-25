@@ -1,6 +1,7 @@
 import { artOf, boardArt, cellOf } from '../../world/signArt';
 import { flipped } from '../city/frames';
 import type { PartSheet } from '../city/partSheet';
+import { hangLeds } from './ledParts';
 import type { Hung } from './signParts';
 
 const GROUND_M = -0.08;
@@ -79,8 +80,13 @@ const BULB_EVERY_M = 0.9;
 const BULB_M = 0.045;
 const BULB_GLOW = 210;
 
+/** Isi `art` untuk lampu hias. Yang kosong hanya deretan bohlam. */
+const LIGHT_MOTIFS = ['bouquet', undefined, 'braid', undefined] as const;
+
 /** Lampu hias yang melintang di atas jalan. */
-export function hangLights({ sign, frame, near }: Hung): void {
+export function hangLights({ sign, frame, near, far }: Hung): void {
+  const motif = LIGHT_MOTIFS[sign.art];
+  if (motif) hangLeds(far.sign, frame, motif, sign.z - sign.height);
   strand(near.metal, { sign, frame }, sign.z, 8, 0.02);
   for (const at of [-sign.width / 2, sign.width / 2]) {
     const u = [at - 0.05, at + 0.05] as const;

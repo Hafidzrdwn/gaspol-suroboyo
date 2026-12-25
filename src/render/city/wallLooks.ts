@@ -20,8 +20,6 @@ interface WallLook {
   filled: number;
   /** Noda hujan dan kusam. */
   grime: number;
-  /** Daun jendela kayu di kedua sisi. */
-  shutters: number;
   /** 1 kalau di balik kaca `store` ada rak barang, bukan meja makan. */
   shelves?: number;
 }
@@ -36,7 +34,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.05, 0.06, 0.06],
     filled: 0.7,
     grime: 0.7,
-    shutters: 0,
   },
   oldShop: {
     window: [0.17, 0.28, 0.83, 0.78],
@@ -47,7 +44,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.045, 0.055, 0.06],
     filled: 0.88,
     grime: 1,
-    shutters: 0,
   },
   newShop: {
     window: [0.07, 0.2, 0.93, 0.86],
@@ -58,29 +54,26 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.05, 0.09, 0.11],
     filled: 0.95,
     grime: 0.4,
-    shutters: 0,
   },
   colonial: {
-    window: [0.32, 0.16, 0.68, 0.86],
-    ground: [0.24, 0, 0.76, 0.88],
+    window: [0.13, 0.17, 0.87, 0.86],
+    ground: [0.07, 0, 0.93, 0.9],
     groundIs: 'shops',
-    panes: [2, 4],
-    recessM: 0.3,
+    panes: [4, 3],
+    recessM: 0.28,
     glass: [0.04, 0.05, 0.055],
     filled: 1,
-    grime: 0.55,
-    shutters: 1,
+    grime: 0.4,
   },
   artDeco: {
-    window: [0.12, 0.26, 0.88, 0.8],
-    ground: [0.06, 0, 0.94, 0.82],
+    window: [0.04, 0.17, 0.96, 0.86],
+    ground: [0.05, 0, 0.95, 0.9],
     groundIs: 'shops',
     panes: [3, 3],
     recessM: 0.2,
     glass: [0.05, 0.065, 0.07],
     filled: 1,
-    grime: 0.6,
-    shutters: 0,
+    grime: 0.42,
   },
   office: {
     window: [0, 0.3, 1, 0.84],
@@ -91,7 +84,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.035, 0.09, 0.15],
     filled: 1,
     grime: 0.6,
-    shutters: 0,
   },
   glassTower: {
     window: [0, 0.14, 1, 1],
@@ -102,7 +94,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.05, 0.12, 0.17],
     filled: 1,
     grime: 0.1,
-    shutters: 0,
   },
   hotel: {
     window: [0.14, 0.04, 0.86, 0.8],
@@ -113,7 +104,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.05, 0.07, 0.085],
     filled: 1,
     grime: 0.35,
-    shutters: 0,
   },
   warehouse: {
     window: [0.2, 0.55, 0.8, 0.76],
@@ -124,7 +114,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.05, 0.06, 0.06],
     filled: 0.6,
     grime: 1,
-    shutters: 0,
   },
   minimart: {
     window: [0.07, 0.24, 0.93, 0.8],
@@ -135,7 +124,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.56, 0.6, 0.6],
     filled: 0.8,
     grime: 0.35,
-    shutters: 0,
     shelves: 1,
   },
   fastfood: {
@@ -147,7 +135,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.46, 0.34, 0.2],
     filled: 1,
     grime: 0.2,
-    shutters: 0,
   },
   cafe: {
     window: [0.12, 0.16, 0.88, 0.84],
@@ -158,7 +145,6 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     glass: [0.36, 0.2, 0.085],
     filled: 0.9,
     grime: 0.5,
-    shutters: 0,
   },
 };
 
@@ -167,23 +153,12 @@ export const LOOK_VECTORS = 5;
 /** Lima `vec4` per tipe, urutannya dibaca `paintWall`. */
 export const wallLookUniform = (): Vector4[] =>
   FACADE_KINDS.flatMap((kind) => {
-    const {
-      window,
-      ground,
-      groundIs,
-      panes,
-      recessM,
-      glass,
-      filled,
-      grime,
-      shutters,
-      shelves = 0,
-    } = LOOKS[kind];
+    const { window, ground, groundIs, panes, recessM, glass, filled, grime, shelves = 0 } = LOOKS[kind];
     return [
       new Vector4(...window),
       new Vector4(...ground),
       new Vector4(...panes, recessM, GROUND[groundIs]),
       new Vector4(...glass, filled),
-      new Vector4(grime, shutters, BAY_M[kind], shelves),
+      new Vector4(grime, BAY_M[kind], shelves, 0),
     ];
   });

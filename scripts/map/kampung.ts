@@ -25,7 +25,7 @@ const POLE = {
 } as const;
 const MAX_WIRES = 2;
 const GATE = { chance: 0.6, behindM: 3.2, gapM: 0.5, maxRoadM: 7, apartM: 45, minRoadM: 24, z: 4.6 } as const;
-const LIGHTS = { street: 'Jalan Tunjungan', everyM: 15, gapM: 0.75, z: 6.3, sagM: 0.8 } as const;
+const LIGHTS = { street: 'Jalan Tunjungan', everyM: 15, gapM: 0.75, z: 7.2, sagM: 0.5, motifs: 4 } as const;
 /** Skala tiang tipis terhadap tiang palang iklan. */
 const THIN_POLE = 0.2;
 
@@ -39,6 +39,7 @@ export class KampungPlacer {
   private readonly polesApart = new Spacing();
   private readonly gatesApart = new Spacing();
   private readonly gates = new Variety();
+  private strings = 0;
 
   constructor(out: ChunkMeshes, placer: PropPlacer, isFree: FreeSpot, graph: RoadGraph) {
     this.out = out;
@@ -78,10 +79,10 @@ export class KampungPlacer {
     for (const other of near.slice(0, MAX_WIRES)) this.span(p, other, 'cable', POLE.wireZ, POLE.sagM);
   }
 
-  private span(a: Point, b: Point, mount: 'cable' | 'lights', z: number, sag: number): void {
+  private span(a: Point, b: Point, mount: 'cable' | 'lights', z: number, sag: number, art = 0): void {
     const [x, y] = lerpPoint(a, b, 0.5);
     const yaw = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
-    this.out.addSign({ x, y, z, yaw, width: distance(a, b), height: sag, art: 0, mount, poleAside: 0 });
+    this.out.addSign({ x, y, z, yaw, width: distance(a, b), height: sag, art, mount, poleAside: 0 });
   }
 
   /** Gapura hanya di mulut gang yang bertemu jalan lebih besar. */
@@ -124,7 +125,7 @@ export class KampungPlacer {
       const [right, left] = [beside(frame, 0, -reach), beside(frame, 0, reach)];
       if (![right, left].every((end) => this.placer.canStand(end, LIGHTS.gapM - 0.15, 0.2))) continue;
       for (const end of [right, left]) this.placer.stand('signPole', 0, end, frame.heading, THIN_POLE);
-      this.span(right, left, 'lights', LIGHTS.z, LIGHTS.sagM);
+      this.span(right, left, 'lights', LIGHTS.z, LIGHTS.sagM, this.strings++ % LIGHTS.motifs);
     }
   }
 }

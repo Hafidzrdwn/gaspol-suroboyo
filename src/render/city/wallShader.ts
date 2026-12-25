@@ -86,7 +86,7 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   float filled = isFront ? glass.w : glass.w * 0.62;
   float hasOpening = isGround && isFront ? 1.0 : step(hash21(cell + seed * 2.11 + 19.0), filled);
 
-  vec2 metres = vec2(extra.z, ${FLOOR_M.toFixed(1)});
+  vec2 metres = vec2(extra.y, ${FLOOR_M.toFixed(1)});
   vec2 blur = abs(way.dx) + abs(way.dy);
   vec2 size = (box.zw - box.xy) * metres;
   float edge = insideBox(f, box.xy, box.zw, blur) * hasOpening;
@@ -107,18 +107,14 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   vec3 paint = mix(vec3(0.2, 0.27, 0.3), mix(vec3(0.32, 0.31, 0.28), vec3(0.08, 0.2, 0.17), step(0.75, shade)), step(0.35, shade));
   Opening opening;
   if (isDoor) opening = doorway(at, size, fine, mood);
-  else if (isStore) opening = storeGlass(at, size, fine, glass.rgb, extra.w, chance);
+  else if (isStore) opening = storeGlass(at, size, fine, glass.rgb, extra.z, chance);
   else if (use > 0.5 && use < 1.5) opening = shopFront(inside, at, fine, chance, paint);
   else if (use > 1.5 && use < 2.5) opening = shopFront(inside, at, fine, chance * 0.55, paint);
   else opening = windowPane(inside, at, size, use > 2.5 && use < 3.5 ? vec2(2.0, 1.0) : shape.xy, fine, pane, chance);
 
   vec3 jamb = bare * 0.5;
   float sill = insideBox(f, vec2(box.x - 0.03, box.y - 0.045), vec2(box.z + 0.03, box.y), blur) * hasOpening * step(0.05, box.y);
-  float wing = 0.5 * (box.z - box.x);
-  float leaf = insideBox(f, vec2(box.x - wing, box.y), vec2(box.z + wing, box.w), blur) * (1.0 - edge) * extra.y * step(0.5, cell.y) * hasOpening;
-  float louvre = 0.7 + 0.45 * smoothstep(0.02, 0.05, toNearest(f.y * metres.y, 0.12) + fine.y);
   vec3 wall = mix(city.tone, bare * 1.15, 0.8 * sill);
-  wall = mix(wall, mix(vec3(0.05, 0.13, 0.1), vec3(0.13, 0.07, 0.04), step(0.6, shade)) * louvre, leaf);
   vec3 hole = mix(jamb, opening.tone * (isStore ? 1.0 : sunlit), isPane);
   vec3 near = mix(wall, hole, edge);
 

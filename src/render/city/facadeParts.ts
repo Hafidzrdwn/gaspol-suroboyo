@@ -2,6 +2,7 @@ import type { DecodedMesh } from '../../world/decodeChunk';
 import { type FacadeKind, FLOOR_M } from '../../world/facades';
 import { hash } from '../textures/noise';
 import { CHAIN_FRONTS } from './chainFronts';
+import { HERITAGE_FRONTS } from './heritageFronts';
 import type { Frame, Sheets } from './partSheet';
 import { columnsOf, eachWall } from './walls';
 
@@ -40,20 +41,6 @@ function cornice({ frame, sheets, length, height }: Front, rise: number, depth: 
   sheets.trim.block(frame, { u: [0, length], v: [0, depth], z: [height - 0.1, height + rise] }, tint);
 }
 
-/** Pilar di batas kolom jendela, setiap `every` kolom. */
-function piers(
-  front: Front,
-  every: number,
-  size: { half: number; depth: number; z: [number, number] },
-): void {
-  const { frame, sheets, length, columns } = front;
-  for (let n = 0; n <= columns; n += every) {
-    const at = Math.min(length - size.half, Math.max(size.half, (n / columns) * length));
-    const u = [at - size.half, at + size.half] as const;
-    sheets.trim.block(frame, { u, v: [0, size.depth], z: size.z }, WHITE);
-  }
-}
-
 function slab({ frame, sheets, length }: Front, z: number, depth: number, thick: number, tint: number): void {
   sheets.trim.block(frame, { u: [0, length], v: [0, depth], z: [z - thick, z] }, tint);
 }
@@ -80,6 +67,7 @@ function airConditioners({ frame, sheets, length, columns, floors, random }: Fro
 
 const DECORATE: Record<FacadeKind, (front: Front) => void> = {
   ...CHAIN_FRONTS,
+  ...HERITAGE_FRONTS,
   house(front) {
     const { frame, sheets, length, hasRoom, random } = front;
     if (hasRoom && random(1) < 0.8)
@@ -114,21 +102,6 @@ const DECORATE: Record<FacadeKind, (front: Front) => void> = {
       sheets.trim.block(frame, { u, v: [0, 0.32], z: [FLOOR_M, height] }, accent);
     if (hasRoom) slab(front, 3.3, 1.1, 0.22, accent);
     airConditioners(front);
-  },
-  colonial(front) {
-    piers(front, 1, { half: 0.18, depth: 0.16, z: [-0.08, front.height] });
-    slab(front, FLOOR_M + 0.12, 0.26, 0.24, WHITE);
-    slab(front, front.height, 0.3, 0.3, WHITE);
-    cornice(front, 0.28, 0.5);
-  },
-  artDeco(front) {
-    const { frame, sheets, length, height, hasRoom } = front;
-    piers(front, 2, { half: 0.16, depth: 0.26, z: [FLOOR_M, height + 0.6] });
-    cornice(front, 0.3, 0.16);
-    const half = Math.min(1.6, length * 0.2);
-    const u = [length / 2 - half, length / 2 + half] as const;
-    sheets.trim.block(frame, { u, v: [0, 0.4], z: [FLOOR_M, height + 1.5] }, front.tint);
-    slab(front, 3.25, hasRoom ? 1 : 0.2, 0.2, WHITE);
   },
   office(front) {
     for (const floor of upperFloors(front)) slab(front, floor * FLOOR_M + 0.1, 0.45, 0.28, front.tint);

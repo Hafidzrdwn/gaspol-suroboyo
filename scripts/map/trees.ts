@@ -49,14 +49,14 @@ const LANE: Row = {
     ['columnTree', 0.2],
   ],
 };
-/** Jl. Tunjungan: sekitar 30 tabebuya dan 50 palem kipas kecil di trotoar. */
+/** Jl. Tunjungan: peneduh rapat di kedua sisi, diselingi tabebuya dan palem kipas kecil. */
 const TUNJUNGAN: Row = {
   everyM: 7,
   filled: 0.9,
   mix: [
-    ['tabebuya', 0.42],
-    ['fanPalm', 0.5],
-    ['shadeTree', 0.08],
+    ['shadeTree', 0.52],
+    ['tabebuya', 0.3],
+    ['fanPalm', 0.18],
   ],
 };
 const PARK: Mix = [

@@ -3,7 +3,18 @@ import chains from '../../data/chains.json';
 import shops from '../../data/shops.json';
 
 /** Bagian papan penunjuk arah dan bohlam hias. Urutannya tersimpan di data peta. */
-export const BOARD_PARTS = ['straight', 'left', 'right', 'guideBoard', 'bulb'] as const;
+export const BOARD_PARTS = [
+  'straight',
+  'left',
+  'right',
+  'guideBoard',
+  'bulb',
+  'ledRose',
+  'ledViolet',
+  'ledSky',
+  'ledGold',
+  'ledMint',
+] as const;
 export type BoardPart = (typeof BOARD_PARTS)[number];
 
 export const SHOPS = shops;
@@ -41,7 +52,7 @@ const SHEETS = {
   logo: { count: LOGOS.length, cellW: 512, cellH: 128 },
   chip: { count: CHIPS.length, cellW: 128, cellH: 128 },
   totem: { count: TOTEMS.length, cellW: 160, cellH: 320 },
-  street: { count: 40, cellW: 204, cellH: 48 },
+  street: { count: 50, cellW: 204, cellH: 48 },
 } as const satisfies Record<string, Sheet>;
 export type ArtGroup = keyof typeof SHEETS;
 

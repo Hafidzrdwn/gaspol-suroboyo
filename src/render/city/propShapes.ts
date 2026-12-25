@@ -4,7 +4,6 @@ import type { SolidKind } from '../../sim/solidRules';
 import { box, rod } from '../vehicles/shapes';
 import {
   barrier,
-  bench,
   bin,
   bollard,
   gardenLamp,
@@ -15,6 +14,7 @@ import {
 } from './furnitureShapes';
 import { flag, roadSign } from './postShapes';
 import { KINK_M } from './propMaterial';
+import { bench } from './seatShapes';
 import { becak, cart, parkedBike, tent } from './stallShapes';
 
 const POLE = '#5d666d';

@@ -2,6 +2,7 @@ import { type ChainKind, type FacadeKind, FLOOR_M, type WallSide } from '../../s
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { Building } from './buildings';
 import { distance, distanceToSegment, hash01, insideRings, lerpPoint, rectOf } from './geometry';
+import { HERITAGE_TINTS, isHeritageStreet } from './heritage';
 import type { RoadIndex } from './junctions';
 import type { Point } from './project';
 import { SpatialIndex } from './spatialIndex';
@@ -12,6 +13,7 @@ export interface BuildingStyle {
   wall: number;
   /** Sisi tiap ruas dinding, per cincin. */
   sides: WallSide[][];
+  isHeritage: boolean;
 }
 
 type Odds = Partial<Record<FacadeKind, number>>;
@@ -36,11 +38,14 @@ const ROAD_SEARCH_M = 40;
 const NEIGHBOR_GAP_M = 3;
 const BIG_M2 = 600;
 const MEDIUM_M2 = 180;
+/** Dari as Jl. Tunjungan sampai dinding yang masih dianggap menghadapnya. */
+const HERITAGE_REACH_M = 24;
+const HERITAGE_FLOORS = 5;
+const HERITAGE_ODDS: Odds = { colonial: 1, artDeco: 1 };
 
 /** Peluang tiap tipe dari ukuran gedung dan jalan di depannya. */
 function oddsFor({ area, height }: Building, road: { cls: RoadClass; name: string } | undefined): Odds {
   const floors = Math.max(1, Math.round(height / FLOOR_M));
-  if (road?.name === 'Jalan Tunjungan' && floors <= 5) return { colonial: 5, artDeco: 3, oldShop: 1 };
   if (floors >= 12) return { glassTower: 5, hotel: 3, office: 2 };
   if (floors >= 8) return { hotel: 5, office: 4, glassTower: 1 };
   if (area > BIG_M2 && floors === 1) return { warehouse: 6, office: 1 };
@@ -58,13 +63,13 @@ interface Look {
 }
 
 /** Semua pasangan tipe dan warna, yang paling cocok lebih dulu. */
-function looksFor(odds: Odds, seed: number): Look[] {
+function looksFor(odds: Odds, seed: number, tintsOf: (kind: FacadeKind) => readonly number[]): Look[] {
   return (Object.entries(odds) as Array<[FacadeKind, number]>)
     .filter(([, weight]) => weight > 0)
     .flatMap(([kind, weight], k) =>
-      WALL_TINTS[kind].map((wall, t) => ({
+      tintsOf(kind).map((wall, t) => ({
         look: { kind, wall },
-        rank: hash01(seed, 20 + k * 11 + t) ** (WALL_TINTS[kind].length / weight),
+        rank: hash01(seed, 20 + k * 11 + t) ** (tintsOf(kind).length / weight),
       })),
     )
     .sort((a, b) => b.rank - a.rank)
@@ -119,11 +124,24 @@ export class BuildingStyles {
     const reach = ROAD_SEARCH_M + Math.max(maxX - minX, maxY - minY) / 2;
     const road = this.roads.nearest([(minX + maxX) / 2, (minY + maxY) / 2], reach, ({ name }) => name !== '');
     const chain = this.chains.get(building);
-    const looks = looksFor(chain ? { [chain]: 1 } : oddsFor(building, road?.edge), building.seed);
+    const isHeritage = !chain && this.isHeritage(building);
+    const odds = isHeritage ? HERITAGE_ODDS : oddsFor(building, road?.edge);
+    const looks = looksFor(chain ? { [chain]: 1 } : odds, building.seed, (kind) =>
+      isHeritage ? HERITAGE_TINTS : WALL_TINTS[kind],
+    );
     const taken = this.neighbors(building).flatMap((other) => this.styles.get(other) ?? []);
     const isNew = (look: Look) => !taken.some(({ kind, wall }) => kind === look.kind && wall === look.wall);
     const look = looks.find(isNew) ?? looks[0]!;
-    return { ...look, sides: building.rings.map((r) => this.sidesOf(building, r)) };
+    return { ...look, isHeritage, sides: building.rings.map((r) => this.sidesOf(building, r)) };
+  }
+
+  private isHeritage({ rings, height }: Building): boolean {
+    if (height > (HERITAGE_FLOORS + 0.5) * FLOOR_M) return false;
+    const ring = rings[0]!;
+    return ring.some((a, i) => {
+      const middle = lerpPoint(a, ring[(i + 1) % ring.length]!, 0.5);
+      return this.roads.nearest(middle, HERITAGE_REACH_M, ({ name }) => isHeritageStreet(name)) !== null;
+    });
   }
 
   private sidesOf(building: Building, ring: readonly Point[]): WallSide[] {

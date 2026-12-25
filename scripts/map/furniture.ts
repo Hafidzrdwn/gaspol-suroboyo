@@ -14,7 +14,7 @@ import type { FlatArea } from './water';
 const HALF_TURN = Math.PI / 2;
 const CLOTH = { width: 1.45, out: 1.02, z: 1.18 } as const;
 const CORNER_M = 4;
-/** Di sisi kanan jalan searah, jalan lain sedekat ini berarti sisi itu median. */
+/** Di sisi jalan searah, jalan lain sedekat ini berarti sisi itu median. */
 const MEDIAN = { probeM: 6, clearM: 5 } as const;
 const PARK = { minM2: 400, insideM: 1.8, everyM: 9, roadGapM: 0.6 } as const;
 
@@ -53,15 +53,15 @@ export class FurniturePlacer {
       const at = along + i * (row.stepM ?? 0);
       if (at > edgeLength(edge) - 1.5) return;
       const spot = kerbSpot(edge, at, side, row.gapM);
-      if (side === -1 && edge.oneway && this.isMedian(edge, at)) return;
+      if (edge.oneway && this.isMedian(edge, at, side)) return;
       const form = row.forms[Math.floor(hash01(seed + i, salt + 50) * row.forms.length)]!;
       this.place(spot, row, form);
     }
   }
 
-  private isMedian(edge: RoadEdge, along: number): boolean {
+  private isMedian(edge: RoadEdge, along: number, side: 1 | -1): boolean {
     return (
-      this.roads.clearance(kerbSpot(edge, along, -1, MEDIAN.probeM).p, MEDIAN.probeM + 2) < MEDIAN.clearM
+      this.roads.clearance(kerbSpot(edge, along, side, MEDIAN.probeM).p, MEDIAN.probeM + 2) < MEDIAN.clearM
     );
   }
 

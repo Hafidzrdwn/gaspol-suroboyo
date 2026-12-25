@@ -1,6 +1,6 @@
 import { metal, plaster, rooftile } from './buildingPatterns';
 import { SIZE } from './noise';
-import { asphalt, concrete, cracks, kerb, type Pattern, paving, tiles } from './surfacePatterns';
+import { asphalt, concrete, cracks, kerb, type Pattern, paving, slabs, tiles } from './surfacePatterns';
 
 /** Urutan lapisan tekstur beserta panjang satu ulangannya di dunia. */
 export const SURFACE_TILE_M = {
@@ -21,8 +21,8 @@ const PAINTERS: Record<SurfaceLayer, () => Pattern> = {
   asphalt,
   concrete,
   paving,
-  tiles: () => tiles(false),
-  patterned: () => tiles(true),
+  tiles,
+  patterned: slabs,
   kerb,
   cracks,
   plaster,

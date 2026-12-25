@@ -4,7 +4,7 @@ import { type Field, hash, noiseField, randomFrom, SIZE } from './noise';
 export interface Pattern {
   tone: Field;
   height: Field;
-  /** Bagian yang masih tertutup cat, khusus kerb. */
+  /** Bagian yang masih tertutup cat di kerb, atau ubin yang merah muda. */
   paint?: Field;
 }
 
@@ -71,19 +71,33 @@ export function paving(): Pattern {
 
 const TILES = 8;
 
-/** Ubin beton 30 cm. `isPatterned` menambah motif belah ketupat bergantian. */
-export function tiles(isPatterned: boolean): Pattern {
+/** Ubin beton 30 cm. */
+export function tiles(): Pattern {
   const unit = SIZE / TILES;
-  return tiled(isPatterned ? 11 : 9, 1.8, (x, y) => {
+  return tiled(9, 1.8, (x, y) => {
     const [i, j] = [Math.floor(x / unit), Math.floor(y / unit)];
     const [fx, fy] = [x - i * unit, y - j * unit];
-    const edge = Math.min(fx, unit - fx, fy, unit - fy);
-    const shade = 0.14 * (hash(i, j, 10) - 0.5);
-    if (!isPatterned) return [shade, edge];
-    const spread = (Math.abs(fx - unit / 2) + Math.abs(fy - unit / 2)) / unit;
-    const isInner = spread < 0.34;
-    return [shade + (isInner === ((i + j) % 2 === 0) ? 0.13 : -0.1), edge];
+    return [0.14 * (hash(i, j, 10) - 0.5), Math.min(fx, unit - fx, fy, unit - fy)];
   });
+}
+
+const SLABS = 4;
+
+/** Ubin besar Tunjungan: papan catur abu-abu muda dan tua, diselingi merah muda yang kadang terbelah miring. */
+export function slabs(): Pattern {
+  const unit = SIZE / SLABS;
+  const rosy = new Float32Array(SIZE * SIZE);
+  const pattern = tiled(11, 1.6, (x, y) => {
+    const [i, j] = [Math.floor(x / unit), Math.floor(y / unit)];
+    const [fx, fy] = [x - i * unit, y - j * unit];
+    const isLight = (i + j) % 2 === 0;
+    const isSplit = isLight && (i + 3 * j) % 8 === 0;
+    const isRosy = isSplit ? fx > fy : !isLight && (i + j) % 4 === 1 && j % 2 === 0;
+    rosy[y * SIZE + x] = Number(isRosy);
+    const edge = Math.min(fx, unit - fx, fy, unit - fy);
+    return [isLight || isRosy ? 0.1 : -0.13, edge];
+  });
+  return { ...pattern, paint: rosy };
 }
 
 /** Cat kerb yang mengelupas sampai betonnya terlihat. */
