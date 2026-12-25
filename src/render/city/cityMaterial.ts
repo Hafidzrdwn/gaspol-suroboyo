@@ -16,6 +16,7 @@ import {
   VERTEX_HEAD,
 } from './cityShader';
 import { PALETTE } from './palette';
+import { wallLookUniform } from './wallLooks';
 
 /** Sakelar bernilai 0 atau 1, warna dibaca langsung dari langit. */
 export interface CityUniforms {
@@ -40,7 +41,10 @@ const FADED_LIGHTS = ShaderChunk.lights_fragment_begin.replace(
 export function createCityMaterial(uniforms: CityUniforms): MeshLambertMaterial {
   const material = new MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, { uPalette: { value: PALETTE } });
+    Object.assign(shader.uniforms, uniforms, {
+      uPalette: { value: PALETTE },
+      uWallLooks: { value: wallLookUniform() },
+    });
     shader.vertexShader = `${VERTEX_HEAD}${shader.vertexShader
       .replace('#include <begin_vertex>', VERTEX_BODY)
       .replace('#include <project_vertex>', VERTEX_DEPTH)}`;

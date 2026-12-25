@@ -1,3 +1,4 @@
+import { metal, plaster, rooftile } from './buildingPatterns';
 import { SIZE } from './noise';
 import { asphalt, concrete, cracks, kerb, type Pattern, paving, tiles } from './surfacePatterns';
 
@@ -10,6 +11,9 @@ export const SURFACE_TILE_M = {
   patterned: 2.4,
   kerb: 2,
   cracks: 14,
+  plaster: 4,
+  rooftile: 2,
+  metal: 2,
 } as const;
 export type SurfaceLayer = keyof typeof SURFACE_TILE_M;
 
@@ -21,6 +25,9 @@ const PAINTERS: Record<SurfaceLayer, () => Pattern> = {
   patterned: () => tiles(true),
   kerb,
   cracks,
+  plaster,
+  rooftile,
+  metal,
 };
 const SLOPE = 1.4;
 const toByte = (value: number) => Math.min(255, Math.max(0, Math.round(value * 255)));
@@ -45,7 +52,7 @@ function writeLayer({ tone, height, paint }: Pattern, out: Uint8Array): void {
   }
 }
 
-/** Semua tekstur permukaan jalan. Hasilnya selalu sama. */
+/** Semua tekstur jalan dan gedung. Hasilnya selalu sama. */
 export function paintSurfaces(): SurfacePixels {
   const start = performance.now();
   const painters = Object.values(PAINTERS);

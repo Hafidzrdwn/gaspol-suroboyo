@@ -1,6 +1,6 @@
 import type { TreeKind } from './treeKinds';
 
-export const MAP_FORMAT_VERSION = 4;
+export const MAP_FORMAT_VERSION = 5;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -9,7 +9,8 @@ export interface BufferRef {
   count: number;
 }
 
-export type MeshLayer = 'ground' | 'road' | 'sidewalk' | 'kerb' | 'marking' | 'water' | 'building' | 'roof';
+export type MeshLayer =
+  'ground' | 'road' | 'sidewalk' | 'kerb' | 'marking' | 'water' | 'building' | 'gable' | 'roof';
 export type PropKind = TreeKind | 'streetLamp' | 'bench' | 'cone' | 'stall';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
@@ -18,6 +19,7 @@ export interface ChunkMesh {
   position: BufferRef;
   normal: BufferRef;
   tint: BufferRef;
+  /** Dinding: jarak sepanjang dinding (dm) dan ciri dari `packStyle`. */
   facade: BufferRef | null;
   /**
    * Jalan, trotoar, dan kerb: empat angka per titik, yaitu jarak ke samping dan jarak memanjang (cm),
@@ -34,7 +36,11 @@ export interface ChunkHeader {
   meshes: ChunkMesh[];
   /** Tiap benda: x dan y dari pusat chunk (m), arah, lalu skala. `form` membedakan bentuk satu jenis pohon. */
   props: Array<{ kind: PropKind; form: number; instances: BufferRef }>;
+  /** Atap datar, `DECK_FIELDS` angka per gedung: x, y, z, radius (cm), arah (0,01 rad), ciri, warna. */
+  decks: BufferRef;
 }
+
+export const DECK_FIELDS = 7;
 
 export type RoadClass =
   | 'motorway'

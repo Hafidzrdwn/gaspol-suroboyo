@@ -4,10 +4,9 @@ export const TINT = {
   marking: 2,
   grass: 3,
   water: 4,
-  houseWalls: [5, 6, 7, 8],
-  towerWalls: [9, 10, 11],
-  roofs: [12, 13, 14],
-  accents: [15, 16, 17],
+  /** Genteng dan seng. */
+  tiles: [12, 13, 14],
+  sheets: [10, 15, 17],
   park: 19,
   concrete: 20,
   paving: 21,

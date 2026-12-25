@@ -1,6 +1,7 @@
 import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
 import type { Area } from './areas';
 import { addBuilding } from './buildingMesh';
+import { BuildingStyles } from './buildingStyles';
 import { type Building, blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
 import { ChunkMeshes } from './chunkMeshes';
 import {
@@ -136,7 +137,8 @@ function buildMeshes(
   addKerbs(out, world.graph, world.roads);
   const reserved = addCrossMarks(out, signals, signalData, world.roads);
   addLaneLines(out, world.graph, world.roads, reserved);
-  for (const building of world.buildings) addBuilding(out, building, world.roads);
+  const styles = new BuildingStyles(world.buildings, world.roads);
+  for (const building of world.buildings) addBuilding(out, building, styles.of(building));
   for (const barrier of barriers) addBarrier(out, barrier);
   const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
   return { out, planted: addProps(out, { data, poles, across, ...world }) };

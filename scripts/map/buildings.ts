@@ -1,3 +1,4 @@
+import { FLOOR_M } from '../../src/world/facades';
 import {
   hash01,
   inRect,
@@ -24,7 +25,6 @@ export interface Building {
   height: number;
 }
 
-const FLOOR_M = 3.2;
 const SIMPLIFY_M = 0.3;
 const MIN_AREA_M2 = 12;
 const LARGE_AREA_M2 = 600;

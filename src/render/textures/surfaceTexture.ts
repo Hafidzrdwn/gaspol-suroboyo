@@ -25,7 +25,7 @@ async function paint(): Promise<SurfacePixels> {
   }
 }
 
-/** Tekstur aspal, beton, paving, ubin, kerb, dan retak dalam satu tumpukan. */
+/** Tekstur jalan dan gedung dalam satu tumpukan. */
 export async function createSurfaces(): Promise<{ texture: DataArrayTexture; tookMs: number }> {
   const { pixels, size, layers, tookMs } = await paint();
   const texture = new DataArrayTexture(pixels, size, size, layers);

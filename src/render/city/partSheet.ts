@@ -1,0 +1,125 @@
+import type { DecodedMesh } from '../../world/decodeChunk';
+
+type Span = readonly [from: number, to: number];
+
+/** Sumbu tempel di dinding atau atap: sepanjang, keluar, dan ke atas. Titik asal dalam sentimeter. */
+export interface Frame {
+  x: number;
+  y: number;
+  along: readonly [x: number, y: number];
+  out: readonly [x: number, y: number];
+}
+
+/** Ukuran dalam meter menurut `Frame`. */
+export interface Block {
+  u: Span;
+  v: Span;
+  z: Span;
+}
+
+const CM = 100;
+const INT8 = 127;
+
+/** Mengumpulkan ornamen gedung menjadi satu mesh dengan bentuk data yang sama seperti isi peta. */
+export class PartSheet {
+  private readonly position: number[] = [];
+  private readonly normal: number[] = [];
+  private readonly tint: number[] = [];
+  private readonly index: number[] = [];
+
+  /** Balok tanpa sisi belakang, kecuali `isFree` karena berdiri sendiri. */
+  block(frame: Frame, { u, v, z }: Block, tint: number, isFree = false): void {
+    const [[u0, u1], [v0, v1], [z0, z1]] = [u, v, z];
+    const face = (normal: readonly number[], ...corners: ReadonlyArray<readonly number[]>) =>
+      this.face(frame, normal, corners, tint);
+    face([0, 1, 0], [u0, v1, z0], [u1, v1, z0], [u1, v1, z1], [u0, v1, z1]);
+    face([-1, 0, 0], [u0, v0, z0], [u0, v1, z0], [u0, v1, z1], [u0, v0, z1]);
+    face([1, 0, 0], [u1, v1, z0], [u1, v0, z0], [u1, v0, z1], [u1, v1, z1]);
+    face([0, 0, 1], [u0, v1, z1], [u1, v1, z1], [u1, v0, z1], [u0, v0, z1]);
+    face([0, 0, -1], [u0, v0, z0], [u1, v0, z0], [u1, v1, z0], [u0, v1, z0]);
+    if (isFree) face([0, -1, 0], [u1, v0, z0], [u0, v0, z0], [u0, v0, z1], [u1, v0, z1]);
+  }
+
+  /** Kanopi miring setebal lembaran, dari `high` di dinding turun ke `low` di ujungnya. */
+  awning(frame: Frame, u: Span, depth: number, low: number, high: number, tint: number): void {
+    const length = Math.hypot(depth, high - low);
+    const [lean, rise] = [(high - low) / length, depth / length];
+    const slope = [
+      [u[0], depth, low],
+      [u[1], depth, low],
+      [u[1], 0, high],
+      [u[0], 0, high],
+    ];
+    this.face(frame, [0, lean, rise], slope, tint);
+    this.face(frame, [0, -lean, -rise], slope.toReversed(), tint);
+    this.block(frame, { u, v: [depth - 0.04, depth], z: [low - 0.18, low] }, tint, true);
+  }
+
+  drum(frame: Frame, radius: number, z: Span, tint: number, sides = 8): void {
+    const rim = Array.from({ length: sides }, (_, i) => {
+      const angle = ((i + 0.5) / sides) * 2 * Math.PI;
+      return [Math.cos(angle), Math.sin(angle)] as const;
+    });
+    for (const [i, [cx, cy]] of rim.entries()) {
+      const [nx, ny] = rim[(i + 1) % sides]!;
+      const [a, b] = [
+        [cx * radius, cy * radius],
+        [nx * radius, ny * radius],
+      ] as const;
+      const middle = [(cx + nx) / 2, (cy + ny) / 2, 0];
+      this.face(
+        frame,
+        middle,
+        [
+          [...b, z[0]],
+          [...a, z[0]],
+          [...a, z[1]],
+          [...b, z[1]],
+        ],
+        tint,
+      );
+      if (i % 2 === 0) {
+        const [fx, fy] = rim[(i + 2) % sides]!;
+        const top = [[0, 0], [fx * radius, fy * radius], b, a].map((p) => [...p, z[1]]);
+        this.face(frame, [0, 0, 1], top, tint);
+      }
+    }
+  }
+
+  /** Sudut berurutan sehingga sisi luarnya menghadap `normal`. */
+  private face(
+    { x, y, along, out }: Frame,
+    [nu, nv, nz]: readonly number[],
+    corners: ReadonlyArray<readonly number[]>,
+    tint: number,
+  ): void {
+    const base = this.tint.length;
+    for (const [u, v, z] of corners) {
+      this.position.push(
+        Math.round(x + (along[0] * u! + out[0] * v!) * CM),
+        Math.round(y + (along[1] * u! + out[1] * v!) * CM),
+        Math.round(z! * CM),
+      );
+      this.normal.push(
+        Math.round((along[0] * nu! + out[0] * nv!) * INT8),
+        Math.round((along[1] * nu! + out[1] * nv!) * INT8),
+        Math.round(nz! * INT8),
+        0,
+      );
+      this.tint.push(tint);
+    }
+    this.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+
+  toMesh<Layer extends string>(layer: Layer): Omit<DecodedMesh, 'layer'> & { layer: Layer } {
+    return {
+      layer,
+      position: Int16Array.from(this.position),
+      normal: Int8Array.from(this.normal),
+      tint: Uint8Array.from(this.tint),
+      facade: null,
+      way: null,
+      index: Uint32Array.from(this.index),
+    };
+  }
+}

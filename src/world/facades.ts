@@ -1,0 +1,51 @@
+/** Tipe gedung. Urutannya tersimpan di data peta, jadi yang baru ditambah di belakang. */
+export const FACADE_KINDS = [
+  'house',
+  'oldShop',
+  'newShop',
+  'colonial',
+  'artDeco',
+  'office',
+  'glassTower',
+  'hotel',
+  'warehouse',
+] as const;
+export type FacadeKind = (typeof FACADE_KINDS)[number];
+
+/** `blind` menempel gedung lain, `tight` menghadap jalan tapi terlalu mepet untuk kanopi. */
+export const WALL_SIDES = ['blind', 'side', 'tight', 'front'] as const;
+export type WallSide = (typeof WALL_SIDES)[number];
+
+export const FLOOR_M = 3.2;
+/** Lebar satu kolom jendela. */
+export const BAY_M: Record<FacadeKind, number> = {
+  house: 2.9,
+  oldShop: 3.6,
+  newShop: 3.4,
+  colonial: 3,
+  artDeco: 2.6,
+  office: 3.4,
+  glassTower: 3,
+  hotel: 3.6,
+  warehouse: 6,
+};
+
+/** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 1023. */
+export const SIDE_STEP = 16;
+export const SEED_STEP = 64;
+export const SEEDS = 1024;
+
+export interface WallStyle {
+  kind: FacadeKind;
+  side: WallSide;
+  seed: number;
+}
+
+export const packStyle = ({ kind, side, seed }: WallStyle): number =>
+  FACADE_KINDS.indexOf(kind) + WALL_SIDES.indexOf(side) * SIDE_STEP + seed * SEED_STEP;
+
+export const unpackStyle = (packed: number): WallStyle => ({
+  kind: FACADE_KINDS[packed % SIDE_STEP]!,
+  side: WALL_SIDES[Math.floor(packed / SIDE_STEP) % WALL_SIDES.length]!,
+  seed: Math.floor(packed / SEED_STEP),
+});

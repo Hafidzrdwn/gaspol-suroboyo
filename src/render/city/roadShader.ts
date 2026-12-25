@@ -1,25 +1,6 @@
 import { MAX_HOLD, MAX_TONE } from '../../world/roadTraits';
-import { SURFACE_TILE_M, type SurfaceLayer } from '../textures/surfacePixels';
-
-/** Cara tiap titik kota digambar. Yang punya tekstur diberi nomor sesuai urutan lapisannya. */
-export const LOOK = {
-  plain: 0,
-  wall: 1,
-  asphalt: 2,
-  concrete: 3,
-  paving: 4,
-  tiles: 5,
-  patterned: 6,
-  kerb: 7,
-  marking: 8,
-  grass: 9,
-} as const;
-
-const sampleOf = (layer: SurfaceLayer, at: string) => {
-  const tile = SURFACE_TILE_M[layer].toFixed(1);
-  const n = Object.keys(SURFACE_TILE_M).indexOf(layer).toFixed(1);
-  return `textureGrad(uSurfaces, vec3(${at}.at / ${tile}, ${n}), ${at}.dx / ${tile}, ${at}.dy / ${tile})`;
-};
+import { LOOK, sampleOf } from './looks';
+import { YARD_HEAD } from './yardShader';
 
 /** Membuka `packTraits`: setengah lebar, jumlah lajur, usia, dan kekuatan ciri jalan. */
 export const UNPACK_TRAITS = /* glsl */ `
@@ -57,7 +38,7 @@ float toNearest(float value, float every) {
 }
 
 void dent(inout CitySurface city, vec4 texel, float strength) {
-  city.bump = (texel.gb - 0.5) * strength;
+  city.bump = vec3(texel.g - 0.5, 0.0, texel.b - 0.5) * strength;
 }
 
 // Cakram persimpangan tidak punya lebar, jadi pembaginya dijaga supaya tidak nol.
@@ -168,20 +149,7 @@ void paintMarking(inout CitySurface city, Spot place) {
   city.gloss = 0.35;
 }
 
-// Rumput pusat kota: menguning, gundul di beberapa tempat, dan berbutir di dekat kamera.
-void paintGrass(inout CitySurface city, Spot place) {
-  Spot near = turned(place, 1.7);
-  vec4 fine = ${sampleOf('asphalt', 'near')};
-  float broad = softNoise(place.at * 0.06);
-  float clump = softNoise(place.at * 0.5 + 7.0);
-  float sharp = 1.0 - smoothstep(0.1, 0.6, max(length(place.dx), length(place.dy)));
-  float tuft = mix(0.5, softNoise(place.at * 3.1 + 23.0), sharp);
-  float bare = smoothstep(0.5, 0.78, 0.55 * broad + 0.35 * clump + 0.2 * tuft);
-  vec3 blades = city.tone * mix(vec3(0.5, 0.42, 0.42), vec3(0.95, 0.66, 0.6), 0.55 * tuft + 0.45 * broad);
-  city.tone = mix(blades, vec3(0.21, 0.165, 0.11), 0.7 * bare) * (0.5 + fine.r);
-  dent(city, fine, 0.9);
-}
-
+${YARD_HEAD}
 void paintGround(inout CitySurface city, float look, Spot place, Spot way, float height) {
   vec2 blur = abs(way.dx) + abs(way.dy);
   if (look < ${LOOK.asphalt}.5) paintAsphalt(city, place, way.at, blur);
@@ -191,6 +159,7 @@ void paintGround(inout CitySurface city, float look, Spot place, Spot way, float
   else if (look < ${LOOK.patterned}.5) paintTiles(city, place.at, way, ${sampleOf('patterned', 'way')}, blur);
   else if (look < ${LOOK.kerb}.5) paintKerb(city, way, height, blur);
   else if (look < ${LOOK.marking}.5) paintMarking(city, place);
-  else paintGrass(city, place);
+  else if (look < ${LOOK.grass}.5) paintGrass(city, place);
+  else paintYard(city, place);
 }
 `;

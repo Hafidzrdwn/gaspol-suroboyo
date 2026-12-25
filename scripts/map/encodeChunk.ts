@@ -42,6 +42,16 @@ function toCentimetres(metres: readonly number[]): Int16Array {
   });
 }
 
+/** Letak dan radius dalam sentimeter, arah dalam seperseratus radian. Ciri memakai bit yang sama, tanpa tanda. */
+const packDecks = ({ decks }: ChunkDraft) =>
+  Int16Array.from(
+    decks.flatMap(({ at, radius, yaw, style, tint }) => [
+      ...toCentimetres([...at, radius, yaw]),
+      Int16Array.of(style)[0]!,
+      tint,
+    ]),
+  );
+
 export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const writer = new BufferWriter();
   const meshes = [...draft.layers].map(([layer, mesh]) => ({
@@ -58,6 +68,7 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
     form,
     instances: writer.add(Float32Array.from(values)),
   }));
-  const header: ChunkHeader = { version: MAP_FORMAT_VERSION, cx: draft.cx, cy: draft.cy, meshes, props };
-  return writer.encode(header);
+  const { cx, cy } = draft;
+  const decks = writer.add(packDecks(draft));
+  return writer.encode({ version: MAP_FORMAT_VERSION, cx, cy, meshes, props, decks } satisfies ChunkHeader);
 }

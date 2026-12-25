@@ -15,9 +15,10 @@ function sampleChunk(x: number) {
     index: [0, 1, 2],
     normal: [0, -1, 0],
     tint: 6,
-    facade: { along: [0, 23, 23], seed: 40000 },
+    facade: { along: [0, 23, 23], style: 40000 },
   });
   out.addProp({ kind: 'palm', form: 2 }, [30, 40], 1.5, 1.25);
+  out.addDeck([10, 20], { at: [12, 21, 9.6], radius: 2.5, yaw: -1.57, style: 40000, tint: 7 });
   return [...out.chunks.values()][0]!;
 }
 
@@ -33,6 +34,7 @@ test('chunk yang dibaca balik sama dengan yang ditulis', async () => {
   expect([...mesh!.index]).toEqual([0, 1, 2]);
   expect(chunk.props[0]).toMatchObject({ kind: 'palm', form: 2 });
   expect([...chunk.props[0]!.instances]).toEqual([-98, -88, 1.5, 1.25]);
+  expect([...chunk.decks]).toEqual([-11600, -10700, 960, 250, -157, 40000 - 65536, 7]);
 });
 
 test('titik di luar jangkauan Int16 ditolak', () => {

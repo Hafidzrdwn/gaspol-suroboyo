@@ -9,6 +9,8 @@ export interface Quality {
   /** Pohon memakai model penuh sampai `treeFullM`, model sederhana sampai `treeSimpleM`, lalu gambar datar. */
   treeFullM: number;
   treeSimpleM: number;
+  /** Kanopi, lis, AC, dan tandon digambar untuk chunk sedekat ini. */
+  partsM: number;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
   sway: boolean;
@@ -23,6 +25,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     fogFarM: 280,
     treeFullM: 25,
     treeSimpleM: 60,
+    partsM: 30,
     sheen: false,
     sway: false,
     particles: 20,
@@ -34,6 +37,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     fogFarM: 520,
     treeFullM: 45,
     treeSimpleM: 110,
+    partsM: 90,
     sheen: true,
     sway: true,
     particles: 40,
@@ -45,6 +49,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     fogFarM: 800,
     treeFullM: 80,
     treeSimpleM: 180,
+    partsM: 200,
     sheen: true,
     sway: true,
     particles: 60,

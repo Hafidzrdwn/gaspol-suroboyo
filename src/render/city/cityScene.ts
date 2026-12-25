@@ -1,18 +1,9 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  type InstancedMesh,
-  Mesh,
-  type PerspectiveCamera,
-  Vector2,
-  Vector3,
-} from 'three';
+import { type InstancedMesh, type PerspectiveCamera, Vector2, Vector3 } from 'three';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
 import type { DecodedChunk } from '../../world/decodeChunk';
 import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
 import { isInSite, type Site } from '../../world/placeSites';
-import { chunkMatrix } from '../coords';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { Daylight } from '../sky/daylight';
@@ -20,9 +11,9 @@ import { createBlankSurfaces, createSurfaces } from '../textures/surfaceTexture'
 import type { Nursery } from '../trees/growTrees';
 import { TreeField } from '../trees/treeField';
 import type { TreeUniforms } from '../trees/treeMaterials';
+import { ChunkMesh } from './chunkMesh';
 import { type CityUniforms, createCityMaterial } from './cityMaterial';
 import { openDriveways } from './driveways';
-import { packChunk } from './packChunk';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
 import { SignalField } from './signalField';
@@ -53,7 +44,7 @@ export class CityScene extends Daylight {
     uShade: { value: new Vector3() },
   };
   private readonly material = createCityMaterial(this.uniforms);
-  private readonly meshes = new Map<string, Mesh>();
+  private readonly meshes = new Map<string, ChunkMesh>();
   private readonly solids: SolidGrid;
   private readonly trees: TreeField;
   private readonly props: PropField;
@@ -109,17 +100,8 @@ export class CityScene extends Daylight {
   }
 
   add(key: string, chunk: DecodedChunk): void {
-    const { position, normal, detail, index } = packChunk(this.withDriveways(chunk));
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(position, 4));
-    geometry.setAttribute('normal', new BufferAttribute(normal, 4, true));
-    geometry.setAttribute('detail', new BufferAttribute(detail, 4));
-    geometry.setIndex(new BufferAttribute(index, 1));
-    const mesh = new Mesh(geometry, this.material);
-    mesh.matrixAutoUpdate = false;
-    mesh.receiveShadow = true;
+    const mesh = new ChunkMesh(this.withDriveways(chunk), this.material);
     mesh.castShadow = this.castsShadow;
-    chunkMatrix(mesh.matrix, chunkCenter(chunk.cx), chunkCenter(chunk.cy));
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
     this.props.add(key, chunk);
@@ -154,6 +136,7 @@ export class CityScene extends Daylight {
     uniforms.uFogFar.value = this.fogFarM;
     uniforms.uTime.value += dt;
     uniforms.uEye.value.copy(camera.position);
+    for (const mesh of this.meshes.values()) mesh.showParts(camera.position, quality.partsM);
     this.updateLeafShade();
     this.solids.forEachMoved(this.move);
     this.signals.update(this.seconds);

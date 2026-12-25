@@ -13,6 +13,15 @@ export interface MeshDraft {
   index: number[];
 }
 
+/** Atap datar tempat tandon, AC, dan antena berdiri. `radius` jarak ke tepi terdekat. */
+export interface DeckDraft {
+  at: Vec3;
+  radius: number;
+  yaw: number;
+  style: number;
+  tint: number;
+}
+
 export interface PropDraft {
   kind: PropKind;
   form: number;
@@ -24,6 +33,7 @@ export interface ChunkDraft {
   cy: number;
   layers: Map<MeshLayer, MeshDraft>;
   props: Map<string, PropDraft>;
+  decks: DeckDraft[];
 }
 
 export interface Face {
@@ -32,8 +42,8 @@ export interface Face {
   index: readonly number[];
   normal: Vec3;
   tint: number;
-  /** Jarak sepanjang dinding (dm) tiap titik dan benih jendela. */
-  facade?: { along: readonly number[]; seed: number };
+  /** Jarak sepanjang dinding (dm) tiap titik dan ciri dari `packStyle`. */
+  facade?: { along: readonly number[]; style: number };
   /** Empat angka per titik untuk jalan, trotoar, dan kerb. */
   way?: readonly number[];
 }
@@ -50,7 +60,7 @@ export class ChunkMeshes {
     const cy = chunkCoord(y);
     const found = this.chunks.get(`${cx},${cy}`);
     if (found) return found;
-    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map() };
+    const chunk: ChunkDraft = { cx, cy, layers: new Map(), props: new Map(), decks: [] };
     this.chunks.set(`${cx},${cy}`, chunk);
     return chunk;
   }
@@ -68,7 +78,7 @@ export class ChunkMeshes {
       mesh.position.push(x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), z);
       mesh.normal.push(...face.normal, 0);
       mesh.tint.push(face.tint);
-      if (face.layer === 'building') mesh.facade.push(face.facade?.along[i] ?? 0, face.facade?.seed ?? 0);
+      if (face.layer === 'building') mesh.facade.push(face.facade?.along[i] ?? 0, face.facade?.style ?? 0);
     });
     if (WAY_LAYERS.has(face.layer)) {
       mesh.way.push(...(face.way ?? face.vertices.flatMap(() => [LATERAL_ZERO, 0, 0, 0])));
@@ -102,6 +112,12 @@ export class ChunkMeshes {
   ): void {
     const vertices = points.map(([x, y]): Vec3 => [x, y, z]);
     this.addFace(anchor, { layer, vertices, index, normal: UP, tint, way });
+  }
+
+  addDeck(anchor: Point, deck: DeckDraft): void {
+    const chunk = this.chunkAt(anchor);
+    const [x, y, z] = deck.at;
+    chunk.decks.push({ ...deck, at: [x - chunkCenter(chunk.cx), y - chunkCenter(chunk.cy), z] });
   }
 
   addProp({ kind, form }: Omit<PropDraft, 'values'>, [x, y]: Point, yaw: number, scale: number): void {
