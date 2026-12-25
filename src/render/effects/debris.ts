@@ -115,19 +115,26 @@ export class Debris {
   }
 }
 
+/** Jarak dari titik tengah kepingan yang miring ke sudut terbawahnya. */
+function reachDown({ x, y, z, w }: Quaternion, size: Vector3): number {
+  const [across, up, along] = [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)];
+  return (Math.abs(across) * size.x + Math.abs(up) * size.y + Math.abs(along) * size.z) / 2;
+}
+
 function move(chip: Chip, groundAt: (x: number, y: number) => number, dt: number): void {
   const { at, velocity, size, axis, turn } = chip;
   velocity.y -= GRAVITY * dt;
   at.addScaledVector(velocity, dt);
   turn.premultiply(step.setFromAxisAngle(axis, chip.spin * dt));
   if (at.y > NEAR_GROUND_M || velocity.y > 0) return;
-  const floor = groundAt(at.x, -at.z) + size.y / 2;
-  if (at.y > floor) return;
-  at.y = floor;
+  const floor = groundAt(at.x, -at.z);
+  if (at.y > floor + reachDown(turn, size)) return;
+  at.y = floor + reachDown(turn, size);
   velocity.set(velocity.x * GROUND_GRIP, -velocity.y * BOUNCE, velocity.z * GROUND_GRIP);
   chip.spin *= GROUND_GRIP;
   if (velocity.y > REST_MS) return;
   chip.isResting = true;
   // Berhenti di sisi lebarnya, tapi arah hadapnya tetap acak.
   turn.setFromAxisAngle(axis.set(0, 1, 0), chip.spin * 10);
+  at.y = floor + size.y / 2;
 }

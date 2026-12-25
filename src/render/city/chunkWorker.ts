@@ -9,9 +9,10 @@ const buffersOf = ({ mesh, props }: ReadyChunk) => [
   ),
 ];
 
-addEventListener('message', async ({ data: { id, bytes, sites } }: MessageEvent<ChunkRequest>) => {
+addEventListener('message', async ({ data }: MessageEvent<ChunkRequest>) => {
+  const { id } = data;
   try {
-    const chunk = await readyChunk(bytes, sites);
+    const chunk = await readyChunk(data);
     postMessage({ id, chunk } satisfies ChunkAnswer, { transfer: buffersOf(chunk) });
   } catch (error) {
     postMessage({ id, error: String(error) } satisfies ChunkAnswer);

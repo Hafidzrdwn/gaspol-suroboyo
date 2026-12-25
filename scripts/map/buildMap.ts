@@ -48,6 +48,7 @@ function report(build: AreaBuild): void {
   const kilometres = graph.edges.reduce((sum, edge) => sum + edgeLength(edge), 0) / 1000;
   const bytes = [...files.values()].reduce((sum, file) => sum + file.length, 0);
   const count = (kind: string) => manifest.places.filter((place) => place.kind === kind).length;
+  const chainCount = (kind: string) => [...build.chains.values()].filter((chain) => chain === kind).length;
   const named = blocked.map(({ name }) => name).filter(Boolean);
   console.log(`
 ${manifest.id}
@@ -59,6 +60,7 @@ ${manifest.id}
   Chunk            ${manifest.chunks.length}
   Ukuran           ${(bytes / KB).toFixed(0)} KB
   Tempat           ${count('fuel')} SPBU, ${count('repair')} bengkel
+  Waralaba         ${chainCount('minimart')} minimarket, ${chainCount('fastfood')} cepat saji, ${chainCount('cafe')} kafe
   Landmark         ${manifest.landmarks.map(({ id }) => id).join(', ')}
   Tidak ketemu     ${build.missingLandmarks.join(', ') || 'tidak ada'}`);
 }

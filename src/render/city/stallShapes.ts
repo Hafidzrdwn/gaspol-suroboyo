@@ -55,26 +55,36 @@ export function cart(form: number): BufferGeometry[] {
 }
 
 const TARPS = ['#2a6fb8', '#d9622a', '#3d7f4f'] as const;
+const SACHETS = ['#c2333a', '#e3b63a', '#3f7fb5', '#e7e4dc'] as const;
+const JARS = ['#c2333a', '#e3b63a', '#7d5a38'] as const;
 
-/** Tenda warung: terpal miring di atas tiang, meja panjang dan bangku. Spanduknya dipasang peta di +X. */
+/** Tenda warung: terpal kendur sampai ke samping, meja dan bangku panjang, toples, teko, dan jajan gantung. */
 export function tent(form: number): BufferGeometry[] {
   const tarp = TARPS[form]!;
   const posts = [
     [-0.95, 2.15],
     [0.95, 2.45],
   ].flatMap(([x, y]) => [-1.5, 1.5].map((z) => post([x!, 0, z], [x!, y!, z], 0.03, STEEL)));
+  const roof =
+    '-1.35,1.82 -0.95,2.17 0,2.24 0.95,2.47 1.4,2.36 1.4,2.39 0.95,2.51 0,2.28 -0.95,2.21 -1.35,1.86';
   return [
     ...posts,
-    plate('-1.25,2.1 1.3,2.5 1.3,2.53 -1.25,2.13', 3.3, tarp),
-    block([0.02, 0.26, 3.3], [-1.24, 2, 0], tarp),
-    block([0.02, 1.1, 3], [-0.98, 1.5, 0], tarp),
+    plate(roof, 3.35, tarp),
+    block([0.02, 1.25, 3.1], [-1, 1.5, 0], tarp),
+    ...[-1.6, 1.6].map((z) => block([1.7, 0.55, 0.02], [-0.1, 1.98, z], tarp)),
     block([0.6, 0.05, 2.5], [0.15, 0.78, 0], TABLE),
     ...[-1.1, 1.1].map((z) => block([0.5, 0.76, 0.05], [0.15, 0.38, z], '#7d5a38')),
     block([0.26, 0.04, 2.3], [-0.45, 0.46, 0], TABLE),
     ...[-0.9, 0.9].map((z) => block([0.22, 0.44, 0.05], [-0.45, 0.22, z], '#7d5a38')),
-    painted(rod([0.15, 0.8, -0.7], [0.15, 1.05, -0.7], 0.16, 0.18, 8), STEEL),
-    painted(box([0.3, 0.32, 0.5], [0.15, 0.97, 0.6]), GLASS, '#d8a23c'),
-    painted(box([0.05, 0.05, 1.1], [0, 2.18, 0]), WARM, WARM, 3),
+    painted(rod([0.15, 0.8, -0.9], [0.15, 1.05, -0.9], 0.17, 0.12, 8), STEEL),
+    ...[-0.5, -0.25, 0].map((z, n) =>
+      painted(rod([0.2, 0.8, z], [0.2, 1.03, z], 0.09, 0.09, 6), GLASS, JARS[n]),
+    ),
+    painted(box([0.3, 0.32, 0.5], [0.15, 0.97, 0.65]), GLASS, '#d8a23c'),
+    ...[-1.1, -0.8, -0.35, 0, 0.45, 0.8, 1.15].map((z, n) =>
+      block([0.03, 0.34 + 0.08 * (n % 3), 0.13], [0.6, 1.98 - 0.04 * (n % 3), z], SACHETS[n % 4]!),
+    ),
+    ...[-0.6, 0.65].map((z) => painted(box([0.1, 0.13, 0.1], [0.85, 2.02, z]), WARM, WARM, 3)),
   ];
 }
 

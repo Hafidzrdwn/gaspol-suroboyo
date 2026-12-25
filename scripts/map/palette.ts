@@ -1,3 +1,5 @@
+import { YARD_HEIGHT_M } from '../../src/world/roadTraits';
+
 export const TINT = {
   asphalt: 0,
   sidewalk: 1,
@@ -18,7 +20,7 @@ export const TINT = {
 
 /** Tinggi bidang datar terhadap aspal, dalam meter. Selisihnya mencegah kedipan. */
 export const LEVEL_M = {
-  ground: -0.08,
+  ground: YARD_HEIGHT_M,
   park: -0.06,
   water: -0.04,
   sidewalk: -0.02,

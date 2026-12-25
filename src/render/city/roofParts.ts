@@ -1,8 +1,8 @@
 import { type FacadeKind, FLOOR_M, unpackStyle } from '../../world/facades';
 import { DECK_FIELDS } from '../../world/mapFormat';
 import { hash } from '../textures/noise';
-import type { Sheets } from './facadeParts';
-import type { Frame } from './partSheet';
+import { moved } from './frames';
+import type { Frame, Sheets } from './partSheet';
 
 /** Atap datar tempat benda berdiri, dalam meter. */
 interface Deck {
@@ -18,12 +18,6 @@ const STEEL = 31;
 const WHITE = 29;
 const TANKS = [30, 30, 10, 31] as const;
 const TALL_FROM_M = 8 * FLOOR_M;
-
-const moved = (frame: Frame, u: number, v: number): Frame => ({
-  ...frame,
-  x: frame.x + (frame.along[0] * u + frame.out[0] * v) * 100,
-  y: frame.y + (frame.along[1] * u + frame.out[1] * v) * 100,
-});
 
 /** Tandon air di atas menara besi pendek. */
 function tank({ metal }: Sheets, frame: Frame, z: number, tint: number, standM: number): void {
@@ -90,7 +84,14 @@ function crown({ trim, metal }: Sheets, { frame, z, radius, tint, kind, random }
     );
 }
 
-const WIDE: ReadonlySet<FacadeKind> = new Set(['office', 'hotel', 'glassTower', 'warehouse']);
+const WIDE: ReadonlySet<FacadeKind> = new Set([
+  'office',
+  'hotel',
+  'glassTower',
+  'warehouse',
+  'minimart',
+  'fastfood',
+]);
 
 /** Benda di semua atap datar satu chunk. */
 export function addRoofParts(decks: Int16Array, sheets: Sheets, farSheets: Sheets): void {

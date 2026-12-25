@@ -1,12 +1,16 @@
 import type { DecodedChunk, DecodedMesh } from '../../world/decodeChunk';
 import { FLOOR_M } from '../../world/facades';
+import { chunkCenter } from '../../world/mapFormat';
+import type { Site } from '../../world/placeSites';
 import { MARKING_ORDER } from '../../world/roadTraits';
 import { addSignParts } from '../signs/signParts';
-import { addFacadeParts, type Sheets } from './facadeParts';
+import { addFacadeParts } from './facadeParts';
 import { LOOK } from './looks';
+import type { Sheets } from './partSheet';
 import { PartSheet } from './partSheet';
 import { addRoofParts } from './roofParts';
 import { roughMeshes } from './roughParts';
+import { addSiteParts } from './siteParts';
 import { columnsOf, eachWall } from './walls';
 
 /** Satu chunk digabung menjadi satu mesh. Posisi dalam sentimeter dari pusat chunk, sumbu sim. */
@@ -46,23 +50,33 @@ function addWindows(walls: DecodedMesh, detail: Uint16Array, base: number): void
 }
 
 /** Lapisan dari peta ditambah ornamen yang dibuat saat chunk dibuka. */
-type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal' | 'sign' | 'hump' | 'hole';
+type PackLayer = DecodedMesh['layer'] | 'trim' | 'metal' | 'sign' | 'floor' | 'hump' | 'hole';
 type PackMesh = Omit<DecodedMesh, 'layer'> & { layer: PackLayer };
 
-const emptySheets = () => ({ trim: new PartSheet(), metal: new PartSheet(), sign: new PartSheet() });
-const toMeshes = ({ trim, metal, sign }: Sheets): PackMesh[] => [
+const emptySheets = () => ({
+  trim: new PartSheet(),
+  metal: new PartSheet(),
+  sign: new PartSheet(),
+  floor: new PartSheet(),
+});
+const toMeshes = ({ trim, metal, sign, floor }: Sheets): PackMesh[] => [
   trim.toMesh('trim'),
   metal.toMesh('metal'),
   sign.toMesh('sign'),
+  floor.toMesh('floor'),
 ];
 
 /** Mahkota menara terlihat dari jauh. Lis, kanopi, tandon, dan rangka papan hanya dari dekat. */
-function ornamentsOf({ meshes, decks, signs, bumps }: DecodedChunk): { far: PackMesh[]; near: PackMesh[] } {
+function ornamentsOf(
+  { cx, cy, meshes, decks, signs, bumps }: DecodedChunk,
+  sites: readonly Site[],
+): { far: PackMesh[]; near: PackMesh[] } {
   const [far, near] = [emptySheets(), emptySheets()];
   const walls = meshes.find(({ layer }) => layer === 'building');
-  if (walls) addFacadeParts(walls, near);
+  if (walls) addFacadeParts(walls, near, far);
   addRoofParts(decks, near, far);
   addSignParts(signs, near, far);
+  for (const site of sites) addSiteParts(site, [chunkCenter(cx), chunkCenter(cy)], near, far);
   return { far: toMeshes(far), near: [...toMeshes(near), ...roughMeshes(bumps)] };
 }
 
@@ -79,6 +93,7 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
   trim: [LOOK.plaster, {}],
   metal: [LOOK.metal, {}],
   sign: [LOOK.sign, {}],
+  floor: [LOOK.concrete, {}],
   hump: [LOOK.kerb, {}],
   hole: [LOOK.hole, {}],
   roof: [LOOK.metal, { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 20: LOOK.concrete }],
@@ -101,8 +116,9 @@ function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {
   out.normal.set(mesh.normal, base * 4);
 }
 
-export function packChunk(chunk: DecodedChunk): PackedChunk {
-  const { far, near } = ornamentsOf(chunk);
+/** `sites` hanya yang berdiri di chunk ini. */
+export function packChunk(chunk: DecodedChunk, sites: readonly Site[]): PackedChunk {
+  const { far, near } = ornamentsOf(chunk, sites);
   const meshes: PackMesh[] = [...chunk.meshes, ...far, ...near];
   const vertices = meshes.reduce((sum, { tint }) => sum + tint.length, 0);
   const indices = indexCount(meshes);

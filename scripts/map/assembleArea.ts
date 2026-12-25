@@ -1,8 +1,10 @@
+import type { ChainKind } from '../../src/world/facades';
 import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
 import type { Area } from './areas';
 import { addBuilding } from './buildingMesh';
 import { BuildingStyles } from './buildingStyles';
 import { type Building, blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
+import { chainBuildings } from './chainShops';
 import { ChunkMeshes } from './chunkMeshes';
 import {
   addBarrier,
@@ -39,7 +41,8 @@ import { addRoads } from './roadMesh';
 import { orderRoads } from './roadOrder';
 import { buildRoadGraph, type RoadGraph } from './roads';
 import { addRoughRoad } from './roughRoad';
-import { addMurals, addShopSigns } from './shopSigns';
+import { addMurals, addShopSigns, chainFronts } from './shopSigns';
+import { tradesByBuilding } from './shopTrades';
 import { type PlacedSignal, placeSignals } from './signals';
 import type { StreetNames } from './streetNames';
 import { trimToRoads } from './trimToRoads';
@@ -78,6 +81,7 @@ export interface AreaBuild {
   walls: Wall[];
   signals: PlacedSignal[];
   planted: Planted[];
+  chains: ReadonlyMap<Building, ChainKind>;
   missingLandmarks: string[];
 }
 
@@ -138,7 +142,7 @@ function buildMeshes(
   world: World,
   barriers: readonly Wall[],
   signals: readonly PlacedSignal[],
-): { out: ChunkMeshes; planted: Planted[] } {
+): { out: ChunkMeshes; planted: Planted[]; chains: AreaBuild['chains'] } {
   const out = new ChunkMeshes();
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
@@ -149,12 +153,15 @@ function buildMeshes(
   const reserved = addCrossMarks(out, signals, signalData, world.roads);
   addLaneLines(out, world.graph, world.roads, reserved);
   addRoughRoad(out, world.graph, world.roads);
-  const styles = new BuildingStyles(world.buildings, world.roads);
+  const trades = tradesByBuilding(world.buildings, shopData);
+  const chains = chainBuildings(trades, world.roads);
+  const styles = new BuildingStyles(world.buildings, world.roads, chains);
   addMurals(out, world.buildings, styles, world.roads);
   for (const building of world.buildings) addBuilding(out, building, styles.of(building));
-  addShopSigns(out, world.buildings, styles, shopData);
+  addShopSigns(out, world.buildings, styles, trades);
   for (const barrier of barriers) addBarrier(out, barrier);
-  return { out, planted: addProps(out, { data, signals, names, across, ...world }) };
+  const shops = chainFronts(world.buildings, styles);
+  return { out, planted: addProps(out, { data, signals, names, across, shops, ...world }), chains };
 }
 
 function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
@@ -169,7 +176,7 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const bounds = projectBounds(input.area.bounds);
   const { walls, seams, visible } = collectWalls(input, world, roads);
   const signals = findSignals(input, world);
-  const { out, planted } = buildMeshes(input, world, visible, signals);
+  const { out, planted, chains } = buildMeshes(input, world, visible, signals);
   const chunks = [...out.chunks.values()];
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
   files.set('graph.gspl', encodeGraph(world.graph, signals));
@@ -184,5 +191,5 @@ export function assembleArea(input: AreaInput): AreaBuild {
     streets: input.names.list,
     start: input.start && resolveStart(input.start, roads, bounds),
   };
-  return { ...shown, manifest, files, walls, signals, planted, missingLandmarks: landmarks.missing };
+  return { ...shown, manifest, files, walls, signals, planted, chains, missingLandmarks: landmarks.missing };
 }

@@ -8,12 +8,15 @@ import {
   BANNERS,
   BILLBOARDS,
   BOARD_PARTS,
+  CHIPS,
   cellOf,
   GATES,
+  LOGOS,
   MENUS,
   MURALS,
   POSTERS,
   SHOPS,
+  TOTEMS,
 } from '../../src/world/signArt';
 
 /** Nama jalan di papan hijau ikut peta, jadi peta dibangun lebih dulu. */
@@ -36,6 +39,13 @@ const job = {
     ...cellsOf('poster', POSTERS),
     ...cellsOf('mural', MURALS),
     ...cellsOf('gate', GATES),
+    ...cellsOf('logo', LOGOS),
+    // Lis memakai warna dari logonya.
+    ...cellsOf(
+      'chip',
+      CHIPS.map((chip) => ({ ...LOGOS.find(({ id }) => id === chip.of), ...chip })),
+    ),
+    ...cellsOf('totem', TOTEMS),
     ...cellsOf(
       'street',
       streets.map((name) => ({ name })),

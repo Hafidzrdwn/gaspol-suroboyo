@@ -3,13 +3,14 @@ import { CityScene } from '../render/city/cityScene';
 import type { ReadyChunk } from '../render/city/readyChunk';
 import { raiseTrees } from '../render/trees/raiseTrees';
 import type { SegmentGrid } from '../sim/collide';
+import { clearShare } from '../sim/raycast';
 import { RoughRoad } from '../sim/roughRoad';
 import { SolidGrid } from '../sim/solidProps';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
-import { hasSidewalk, KERB_HEIGHT_M, SIDEWALK_M } from '../world/roadTraits';
+import { hasSidewalk, KERB_HEIGHT_M, SIDEWALK_M, YARD_HEIGHT_M } from '../world/roadTraits';
 import { openRoads, RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
@@ -64,10 +65,12 @@ function driveWorld(
 ): DriveWorld {
   const heightAt = (x: number, y: number) => {
     const hit = map.roads.nearest(x, y);
-    if (!hit || hit.clearance <= 0 || hit.clearance > SIDEWALK_M || !hasSidewalk(hit.road.cls)) return 0;
-    return sites.some((site) => isInSite(site, x, y)) ? 0 : KERB_HEIGHT_M;
+    if ((hit && hit.clearance <= 0) || sites.some((site) => isInSite(site, x, y))) return 0;
+    const isSidewalk = hit && hit.clearance <= SIDEWALK_M && hasSidewalk(hit.road.cls);
+    return isSidewalk ? KERB_HEIGHT_M : YARD_HEIGHT_M;
   };
   solids.groundAt = heightAt;
+  solids.clearShare = (ax, ay, bx, by) => clearShare(map.walls, ax, ay, bx, by);
   return {
     grid: map.walls,
     solids,
@@ -112,7 +115,6 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   );
   const network = new RoadNetwork(open, map.roads.nearest(start.x, start.y)?.road.from ?? 0);
   const sites = placeSites(map, network);
-  scene.addSites(sites);
   const streamer = new ChunkStreamer(map.chunks, scene, new ChunkReader(sites), FIRST_VIEW_RADIUS);
   const hit = last && map.roads.nearest(last.x, last.y);
   const world = driveWorld(

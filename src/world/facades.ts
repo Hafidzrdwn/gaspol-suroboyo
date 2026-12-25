@@ -9,8 +9,14 @@ export const FACADE_KINDS = [
   'glassTower',
   'hotel',
   'warehouse',
+  'minimart',
+  'fastfood',
+  'cafe',
 ] as const;
 export type FacadeKind = (typeof FACADE_KINDS)[number];
+/** Tempat usaha yang bangunannya mengikuti waralabanya, bukan rukonya. */
+export const CHAIN_KINDS = ['fastfood', 'minimart', 'cafe'] as const satisfies readonly FacadeKind[];
+export type ChainKind = (typeof CHAIN_KINDS)[number];
 
 /** `blind` menempel gedung lain, `tight` menghadap jalan tapi terlalu mepet untuk kanopi. */
 export const WALL_SIDES = ['blind', 'side', 'tight', 'front'] as const;
@@ -28,6 +34,9 @@ export const BAY_M: Record<FacadeKind, number> = {
   glassTower: 3,
   hotel: 3.6,
   warehouse: 6,
+  minimart: 3.4,
+  fastfood: 3.1,
+  cafe: 2.7,
 };
 
 /** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 1023. */

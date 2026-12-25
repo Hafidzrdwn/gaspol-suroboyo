@@ -1,5 +1,7 @@
+import type { ChainKind } from '../../src/world/facades';
 import { hasSidewalk } from '../../src/world/roadTraits';
 import { AdvertPlacer } from './adverts';
+import { parkInFront } from './chainShops';
 import type { ChunkMeshes } from './chunkMeshes';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { FurniturePlacer } from './furniture';
@@ -10,6 +12,7 @@ import type { Point } from './project';
 import { type Planted, PropPlacer } from './propPlacer';
 import type { RoadEdge, RoadGraph } from './roads';
 import { type PlacedSignal, polesOf } from './signals';
+import type { Front } from './signHanger';
 import type { StreetNames } from './streetNames';
 import { TrafficSignPlacer } from './trafficSigns';
 import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees } from './trees';
@@ -31,6 +34,8 @@ export interface PropWorld extends OpenLand {
   /** Tiang lampu merah dipasang lebih dulu. */
   signals: readonly PlacedSignal[];
   names: StreetNames;
+  /** Dinding depan minimarket, restoran, dan kafe. */
+  shops: ReadonlyArray<{ front: Front; kind: ChainKind }>;
   /** Pohon di petak yang sudah dibangun. */
   across: readonly Planted[];
 }
@@ -90,6 +95,7 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
   const kampung = new KampungPlacer(out, placer, isFree, graph);
   addSigns(out, world, placer, kampung);
+  for (const { front, kind } of world.shops) parkInFront(front, kind, placer);
   for (const edge of walkable) {
     alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2));
     addMedianPlants(edge, roads, placer);

@@ -16,9 +16,10 @@ interface Sway {
 
 const SWAY: Record<VehicleClass, Sway> = {
   bike: { pitchPerAccel: 0.012, rollPerAccel: 0, stiffness: 130, damping: 11 },
-  car: { pitchPerAccel: 0.009, rollPerAccel: 0.0085, stiffness: 85, damping: 8 },
+  car: { pitchPerAccel: 0.0055, rollPerAccel: 0.006, stiffness: 85, damping: 8 },
 };
-const MAX_SWAY_RAD = 0.1;
+/** Lebih dari ini bumper mobil menyentuh aspal. */
+const MAX_SWAY_RAD: Record<VehicleClass, number> = { bike: 0.08, car: 0.04 };
 const SPRING_STEP_S = 1 / 120;
 const STEERING_WHEEL_RATIO = 6;
 const BRAKE_GLOW = { off: 0.25, lamps: 1, on: 2.4 } as const;
@@ -107,11 +108,12 @@ export class VehicleView {
     if (isBike) steering.rotation.y = motion.steerAngle;
     else steering.rotation.x = -motion.steerAngle * STEERING_WHEEL_RATIO;
     const sway = SWAY[this.spec.cls];
-    this.pitch.update(clamp(motion.forwardAccel * sway.pitchPerAccel, -MAX_SWAY_RAD, MAX_SWAY_RAD), sway, dt);
-    this.roll.update(clamp(motion.lateralAccel * sway.rollPerAccel, -MAX_SWAY_RAD, MAX_SWAY_RAD), sway, dt);
+    const most = MAX_SWAY_RAD[this.spec.cls];
+    this.pitch.update(clamp(motion.forwardAccel * sway.pitchPerAccel, -most, most), sway, dt);
+    this.roll.update(clamp(motion.lateralAccel * sway.rollPerAccel, -most, most), sway, dt);
     body.rotation.z = this.pitch.value;
     body.rotation.x = this.roll.value;
-    body.position.y = this.restHeight - Math.abs(this.pitch.value) * 0.25;
+    body.position.y = this.restHeight;
     setGlow(brakeLights, braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, lamps));
     setGlow(headlights, MathUtils.lerp(HEAD_GLOW.off, HEAD_GLOW.lamps, lamps));
   }

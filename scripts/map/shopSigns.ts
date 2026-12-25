@@ -1,17 +1,19 @@
-import type { FacadeKind, WallSide } from '../../src/world/facades';
+import { CHAIN_KINDS, type ChainKind, type FacadeKind, type WallSide } from '../../src/world/facades';
 import type { BuildingStyles } from './buildingStyles';
 import type { Building } from './buildings';
 import type { ChunkMeshes } from './chunkMeshes';
 import { distance, hash01, lerpPoint } from './geometry';
 import type { RoadIndex } from './junctions';
-import type { OsmData } from './osm';
-import { tradesByBuilding } from './shopTrades';
+import type { Trade } from './shopTrades';
 import { type Front, MURAL, SignHanger } from './signHanger';
 
 const SHOPHOUSES: ReadonlySet<FacadeKind> = new Set(['oldShop', 'newShop', 'colonial', 'artDeco']);
 const HOME_SIGN_CHANCE = 0.2;
 const POSTER_CHANCE = { home: 0.1, business: 0.32 } as const;
 const MIN_FRONT_M = 2.6;
+
+const isChain = (kind: FacadeKind): kind is ChainKind =>
+  (CHAIN_KINDS as readonly FacadeKind[]).includes(kind);
 
 function frontsOf(
   { rings, height, seed }: Building,
@@ -29,16 +31,24 @@ function frontsOf(
   });
 }
 
+/** Dinding depan waralaba. Papannya dibuat saat chunk dibuka, bersama bangunannya. */
+export const chainFronts = (buildings: readonly Building[], styles: BuildingStyles) =>
+  buildings.flatMap((building) => {
+    const style = styles.of(building);
+    const { kind } = style;
+    return isChain(kind) ? frontsOf(building, style, ['front']).map((front) => ({ front, kind })) : [];
+  });
+
 /** Papan toko, nama gedung, dan poster di semua dinding yang menghadap jalan. */
 export function addShopSigns(
   out: ChunkMeshes,
   buildings: readonly Building[],
   styles: BuildingStyles,
-  shopData: OsmData | null,
+  trades: ReadonlyMap<Building, Trade[]>,
 ): void {
   const hanger = new SignHanger(out);
-  const trades = tradesByBuilding(buildings, shopData);
   for (const building of buildings) {
+    if (isChain(styles.of(building).kind)) continue;
     const known = trades.get(building) ?? [];
     for (const front of frontsOf(building, styles.of(building))) {
       const random = hash01(front.seed, 5);

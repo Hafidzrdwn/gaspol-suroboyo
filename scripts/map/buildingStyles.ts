@@ -1,4 +1,4 @@
-import { type FacadeKind, FLOOR_M, type WallSide } from '../../src/world/facades';
+import { type ChainKind, type FacadeKind, FLOOR_M, type WallSide } from '../../src/world/facades';
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { Building } from './buildings';
 import { distance, distanceToSegment, hash01, insideRings, lerpPoint, rectOf } from './geometry';
@@ -27,6 +27,9 @@ const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
   glassTower: [9, 10, 31],
   hotel: [5, 8, 11, 29],
   warehouse: [7, 10, 20],
+  minimart: [29],
+  fastfood: [29, 11],
+  cafe: [20, 9, 5],
 };
 const QUIET: ReadonlySet<RoadClass> = new Set(['residential', 'living_street', 'service', 'unclassified']);
 const ROAD_SEARCH_M = 40;
@@ -87,9 +90,15 @@ export class BuildingStyles {
   private readonly styles = new Map<Building, BuildingStyle>();
   private readonly index = new SpatialIndex<Building>();
   private readonly roads: RoadIndex;
+  private readonly chains: ReadonlyMap<Building, ChainKind>;
 
-  constructor(buildings: readonly Building[], roads: RoadIndex) {
+  constructor(
+    buildings: readonly Building[],
+    roads: RoadIndex,
+    chains: ReadonlyMap<Building, ChainKind> = new Map(),
+  ) {
     this.roads = roads;
+    this.chains = chains;
     for (const building of buildings) this.index.add(rectOf(building.rings[0]!), building);
     for (const building of buildings) this.styles.set(building, this.choose(building));
   }
@@ -109,7 +118,8 @@ export class BuildingStyles {
     const { minX, minY, maxX, maxY } = rectOf(ring);
     const reach = ROAD_SEARCH_M + Math.max(maxX - minX, maxY - minY) / 2;
     const road = this.roads.nearest([(minX + maxX) / 2, (minY + maxY) / 2], reach, ({ name }) => name !== '');
-    const looks = looksFor(oddsFor(building, road?.edge), building.seed);
+    const chain = this.chains.get(building);
+    const looks = looksFor(chain ? { [chain]: 1 } : oddsFor(building, road?.edge), building.seed);
     const taken = this.neighbors(building).flatMap((other) => this.styles.get(other) ?? []);
     const isNew = (look: Look) => !taken.some(({ kind, wall }) => kind === look.kind && wall === look.wall);
     const look = looks.find(isNew) ?? looks[0]!;

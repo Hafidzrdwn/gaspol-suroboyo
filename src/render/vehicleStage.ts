@@ -1,5 +1,4 @@
 import type { ImpactSide } from '../sim/collide';
-import { lag } from '../sim/math';
 import type { VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
 import { type CameraRide, CameraRig } from './camera/cameraRig';
@@ -14,12 +13,11 @@ import type { Daylight } from './sky/daylight';
 import { fallSideOf } from './vehicles/fallPose';
 import { Headlight } from './vehicles/headlight';
 import type { Vec3 } from './vehicles/shapes';
+import { Stance } from './vehicles/stance';
 import type { VehicleModel } from './vehicles/vehicleModel';
 import { VehicleView } from './vehicles/vehicleView';
 
 const BRAKING_MS = 0.3;
-/** Lama ban naik ke trotoar. */
-const KERB_CLIMB_S = 0.06;
 /** Bagian hentakan jalan yang ikut menggoyang kamera. */
 const SEEN_HEAVE: Record<CameraMode, number> = { rider: 0.8, wheel: 1, chase: 0.25, far: 0.1 };
 
@@ -48,12 +46,12 @@ export class VehicleStage {
   private readonly modes: Record<VehicleClass, CameraMode> = { bike: 'chase', car: 'chase' };
   private readonly grip: Grip = { throttle: 0, leftLever: 0, rightLever: 0 };
   private look: VehicleLook;
-  private cls: VehicleClass;
+  private spec: VehicleSpec;
   private body: VehicleView;
   private cockpit: CockpitStage | null = null;
   private isDown = false;
   private isScreenCracked = false;
-  private ground = 0;
+  private readonly stance = new Stance();
 
   constructor(view: View, world: Daylight, look: VehicleLook, spec: VehicleSpec) {
     this.view = view;
@@ -62,8 +60,12 @@ export class VehicleStage {
     this.headlight = new Headlight(world.scene);
     this.effects = new VehicleEffects(world.scene);
     this.look = look;
-    this.cls = spec.cls;
+    this.spec = spec;
     this.body = this.addBody(spec);
+  }
+
+  private get cls(): VehicleClass {
+    return this.spec.cls;
   }
 
   get mode(): CameraMode {
@@ -105,7 +107,7 @@ export class VehicleStage {
     this.cockpit = null;
     this.isScreenCracked = false;
     this.look = look;
-    this.cls = spec.cls;
+    this.spec = spec;
     this.body = this.addBody(spec);
   }
 
@@ -126,9 +128,9 @@ export class VehicleStage {
     this.body.setCondition(frame.condition.body);
     this.body.update(motion, slowing || control.handbrake, world.lamps, dt);
     this.rig.update(frame, this.look.eye, dt);
-    this.ground = lag(this.ground, frame.ground, dt, KERB_CLIMB_S);
-    this.body.model.root.position.y = this.ground + motion.heave;
-    this.view.camera.position.y += this.ground + motion.heave * SEEN_HEAVE[this.mode];
+    this.stance.update(motion, this.spec, frame.groundAt, dt);
+    this.stance.applyTo(this.body.model, motion.heave);
+    this.view.camera.position.y += this.stance.height + motion.heave * SEEN_HEAVE[this.mode];
     this.headlight.update(motion, cls, world.lamps);
     const { particles, debris } = this.limits;
     this.effects.setLimit(world.effects.particles ? particles : 0, debris);

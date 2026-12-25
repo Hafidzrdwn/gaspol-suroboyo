@@ -8,7 +8,7 @@ const RETRY_AFTER_MS = 4000;
 
 /** Membuka berkas chunk menjadi bentuk yang siap ditampilkan. */
 export interface ChunkSource<Chunk> {
-  read(bytes: ArrayBuffer): Promise<Chunk>;
+  read(bytes: ArrayBuffer, key: string): Promise<Chunk>;
   close(): void;
 }
 
@@ -78,7 +78,7 @@ export class ChunkStreamer<Chunk> {
     try {
       await Promise.all(
         near.map(async ({ key, url }) => {
-          const data = this.ready.get(key) ?? (await this.source.read(await fetchBytes(url)));
+          const data = this.ready.get(key) ?? (await this.source.read(await fetchBytes(url), key));
           if (!this.closed) this.show(key, data);
         }),
       );
@@ -100,7 +100,7 @@ export class ChunkStreamer<Chunk> {
   private async load({ key, url }: ChunkRef): Promise<void> {
     this.loading.add(key);
     try {
-      const data = await this.source.read(await fetchBytes(url));
+      const data = await this.source.read(await fetchBytes(url), key);
       if (!this.closed) this.ready.set(key, data);
       this.retryAt.delete(key);
     } catch {

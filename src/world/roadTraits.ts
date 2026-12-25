@@ -2,6 +2,8 @@ import type { RoadClass } from './mapFormat';
 
 export const SIDEWALK_M = 2;
 export const KERB_HEIGHT_M = 0.12;
+/** Halaman dan taman di luar trotoar sedikit lebih rendah daripada aspal. */
+export const YARD_HEIGHT_M = -0.08;
 /** Penggeser supaya jarak ke kiri dan kanan sumbu muat di Uint16. */
 export const LATERAL_ZERO = 32768;
 export const MAX_TONE = 7;

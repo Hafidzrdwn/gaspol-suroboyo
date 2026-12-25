@@ -1,7 +1,7 @@
 import { SIGN_FIELDS, SIGN_MOUNTS, type Sign, type SignMount } from '../../world/mapFormat';
 import { artOf, BILLBOARDS, cellOf } from '../../world/signArt';
-import type { Sheets } from '../city/facadeParts';
-import type { Frame } from '../city/partSheet';
+import { flipped } from '../city/frames';
+import type { Frame, Sheets } from '../city/partSheet';
 import { hangCable, hangGate, hangLights } from './spanParts';
 
 const STEEL = 31;
@@ -27,12 +27,6 @@ const GLOW: Record<SignMount, number> = {
 };
 /** Tempelan digambar di atas dinding di belakangnya. */
 const PASTED_ORDER = 24;
-
-export const flipped = ({ along, out, ...at }: Frame): Frame => ({
-  ...at,
-  along: [-along[0], -along[1]],
-  out: [-out[0], -out[1]],
-});
 
 export interface Hung {
   sign: Sign;

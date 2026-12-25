@@ -1,4 +1,5 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Matrix4, type Scene, Vector3 } from 'three';
+import { type Hull, hullOf } from './knockPose';
 
 const GROWTH = 1.5;
 const MATRIX_SIZE = 16;
@@ -17,12 +18,19 @@ export class PropLayers {
   private readonly layers: readonly Layer[];
   private readonly placed = new Map<string, Float32Array>();
   private dirty = false;
+  private shape: Hull | null = null;
   private reachM = Infinity;
   private readonly seenFrom = new Vector3();
 
   constructor(scene: Scene, layers: readonly Layer[]) {
     this.scene = scene;
     this.layers = layers;
+  }
+
+  /** Bentuk lapisan pertama, untuk mencari titik terbawahnya saat miring. */
+  get hull(): Hull {
+    this.shape ??= hullOf(this.layers[0]!.geometry);
+    return this.shape;
   }
 
   set(key: string, matrices: readonly Matrix4[]): void {

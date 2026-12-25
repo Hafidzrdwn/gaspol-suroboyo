@@ -1,22 +1,16 @@
 import type { DecodedMesh } from '../../world/decodeChunk';
 import { type FacadeKind, FLOOR_M } from '../../world/facades';
 import { hash } from '../textures/noise';
-import type { Frame, PartSheet } from './partSheet';
+import { CHAIN_FRONTS } from './chainFronts';
+import type { Frame, Sheets } from './partSheet';
 import { columnsOf, eachWall } from './walls';
 
-export interface Sheets {
-  /** Beton dan plester. */
-  trim: PartSheet;
-  /** Seng, besi, dan plastik. */
-  metal: PartSheet;
-  /** Hanya bidang bergambar. */
-  sign: PartSheet;
-}
-
 /** Satu dinding yang menghadap jalan. Ukuran dalam meter. */
-interface Front {
+export interface Front {
   frame: Frame;
   sheets: Sheets;
+  /** Yang tetap digambar dari jauh. */
+  far: Sheets;
   length: number;
   height: number;
   floors: number;
@@ -24,6 +18,7 @@ interface Front {
   tint: number;
   /** Benar kalau ada ruang untuk kanopi di depannya. */
   hasRoom: boolean;
+  seed: number;
   random: (salt: number) => number;
 }
 
@@ -84,6 +79,7 @@ function airConditioners({ frame, sheets, length, columns, floors, random }: Fro
 }
 
 const DECORATE: Record<FacadeKind, (front: Front) => void> = {
+  ...CHAIN_FRONTS,
   house(front) {
     const { frame, sheets, length, hasRoom, random } = front;
     if (hasRoom && random(1) < 0.8)
@@ -168,7 +164,7 @@ const DECORATE: Record<FacadeKind, (front: Front) => void> = {
 };
 
 /** Ornamen menonjol untuk semua dinding yang menghadap jalan. */
-export function addFacadeParts(walls: DecodedMesh, sheets: Sheets): void {
+export function addFacadeParts(walls: DecodedMesh, sheets: Sheets, far: Sheets): void {
   const { position, normal, tint } = walls;
   eachWall(walls, (first, { kind, side, seed }, { lengthM, heightM }) => {
     const columns = columnsOf(lengthM, kind);
@@ -184,6 +180,8 @@ export function addFacadeParts(walls: DecodedMesh, sheets: Sheets): void {
         out: [normal[first * 4]! / 127, normal[first * 4 + 1]! / 127],
       },
       sheets,
+      far,
+      seed,
       length: size / 100,
       height: heightM,
       floors: Math.max(1, Math.round(heightM / FLOOR_M)),

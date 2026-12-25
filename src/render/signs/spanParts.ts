@@ -1,6 +1,7 @@
 import { artOf, boardArt, cellOf } from '../../world/signArt';
+import { flipped } from '../city/frames';
 import type { PartSheet } from '../city/partSheet';
-import { flipped, type Hung } from './signParts';
+import type { Hung } from './signParts';
 
 const GROUND_M = -0.08;
 const CREAM = 5;

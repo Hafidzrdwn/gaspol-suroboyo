@@ -1,5 +1,5 @@
 import { bounceOff, cellKey, type Impact, impactSideOf, markContact } from './collide';
-import { isSettled, type Knock, type KnockPlace, pathOf, placeAlong } from './knock';
+import { createPlace, isDown, type Knock, lyingSize, placeAlong, type Spot, startKnock } from './knock';
 import { breakageOf, SOLID_RULES, type SolidKind } from './solidRules';
 import type { VehicleSpec, VehicleState } from './types';
 
@@ -31,10 +31,6 @@ const MOST_BENT_RAD = 0.42;
 const KICK_SHARE = 0.1;
 /** Benda yang hanya tersenggol pelan tidak berserakan dan tidak berbunyi. */
 const HEARD_FROM_MS = 1;
-/** Tiang yang rebah disentuh di sekitar pertengahan bawahnya. */
-const LYING_AHEAD_M = 1.2;
-const LYING_RADIUS_M = 0.4;
-
 /** Benda padat di pinggir jalan. Diisi per chunk, karena ikut dimuat dan dilepas bersamanya. */
 export class SolidGrid {
   private readonly cells = new Map<number, Solid[]>();
@@ -43,9 +39,11 @@ export class SolidGrid {
   /** Berubah sekali di langkah ini: berdiri lagi, atau bengkok. */
   private changed: Solid[] = [];
   private fresh: Solid[] = [];
-  private readonly place: KnockPlace = { x: 0, y: 0, up: 0, settled: 0 };
-  /** Tinggi tanah di satu titik, supaya benda tidak mendarat melayang di aspal. */
+  private readonly place = createPlace();
+  /** Tinggi tanah di satu titik, supaya benda tidak mendarat melayang atau terbenam. */
   groundAt: (x: number, y: number) => number = () => 0;
+  /** Bagian jalur (0 sampai 1) sebelum terhalang dinding. */
+  clearShare: (ax: number, ay: number, bx: number, by: number) => number = () => 1;
 
   add(key: string, solids: Solid[]): void {
     this.groups.set(key, [...(this.groups.get(key) ?? []), ...solids]);
@@ -131,14 +129,14 @@ export class SolidGrid {
 
   /** Yang tergeletak terpental atau terseret lagi. Yang sudah pecah tinggal kepingan. */
   private kick(spec: VehicleSpec, s: VehicleState, solid: Solid, impact: Impact): void {
-    const { kind, scale } = solid;
+    const { kind } = solid;
     const knock = solid.knock!;
-    const breakage = breakageOf(kind);
-    if (breakage === 'shatter' || !isSettled(kind, knock)) return;
-    const { x, y } = placeAlong(this.place, kind, scale, knock);
-    const ahead = breakage === 'topple' ? LYING_AHEAD_M : 0;
-    const [mx, my] = [x + Math.cos(knock.lay) * ahead, y + Math.sin(knock.lay) * ahead];
-    const radiusM = breakage === 'topple' ? LYING_RADIUS_M : SOLID_RULES[kind].radiusM * scale;
+    if (breakageOf(kind) === 'shatter' || !isDown(kind, knock)) return;
+    const from = placeAlong(this.place, kind, knock);
+    const { x, y, turn } = from;
+    const { aheadM, radiusM } = lyingSize(solid);
+    const mx = x + Math.cos(knock.lay + turn) * aheadM;
+    const my = y + Math.sin(knock.lay + turn) * aheadM;
     for (const [forward, hullM] of spec.hull) {
       const dx = s.x + Math.cos(s.yaw) * forward - mx;
       const dy = s.y + Math.sin(s.yaw) * forward - my;
@@ -147,20 +145,14 @@ export class SolidGrid {
       const [nx, ny] = [dx / distance, dy / distance];
       const into = approachSpeed(s, nx, ny);
       if (into === 0) continue;
-      this.launch(solid, { x, y }, Math.atan2(-ny, -nx), into);
+      this.launch(solid, from, Math.atan2(-ny, -nx), into);
       slowDown(s, nx, ny, Math.min((KICK_SHARE * SOLID_RULES[kind].toppleNs) / spec.massKg, into), impact);
       return;
     }
   }
 
-  private launch(solid: Solid, { x, y }: { x: number; y: number }, heading: number, speed: number): void {
-    const wasDown = solid.knock !== null;
-    const { distanceM } = pathOf(solid.kind, { speed, wasDown });
-    const [toX, toY] = [x + Math.cos(heading) * distanceM, y + Math.sin(heading) * distanceM];
-    const lay = solid.knock?.lay ?? heading;
-    const fromM = solid.knock?.toM ?? 0;
-    const toM = fromM + this.groundAt(toX, toY) - this.groundAt(x, y);
-    solid.knock = { heading, speed, ageS: 0, x, y, lay, fromM, toM, wasDown };
+  private launch(solid: Solid, from: Spot, heading: number, speed: number): void {
+    solid.knock = startKnock(solid, from, { heading, speed, wasDown: solid.knock !== null }, this);
     this.knocked.add(solid);
     if (speed > HEARD_FROM_MS) this.fresh.push(solid);
   }

@@ -73,6 +73,23 @@ export class PartSheet {
       [u[0], v, z[1]],
     ];
     this.face(frame, [0, 1, 0], corners, 0);
+    this.paint(cell, glow, order, isTurned);
+  }
+
+  /** Bidang bergambar yang menghadap ke bawah. */
+  ceiling(frame: Frame, { u, v, z }: { u: Span; v: Span; z: number }, cell: Cell, glow: number): void {
+    const corners = [
+      [u[0], v[0], z],
+      [u[1], v[0], z],
+      [u[1], v[1], z],
+      [u[0], v[1], z],
+    ];
+    // Miring ke luar supaya ikut terang oleh langit, seperti plafon putih yang memantulkan lantai.
+    this.face(frame, [0, 0.7, -0.7], corners, 0);
+    this.paint(cell, glow);
+  }
+
+  private paint(cell: Cell, glow: number, order = 0, isTurned = false): void {
     const [left, right] = [cell.x + 0.5, cell.x + cell.w - 0.5];
     const [top, bottom] = [cell.y + 0.5, cell.y + cell.h - 0.5];
     const upright = [left, bottom, right, bottom, right, top, left, top];
@@ -160,4 +177,15 @@ export class PartSheet {
       index: Uint32Array.from(this.index),
     };
   }
+}
+
+export interface Sheets {
+  /** Beton dan plester. */
+  trim: PartSheet;
+  /** Seng, besi, dan plastik. */
+  metal: PartSheet;
+  /** Hanya bidang bergambar. */
+  sign: PartSheet;
+  /** Lantai beton. */
+  floor: PartSheet;
 }

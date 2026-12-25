@@ -92,14 +92,14 @@ function addBody(rig: RigBuilder, body: Bone): void {
   rig.add(body, DARK, taper(slab(GRILLE_OUTLINE, 1.16, 0.02)));
   rig.add(body, DARK, box([0.03, 0.04, 0.66], [2.022, 0.69, 0]));
   const bumper = rig.addLoose([-1.8, 0.42, 0.7], body, {
-    sag: [-0.13, 0, 0],
+    sag: [-0.05, -0.12, 0],
     sagsBelow: 0.6,
     fallsBelow: 0.25,
     piece: { size: [0.18, 0.16, 1.4], color: TRIM },
   });
   rig.add(bumper, TRIM, taper(slab(REAR_BUMPER_OUTLINE, 1.5, 0.02)));
   const lip = rig.addLoose([1.98, 0.29, -0.7], body, {
-    sag: [0.16, 0, 0],
+    sag: [0.05, -0.12, 0],
     sagsBelow: 0.65,
     fallsBelow: 0.3,
     piece: { size: [0.16, 0.12, 1.4], color: TRIM },

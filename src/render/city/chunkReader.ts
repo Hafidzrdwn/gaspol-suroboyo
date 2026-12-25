@@ -4,6 +4,7 @@ import type { ReadyChunk } from './readyChunk';
 export interface ChunkRequest {
   id: number;
   bytes: ArrayBuffer;
+  key: string;
   sites: readonly Site[];
 }
 export type ChunkAnswer = { id: number; chunk: ReadyChunk } | { id: number; error: string };
@@ -35,9 +36,9 @@ export class ChunkReader {
     }
   }
 
-  read(bytes: ArrayBuffer): Promise<ReadyChunk> {
+  read(bytes: ArrayBuffer, key: string): Promise<ReadyChunk> {
     return new Promise((resolve, reject) => {
-      const request = { id: ++this.lastId, bytes, sites: this.sites };
+      const request = { id: ++this.lastId, bytes, key, sites: this.sites };
       const waiting = { request, resolve, reject };
       if (!this.worker) {
         this.readHere(waiting);
@@ -69,8 +70,6 @@ export class ChunkReader {
   }
 
   private readHere({ request, resolve, reject }: Waiting): void {
-    import('./readyChunk')
-      .then(({ readyChunk }) => readyChunk(request.bytes, request.sites))
-      .then(resolve, reject);
+    import('./readyChunk').then(({ readyChunk }) => readyChunk(request)).then(resolve, reject);
   }
 }

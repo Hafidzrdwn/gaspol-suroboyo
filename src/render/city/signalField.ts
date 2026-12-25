@@ -56,12 +56,13 @@ class SignalGroup {
     solids.add(this.key, placed);
     this.layers.set(
       this.key,
-      placed.map((solid) => solidMatrix(solid).clone()),
+      placed.map((solid) => solidMatrix(solid, this.layers.hull).clone()),
     );
   }
 
   move(solid: Solid): void {
-    if (solid.key === this.key) this.layers.move(solid.key, solid.index, solidMatrix(solid));
+    if (solid.key === this.key)
+      this.layers.move(solid.key, solid.index, solidMatrix(solid, this.layers.hull));
   }
 
   update(seconds: number): void {

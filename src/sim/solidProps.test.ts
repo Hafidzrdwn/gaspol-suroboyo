@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { createImpact } from './collide';
-import { placeAlong } from './knock';
+import { createPlace, placeAlong } from './knock';
 import { type Solid, SolidGrid } from './solidProps';
 import type { SolidKind } from './solidRules';
 import { sedulur15 } from './specs/sedulur15';
@@ -82,7 +82,7 @@ test('benda yang tergeletak bisa ditabrak lagi, yang pecah tidak', () => {
     const { grid, solid, s } = driveInto(kind, sedulur15, 12);
     for (let t = 0; t < 2; t += STEP_S) grid.advance(STEP_S, 10, 0);
     const first = solid.knock!;
-    const lying = { ...placeAlong({ x: 0, y: 0, up: 0, settled: 0 }, kind, 1, first) };
+    const lying = placeAlong(createPlace(), kind, first);
     Object.assign(s, { x: lying.x - 1, y: 0, yaw: 0, speed: 12, slip: 0 });
     grid.resolve(sedulur15, s, createImpact());
     expect(solid.knock !== first).toBe(isMoved);

@@ -1,5 +1,6 @@
 import type { PlaceKind } from '../sim/services';
-import { fromSite, SITE_SETBACK_M, SITE_SIZE, type Site } from '../world/placeSites';
+import { fromSite, SITE_SETBACK_M, type Site } from '../world/placeSites';
+import { SITE_LAYOUTS } from '../world/siteLayout';
 import { applySettings } from './applySettings';
 import { type City, poseOnRoad } from './city';
 import { Drive } from './drive';
@@ -41,7 +42,7 @@ export interface CityGame {
 
 /** Tujuan rute adalah jalan masuknya, bukan tengah petak. */
 function entrance(site: Site): Spot {
-  const [x, y] = fromSite(site, SITE_SIZE[site.kind].depth / 2 + SITE_SETBACK_M, 0);
+  const [x, y] = fromSite(site, SITE_LAYOUTS[site.form].depth / 2 + SITE_SETBACK_M, 0);
   return { id: site.id, name: site.name, kind: site.kind, x, y };
 }
 

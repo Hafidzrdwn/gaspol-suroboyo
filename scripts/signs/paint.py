@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 import ad_looks
+from chain_looks import CHAIN_LOOKS
 from shop_looks import LOOKS
 from surfaces import aged
 
@@ -25,6 +26,7 @@ AD_LOOKS = {
     "gapura": (ad_looks.gate, 0.6),
     "mural": (ad_looks.mural, 0.75),
 }
+CHAIN_GROUPS = ("logo", "chip", "totem")
 FIXED = {"board": ad_looks.board_part, "street": ad_looks.street}
 
 
@@ -36,6 +38,8 @@ def paint(cell):
     cell.setdefault("name", cell.get("title", ""))
     if cell["group"] in FIXED:
         image = FIXED[cell["group"]](cell, size, rng)
+    elif cell["group"] in CHAIN_GROUPS:
+        image = CHAIN_LOOKS[cell["look"]](cell, size, rng)
     elif cell.get("kind") == "photo":
         image = ad_looks.snapshot(cell, size, rng)
     else:

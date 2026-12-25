@@ -1,0 +1,45 @@
+{
+  "logos": [
+    { "id": "sae", "look": "minimarket", "title": "SaeMart", "font": "poppins", "board": "#fbf6ea", "ink": "#7a1f3d", "accent": "#f0a020" },
+    { "id": "pojok", "look": "minimarket", "title": "PojokMart", "font": "racing", "board": "#df6420", "ink": "#ffffff", "accent": "#4f2716" },
+    { "id": "cak", "look": "minimarket", "title": "CAKMART", "font": "archivo", "board": "#11808a", "ink": "#ffffff", "accent": "#f6e7a8" },
+    { "id": "joss", "look": "huruf", "title": "JOSS", "line": "FRIED CHICKEN", "font": "titan", "board": "#1f7a52", "ink": "#fff3d6", "accent": "#f08a5d" },
+    { "id": "wani", "look": "huruf", "title": "BURGER WANI", "line": "", "font": "bowlby", "board": "#3b3f49", "ink": "#ffb52e", "accent": "#f4efe4" },
+    { "id": "senja", "look": "neon", "title": "senja kalimas", "font": "pacifico", "board": "#25292c", "ink": "#ffd9a0", "accent": "#ff9b4a" },
+    { "id": "ndek", "look": "neon", "title": "ndek pojok.", "font": "kaushan", "board": "#54392a", "ink": "#fff4e0", "accent": "#ffd27a" },
+    { "id": "omah", "look": "neon", "title": "Omah Kopi", "font": "lobster", "board": "#33554a", "ink": "#ffe9c4", "accent": "#f2b45c" },
+    { "id": "semanggi", "look": "minimarket", "title": "SEMANGGI", "font": "barlowi", "board": "#6a3fa3", "ink": "#ffffff", "accent": "#a5d653" },
+    { "id": "bengkel", "look": "spanduk", "title": "BENGKEL Cak Di", "line": "SERVIS - GANTI OLI - TAMBAL BAN - TUNE UP", "font": "anton", "board": "#f4d21c", "ink": "#b5121b", "accent": "#1b3f8f" }
+  ],
+  "chips": [
+    { "id": "saeStrip", "look": "lis", "of": "sae" },
+    { "id": "pojokStrip", "look": "lis", "of": "pojok" },
+    { "id": "cakStrip", "look": "lis", "of": "cak" },
+    { "id": "jossStrip", "look": "panel", "of": "joss" },
+    { "id": "waniStrip", "look": "panel", "of": "wani" },
+    { "id": "senjaStrip", "look": "panel", "of": "senja" },
+    { "id": "ndekStrip", "look": "panel", "of": "ndek" },
+    { "id": "omahStrip", "look": "panel", "of": "omah" },
+    { "id": "semanggiStrip", "look": "lis", "of": "semanggi" },
+    { "id": "jossMark", "look": "lambang", "mark": "chicken", "board": "#fff3d6", "ink": "#c8662e", "accent": "#7a3b1c" },
+    { "id": "waniMark", "look": "lambang", "mark": "burger", "board": "#ffb52e", "ink": "#3b3f49", "accent": "#f4efe4" },
+    { "id": "cafeMark", "look": "lambang", "mark": "cup", "board": "#f7efe0", "ink": "#3a2a20", "accent": "#d9793b" },
+    { "id": "semanggiMark", "look": "lambang", "mark": "clover", "board": "#6a3fa3", "ink": "#a5d653", "accent": "#ffffff" },
+    { "id": "white", "look": "polos", "board": "#f3f1ea" },
+    { "id": "lamp", "look": "polos", "board": "#fff6e2" },
+    { "id": "hazard", "look": "belang", "board": "#e6b422", "ink": "#22252a" },
+    { "id": "kerb", "look": "belang", "board": "#f2f2ee", "ink": "#24272a" },
+    { "id": "pump", "look": "pompa", "board": "#f3f1ea", "ink": "#6a3fa3", "accent": "#a5d653" },
+    { "id": "prayer", "look": "petunjuk", "title": "MUSALA", "board": "#1c6b45", "ink": "#ffffff" },
+    { "id": "toilet", "look": "petunjuk", "title": "TOILET", "board": "#1d4f91", "ink": "#ffffff" },
+    { "id": "promoOil", "look": "promo", "title": "28.900", "line": "MINYAK 2 LITER", "board": "#ffe23d", "ink": "#c21f2a" },
+    { "id": "promoNoodle", "look": "promo", "title": "3 GRATIS 1", "line": "MIE GORENG", "board": "#ffe23d", "ink": "#c21f2a" },
+    { "id": "promoTea", "look": "promo", "title": "4.500", "line": "TEH BOTOLAN", "board": "#ffffff", "ink": "#c21f2a" },
+    { "id": "shelf", "look": "rak", "board": "#5d666d" }
+  ],
+  "totems": [
+    { "id": "semanggi", "look": "harga", "title": "SEMANGGI", "font": "barlowi", "board": "#6a3fa3", "ink": "#ffffff", "accent": "#a5d653", "rows": [["JOSS 90", "10.000", "#2f7d43"], ["JOSS 92", "12.400", "#1f4fa3"], ["JOSS 95", "13.250", "#b5392b"], ["SOLAR", "6.800", "#4d5359"]] },
+    { "id": "joss", "look": "susun", "title": "JOSS", "font": "titan", "board": "#1f7a52", "ink": "#fff3d6", "accent": "#f08a5d", "lines": ["BUKA 24 JAM", "BAWA PULANG", "PESAN ANTAR"] },
+    { "id": "wani", "look": "susun", "title": "WANI", "font": "bowlby", "board": "#3b3f49", "ink": "#ffb52e", "accent": "#f4efe4", "lines": ["BUKA 24 JAM", "MAKAN DI TEMPAT", "PARKIR LUAS"] }
+  ]
+}

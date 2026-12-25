@@ -1,4 +1,5 @@
 import ads from '../../data/ads.json';
+import chains from '../../data/chains.json';
 import shops from '../../data/shops.json';
 
 /** Bagian papan penunjuk arah dan bohlam hias. Urutannya tersimpan di data peta. */
@@ -14,6 +15,10 @@ export const POSTERS = ads.posters;
 export const GATES = ads.gates;
 /** Potongan foto dinding asli. */
 export const MURALS = ads.murals;
+/** Papan waralaba, potongan kecil yang bisa diulang, dan totem di tepi jalan. */
+export const LOGOS = chains.logos;
+export const CHIPS = chains.chips;
+export const TOTEMS = chains.totems;
 
 const ATLAS_WIDTH = 2048;
 
@@ -33,6 +38,9 @@ const SHEETS = {
   poster: { count: POSTERS.length, cellW: 128, cellH: 176 },
   mural: { count: MURALS.length, cellW: 341, cellH: 128 },
   gate: { count: GATES.length, cellW: 256, cellH: 64 },
+  logo: { count: LOGOS.length, cellW: 512, cellH: 128 },
+  chip: { count: CHIPS.length, cellW: 128, cellH: 128 },
+  totem: { count: TOTEMS.length, cellW: 160, cellH: 320 },
   street: { count: 40, cellW: 204, cellH: 48 },
 } as const satisfies Record<string, Sheet>;
 export type ArtGroup = keyof typeof SHEETS;
@@ -73,4 +81,20 @@ export function cellOf(picture: number): Cell {
   const n = picture - start.art;
   const columns = columnsOf(SHEETS[group]);
   return { x: (n % columns) * cellW, y: start.y + Math.floor(n / columns) * cellH, w: cellW, h: cellH };
+}
+
+const cellNamed = (group: ArtGroup, items: ReadonlyArray<{ id: string }>) => (id: string) =>
+  cellOf(
+    artOf(
+      group,
+      items.findIndex((item) => item.id === id),
+    ),
+  );
+export const logoCell = cellNamed('logo', LOGOS);
+export const chipCell = cellNamed('chip', CHIPS);
+export const totemCell = cellNamed('totem', TOTEMS);
+/** Lis hanya berubah ke atas, jadi cukup bagian tengahnya supaya warna gambar sebelah tidak merembes. */
+export function stripCell(id: string): Cell {
+  const { x, w, ...cell } = chipCell(id);
+  return { ...cell, x: x + w / 4, w: w / 2 };
 }

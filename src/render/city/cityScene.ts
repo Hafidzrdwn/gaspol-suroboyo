@@ -1,10 +1,9 @@
-import { type InstancedMesh, type PerspectiveCamera, Vector2, Vector3 } from 'three';
+import { type PerspectiveCamera, Vector2, Vector3 } from 'three';
 import type { RoughRoad } from '../../sim/roughRoad';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
 import { readBumps } from '../../world/bumps';
 import { CHUNK_SIZE_M } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
-import { isInSite, type Site } from '../../world/placeSites';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { createBlankSigns, loadSignSheet } from '../signs/signTexture';
@@ -19,7 +18,6 @@ import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
 import type { ReadyChunk } from './readyChunk';
 import { SignalField } from './signalField';
-import { addSiteMeshes } from './siteField';
 
 /** Kabut penuh sebelum tepi chunk terjauh, supaya chunk tidak terlihat muncul. */
 const FOG_MARGIN_M = 12;
@@ -57,7 +55,6 @@ export class CityScene extends Daylight {
   private readonly signals: SignalField;
   private seconds = 0;
   private hasSurfaces = false;
-  private siteMeshes: InstancedMesh[] = [];
 
   constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid, rough: RoughRoad) {
     super(readHours);
@@ -98,14 +95,8 @@ export class CityScene extends Daylight {
 
   override setQuality(quality: Quality): void {
     super.setQuality(quality);
-    for (const mesh of [...this.meshes.values(), ...this.siteMeshes]) mesh.castShadow = this.castsShadow;
+    for (const mesh of this.meshes.values()) mesh.castShadow = this.castsShadow;
     this.setTreeDetail();
-  }
-
-  /** SPBU dan bengkel. Dipanggil sebelum chunk pertama, supaya petaknya bersih dari pohon. */
-  addSites(sites: readonly Site[]): void {
-    this.siteMeshes = addSiteMeshes(this.scene, sites, this.props.solid);
-    this.props.isTaken = (x, y, reachM) => sites.some((site) => isInSite(site, x, y, reachM));
   }
 
   add(key: string, chunk: ReadyChunk): void {

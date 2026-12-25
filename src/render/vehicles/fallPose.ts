@@ -14,7 +14,7 @@ const THROW_BY = 0.65;
 /** Tabrakan parah melontarkan pengendara lebih jauh dan tinggi. */
 const HARD_THROW = { far: 1.35, arcM: 1.1 } as const;
 const TURN_RAD = 1.5 * Math.PI;
-const LYING_M = 0.25;
+const LYING_M = 0.35;
 const TUMBLE_M = 0.62;
 const RISE_S = 0.6;
 const RISE_FROM_RAD = 0.5;

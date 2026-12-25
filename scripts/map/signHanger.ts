@@ -39,6 +39,9 @@ const USUAL: Record<FacadeKind, readonly Trade[]> = {
   glassTower: ['office', 'bank'],
   hotel: ['hotel'],
   warehouse: ['motor', 'build', 'print'],
+  minimart: ['store'],
+  fastfood: ['fastfood'],
+  cafe: ['cafe'],
 };
 const EATERIES: ReadonlySet<Trade> = new Set(['food', 'cafe', 'fastfood']);
 const CLOTH_CHANCE = 0.6;

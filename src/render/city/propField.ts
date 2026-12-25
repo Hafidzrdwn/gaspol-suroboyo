@@ -3,7 +3,7 @@ import type { Solid, SolidGrid } from '../../sim/solidProps';
 import { isSolidKind, type SolidKind } from '../../sim/solidRules';
 import type { DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter } from '../../world/mapFormat';
-import { CROWN_M, isTreeKind } from '../../world/treeKinds';
+import { isTreeKind } from '../../world/treeKinds';
 import type { TreeField } from '../trees/treeField';
 import { gapToChunk } from './chunkMesh';
 import { solidMatrix } from './knockPose';
@@ -12,17 +12,12 @@ import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUnifo
 import { buildPropShape } from './propShapes';
 import type { ReadyChunk } from './readyChunk';
 
-/** Jarak bebas tiang dan benda kecil dari SPBU dan bengkel. */
-const PROP_REACH_M = 1.8;
-
 /** Terlihat dari jauh, jadi digambar sampai batas kabut. */
 const TALL: ReadonlySet<string> = new Set(['streetLamp/0', 'flag/0', 'flag/1']);
 
 /** Pohon, tiang, dan benda jalan dari data peta. Yang terlihat selalu bisa ditabrak. */
 export class PropField {
   readonly solid: Material;
-  /** Petak yang tidak boleh ditumbuhi pohon atau tiang. Diisi sebelum chunk pertama. */
-  isTaken: (x: number, y: number, reachM: number) => boolean = () => false;
   /** Titik tengah tiap chunk yang dimuat, dan mana saja yang belum tertutup kabut. */
   private readonly centers = new Map<string, readonly [x: number, y: number]>();
   private readonly shown = new Set<string>();
@@ -48,11 +43,13 @@ export class PropField {
       const solids = this.solidsOf(key, part.kind, part, chunk);
       this.solids.add(key, solids);
       if (isTreeKind(part.kind)) this.trees.add(key, part.kind, part.form, solids);
-      else
-        this.layersOf(part.kind, part.form)?.set(
+      else {
+        const layers = this.layersOf(part.kind, part.form);
+        layers?.set(
           key,
-          solids.map((solid) => solidMatrix(solid).clone()),
+          solids.map((solid) => solidMatrix(solid, layers.hull).clone()),
         );
+      }
     }
   }
 
@@ -65,7 +62,8 @@ export class PropField {
   }
 
   move(solid: Solid): void {
-    this.kinds.get(`${solid.kind}/${solid.form}`)?.move(solid.key, solid.index, solidMatrix(solid));
+    const layers = this.kinds.get(`${solid.kind}/${solid.form}`);
+    layers?.move(solid.key, solid.index, solidMatrix(solid, layers.hull));
   }
 
   /** Dipanggil tiap frame. Chunk yang lebih jauh dari `farM` dilewati. */
@@ -95,12 +93,9 @@ export class PropField {
     chunk: ReadyChunk,
   ): Solid[] {
     const solids: Solid[] = [];
-    // Tajuk pohon di luar petak masih bisa menembus kanopi.
-    const reachM = isTreeKind(kind) ? CROWN_M[kind] : PROP_REACH_M;
     for (let i = 0; i < instances.length; i += 4) {
       const x = instances[i]! + chunkCenter(chunk.cx);
       const y = instances[i + 1]! + chunkCenter(chunk.cy);
-      if (this.isTaken(x, y, reachM)) continue;
       const [yaw, scale] = [instances[i + 2]!, instances[i + 3]!];
       solids.push({ key, index: solids.length, kind, form, x, y, yaw, scale, knock: null, bend: null });
     }
