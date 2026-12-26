@@ -1,8 +1,8 @@
 import { buildSedulurCockpit, SEDULUR_EYE } from '../render/cockpit/sedulurCockpit';
 import { buildSemanggiCockpit, SEMANGGI_EYE } from '../render/cockpit/semanggiCockpit';
-import type { VehicleLook } from '../render/vehicleStage';
 import { buildSedulur15 } from '../render/vehicles/sedulur15';
 import { buildSemanggi110 } from '../render/vehicles/semanggi110';
+import type { VehicleLook } from '../render/vehicles/vehicleLook';
 import { sedulur15 } from '../sim/specs/sedulur15';
 import { semanggi110 } from '../sim/specs/semanggi110';
 import type { VehicleSpec } from '../sim/types';

@@ -1,11 +1,16 @@
 import { FACADE_KINDS, FLOOR_M, SEED_STEP, SIDE_STEP } from '../../world/facades';
 import { HOME_HEAD } from './homeShader';
+import { LITE_WALL } from './liteShader';
 import { sampleOf } from './looks';
 import { OPENING_HEAD } from './openingShader';
 import { LOOK_VECTORS } from './wallLooks';
 
 /** Dinding, atap, dan ornamen. Jendela dihitung per kotak supaya tetap tajam dari dekat. */
 export const WALL_HEAD = /* glsl */ `
+#define SIDE_STEP ${SIDE_STEP}.0
+#define SEED_STEP ${SEED_STEP}.0
+#define LOOK_VECTORS ${LOOK_VECTORS}
+#define FLOOR_M ${FLOOR_M.toFixed(1)}
 uniform vec4 uWallLooks[${FACADE_KINDS.length * LOOK_VECTORS}];
 
 // Bidang tegak atau miring: mendatar di x, ke atas di y, dalam meter.
@@ -63,12 +68,15 @@ void paintMetal(inout CitySurface city, Face face) {
   bulge(city, face, sheet, 0.7);
 }
 
+#ifdef LITE
+${LITE_WALL}
+#else
 ${OPENING_HEAD}
 ${HOME_HEAD}
 void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float style) {
-  int first = int(mod(style, ${SIDE_STEP}.0)) * ${LOOK_VECTORS};
-  float side = mod(floor(style / ${SIDE_STEP}.0), 4.0);
-  float seed = floor(style / ${SEED_STEP}.0 + 0.001);
+  int first = int(mod(style, SIDE_STEP)) * LOOK_VECTORS;
+  float side = mod(floor(style / SIDE_STEP), 4.0);
+  float seed = floor(style / SEED_STEP + 0.001);
   vec4 shape = uWallLooks[first + 2];
   vec4 glass = uWallLooks[first + 3];
   vec4 extra = uWallLooks[first + 4];
@@ -83,7 +91,7 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   float shutters = min(1.0, 2.0 * (extra.w - aged));
   if (aged > 0.5) {
     vec2 grain = abs(face.spot.dx) + abs(face.spot.dy);
-    weatherHome(city, face.spot.at, grain, way.at.y * ${FLOOR_M.toFixed(1)}, seed, step(1.5, aged));
+    weatherHome(city, face.spot.at, grain, way.at.y * FLOOR_M, seed, step(1.5, aged));
   }
   vec2 cells = way.at;
   if (side < 0.5 || cells.x + way.dx.x + way.dy.x == 0.0) return;
@@ -105,7 +113,7 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   float filled = isFront || glass.w > 0.99 ? glass.w : glass.w * 0.62;
   float hasOpening = isGround && isFront ? 1.0 : step(hash21(cell + seed * 2.11 + 19.0), filled);
 
-  vec2 metres = vec2(extra.y, ${FLOOR_M.toFixed(1)});
+  vec2 metres = vec2(extra.y, FLOOR_M);
   vec2 blur = abs(way.dx) + abs(way.dy);
   vec2 size = (box.zw - box.xy) * metres;
   float edge = insideBox(f, box.xy, box.zw, blur) * hasOpening;
@@ -160,6 +168,7 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   city.bump += isGlass * sharp * 0.035 * (face.along * (chance - 0.5) + face.up * (mood - 0.5));
 }
 
+#endif
 void paintBuilt(inout CitySurface city, float look, Spot place, vec3 dx, vec3 dy, Spot way, vec3 outward, float style) {
   Face face = faceAt(place, dx, dy, outward);
   if (look < 1.5) paintWall(city, way, face, outward, style);

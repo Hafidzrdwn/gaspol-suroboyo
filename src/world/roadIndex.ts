@@ -1,5 +1,6 @@
 import type { Surface } from '../sim/types';
 import type { RoadClass } from './mapFormat';
+import { hasSidewalk, walkwayM } from './roadTraits';
 
 export interface Road {
   name: string;
@@ -38,6 +39,9 @@ interface Piece {
   start: number;
 }
 
+/** Yang tergambar di satu titik tanah. */
+export type Zone = 'road' | 'walk' | 'yard';
+
 const CELL_M = 32;
 const MAX_RINGS = 64;
 const MAX_HALF_WIDTH_M = 20;
@@ -57,6 +61,12 @@ function piecesOf(road: Road): Piece[] {
     start += length;
   }
   return pieces;
+}
+
+/** Dari titik terdekat di sumbu jalan ke (x, y). */
+function toAxis({ ax, ay, dx, dy, length }: Piece, x: number, y: number): [dx: number, dy: number] {
+  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (length * length)));
+  return [x - ax - dx * t, y - ay - dy * t];
 }
 
 /** Mencari jalan terdekat. Hasilnya satu objek yang dipakai ulang, berlaku sampai pencarian berikutnya. */
@@ -81,6 +91,21 @@ export class RoadIndex {
       if (this.hit.clearance < ring * CELL_M - MAX_HALF_WIDTH_M) return this.hit;
     }
     return Number.isFinite(this.hit.clearance) ? this.hit : null;
+  }
+
+  /** Aspal menang atas trotoar dan trotoar atas halaman, dari jalan mana pun di sekitar titik itu. */
+  zoneAt(x: number, y: number): Zone {
+    const [cx, cy] = [cellOf(x), cellOf(y)];
+    let zone: Zone = 'yard';
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++)
+        for (const piece of this.cells.get(key(cx + i, cy + j)) ?? []) {
+          const { road } = piece;
+          const clearance = Math.hypot(...toAxis(piece, x, y)) - road.width / 2;
+          if (clearance <= 0) return 'road';
+          if (hasSidewalk(road.cls) && clearance <= walkwayM(road.name)) zone = 'walk';
+        }
+    return zone;
   }
 
   surfaceAt(x: number, y: number): Surface {

@@ -37,9 +37,12 @@ const TECHNIQUES: Record<keyof Effects, string> = {
   halos: 'Pendar lampu',
   bloom: 'Pendar layar dan berkas cahaya',
   particles: 'Debu dan percikan',
+  depthFirst: 'Kedalaman kota lebih dulu',
+  covered: 'Lewati yang tertutup gedung',
+  lite: 'Shader murah di Rendah',
 };
 /** Yang mengubah peta bayangan atau urutan gambar, jadi tingkatnya diterapkan ulang. */
-const NEEDS_REFRESH: ReadonlySet<string> = new Set(['shadow', 'softShadow', 'bloom']);
+const NEEDS_REFRESH: ReadonlySet<string> = new Set(['shadow', 'softShadow', 'bloom', 'lite']);
 
 function addTimeControls(gui: GUI): void {
   const folder = gui.addFolder('Waktu');
@@ -67,8 +70,8 @@ function addTierControls(gui: GUI, { graphics, scene }: Drive): void {
     get tier() {
       return `${TIER_NAMES[graphics.choice.tier]}, ${graphics.choice.fps} FPS`;
     },
-    get pixelRatio() {
-      return graphics.choice.pixelRatio;
+    get pixels() {
+      return `${Math.round(graphics.pixelShare * 100)}%`;
     },
     get reason() {
       return graphics.choice.reason;
@@ -80,7 +83,7 @@ function addTierControls(gui: GUI, { graphics, scene }: Drive): void {
   folder.add(shown, 'tier').name('Dipakai').listen().disable();
   folder.add(shown, 'p90').name('p90 (ms)').listen().disable();
   folder.add(shown, 'reason').name('Alasan').listen().disable();
-  folder.add(shown, 'pixelRatio').name('Rasio piksel').listen().disable();
+  folder.add(shown, 'pixels').name('Resolusi').listen().disable();
   folder.add(graphics, 'gpu').name('GPU').disable();
   folder.add(scene, 'surfacesMs').name('Tekstur (ms)').listen().disable();
   folder.add(scene, 'treesMs').name('Pohon (ms)').listen().disable();

@@ -11,6 +11,8 @@ export interface VehicleMotion {
   lateralAccel: number;
   heave: number;
   nose: number;
+  /** Badan amblas sejauh ini sementara rodanya tetap di permukaan. */
+  dip: number;
 }
 
 /** Titik di tanah dan arah hadapnya, cukup untuk memusatkan bayangan. */

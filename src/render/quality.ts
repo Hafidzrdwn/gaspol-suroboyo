@@ -17,6 +17,8 @@ export interface Quality {
   partsM: number;
   /** Bangku, pot, gerobak, dan benda setinggi orang digambar sampai sejauh ini. */
   propsM: number;
+  /** Dinding dan aspal versi murah, untuk GPU yang lemah. */
+  lite: boolean;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
   /** Peta lingkungan dari langit untuk cat dan kaca kendaraan. */
@@ -25,6 +27,8 @@ export interface Quality {
   mirrors: boolean;
   /** Pendar layar penuh dan berkas cahaya. Di HP tidak pernah dipakai. */
   bloom: boolean;
+  /** Kedalaman kota digambar lebih dulu. Percuma dengan shader murah, dan GPU HP sudah melakukannya sendiri. */
+  depthFirst: boolean;
   sway: boolean;
   particles: number;
   /** Pecahan benda dan bodi yang tergambar bersamaan. */
@@ -41,10 +45,12 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeSimpleM: 60,
     partsM: 30,
     propsM: 60,
+    lite: true,
     sheen: false,
     skyMirror: false,
     mirrors: false,
     bloom: false,
+    depthFirst: false,
     sway: false,
     particles: 20,
     debris: 28,
@@ -58,10 +64,12 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeSimpleM: 110,
     partsM: 90,
     propsM: 100,
+    lite: false,
     sheen: true,
     skyMirror: true,
     mirrors: false,
     bloom: false,
+    depthFirst: true,
     sway: true,
     particles: 40,
     debris: 44,
@@ -75,10 +83,12 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeSimpleM: 180,
     partsM: 200,
     propsM: 170,
+    lite: false,
     sheen: true,
     skyMirror: true,
     mirrors: true,
     bloom: false,
+    depthFirst: true,
     sway: true,
     particles: 60,
     debris: 64,
@@ -92,10 +102,12 @@ export const QUALITY: Record<QualityTier, Quality> = {
     treeSimpleM: 260,
     partsM: 300,
     propsM: 240,
+    lite: false,
     sheen: true,
     skyMirror: true,
     mirrors: true,
     bloom: true,
+    depthFirst: true,
     sway: true,
     particles: 80,
     debris: 80,
@@ -122,5 +134,8 @@ export const allEffects = () => ({
   halos: true,
   bloom: true,
   particles: true,
+  depthFirst: true,
+  covered: true,
+  lite: true,
 });
 export type Effects = ReturnType<typeof allEffects>;

@@ -105,9 +105,12 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
 function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {
   const { layer, position, tint, way } = mesh;
   const [usual, byTint] = LOOK_OF_TINT[layer] ?? [LOOK.plain, {}];
+  // Marka diurutkan lewat kedalaman, jadi tidak perlu lebih tinggi dan menutupi kaki ban.
+  const isFlat = layer === 'road' || layer === 'marking';
   for (let v = 0; v < tint.length; v++) {
     const at = (base + v) * 4;
     for (let axis = 0; axis < 3; axis++) out.position[at + axis] = position[v * 3 + axis]!;
+    if (isFlat) out.position[at + 2] = 0;
     const look = byTint[tint[v]!] ?? usual;
     const rank = layer === 'marking' ? MARKING_ORDER : (way?.[v * 4 + 3] ?? 0);
     out.detail[at + 2] = tint[v]! + look * LOOK_STEP + rank * RANK_STEP;

@@ -1,5 +1,6 @@
 import { QUALITY, type Quality } from '../render/quality';
 import { guessTier, readDevice } from './deviceGuess';
+import { PixelScale } from './pixelScale';
 import {
   beforeDriving,
   type Detected,
@@ -9,6 +10,7 @@ import {
   judge,
   p90Of,
   type QualityMode,
+  SLOWEST_MS,
   type TierChoice,
 } from './tierPicker';
 
@@ -22,7 +24,12 @@ const SETTLE_S = { title: 1, drive: 2 } as const;
  */
 const SHORTEST_FRAME_MS: Record<Fps, number> = { 60: 10, 30: 26.5 };
 
-type Apply = (quality: Quality, pixelRatio: number) => void;
+interface Screen {
+  /** Selesai setelah kualitas barunya tampil. */
+  setQuality(quality: Quality): Promise<void>;
+  /** `share` bagian dari resolusi penuh per sisi layar. */
+  setPixels(maxPixelRatio: number, share: number): void;
+}
 
 /** Memilih tingkat kualitas dan batas FPS dari pilihan pemain dan waktu frame. */
 export class Graphics {
@@ -35,13 +42,16 @@ export class Graphics {
   onDetected: (result: Detected) => void = () => {};
   private readonly guess: ReturnType<typeof guessTier>;
   private readonly isPhone: boolean;
-  private readonly apply: Apply;
+  private readonly screen: Screen;
+  private readonly pixels = new PixelScale();
   private readonly frames: number[] = [];
   private elapsed = 0;
+  /** Lebih dari nol selama kualitas baru disiapkan, jadi waktu framenya belum bisa dinilai. */
+  private changing = 0;
 
-  constructor(gl: WebGL2RenderingContext, saved: Detected | null, apply: Apply) {
+  constructor(gl: WebGL2RenderingContext, saved: Detected | null, screen: Screen) {
     const device = readDevice(gl);
-    this.apply = apply;
+    this.screen = screen;
     this.gpu = device.gpu;
     this.isPhone = device.isPhone;
     this.guess = guessTier(device);
@@ -51,6 +61,11 @@ export class Graphics {
 
   get shortestFrameMs(): number {
     return SHORTEST_FRAME_MS[this.choice.fps];
+  }
+
+  /** Bagian resolusi yang sedang dipakai, 1 berarti penuh. */
+  get pixelShare(): number {
+    return this.pixels.share;
   }
 
   /** Tanpa `saved`, Otomatis mencari ulang dari awal. */
@@ -72,6 +87,11 @@ export class Graphics {
 
   /** Dipanggil tiap frame dengan lama frame sebelumnya. */
   watch(frameSeconds: number, isTitle: boolean): void {
+    if (this.changing > 0) return;
+    if (!isTitle && this.pixels.watch(frameSeconds, SLOWEST_MS[this.choice.fps])) {
+      this.resize();
+      this.restart();
+    }
     const phase = isTitle ? 'title' : 'drive';
     this.elapsed += frameSeconds;
     if (this.elapsed > SETTLE_S[phase]) this.frames.push(frameSeconds * 1000);
@@ -81,8 +101,8 @@ export class Graphics {
     const before = this.choice;
     const next = judge(before, this.p90Ms, { quality: this.mode, fps: this.fpsMode, isTitle });
     if (next === before) return;
-    const { tier, fps, pixelRatio, isSettled } = next;
-    if (tier === before.tier && pixelRatio === before.pixelRatio) this.choice = next;
+    const { tier, fps, isSettled } = next;
+    if (tier === before.tier) this.choice = next;
     else this.use(next);
     if (this.mode === 'auto' && isSettled) this.onDetected({ tier, fps });
   }
@@ -90,8 +110,18 @@ export class Graphics {
   private use(choice: TierChoice): void {
     const quality = QUALITY[choice.tier];
     this.choice = choice;
-    this.restart();
-    this.apply(this.isPhone ? { ...quality, bloom: false } : quality, choice.pixelRatio);
+    this.changing++;
+    const shown = this.isPhone ? { ...quality, bloom: false, depthFirst: false } : quality;
+    void this.screen.setQuality(shown).then(() => {
+      this.changing--;
+      this.restart();
+      this.pixels.reset();
+      this.resize();
+    });
+  }
+
+  private resize(): void {
+    this.screen.setPixels(QUALITY[this.choice.tier].maxPixelRatio, this.pixels.share);
   }
 
   private restart(): void {

@@ -92,9 +92,15 @@ export function CityStage({ attempt }: { attempt: number }) {
       if (playing.peek()) togglePanel(request);
     };
     const closeDebug = readLaunchOptions().debug ? openDebugPanel(opened) : () => {};
-    setGame(opened);
-    cityStatus.value = { progress: 1, state: 'ready', roadName: roadSign.peek() };
+    cityStatus.value = { ...cityStatus.value, progress: 1 };
+    let isCurrent = true;
+    void opened.drive.prepare().then(() => {
+      if (!isCurrent) return;
+      setGame(opened);
+      cityStatus.value = { progress: 1, state: 'ready', roadName: roadSign.peek() };
+    });
     return () => {
+      isCurrent = false;
       closeDebug();
       opened.close();
     };

@@ -14,7 +14,8 @@ import type { Nursery } from '../trees/growTrees';
 import { TreeField } from '../trees/treeField';
 import type { TreeUniforms } from '../trees/treeMaterials';
 import { ChunkMesh } from './chunkMesh';
-import { type CityUniforms, createCityMaterial } from './cityMaterial';
+import { type CityUniforms, createCityMaterial, createDepthMaterial, setLite } from './cityMaterial';
+import { CoveredChunks } from './coveredChunks';
 import { PropField } from './propField';
 import type { PropUniforms } from './propMaterial';
 import type { ReadyChunk } from './readyChunk';
@@ -49,7 +50,9 @@ export class CityScene extends Daylight {
     uRim: { value: 1 },
   };
   private readonly material = createCityMaterial(this.uniforms);
+  private readonly depthOnly = createDepthMaterial();
   private readonly meshes = new Map<string, ChunkMesh>();
+  private readonly covered = new CoveredChunks();
   private readonly solids: SolidGrid;
   private readonly rough: RoughRoad;
   private readonly trees: TreeField;
@@ -102,15 +105,17 @@ export class CityScene extends Daylight {
 
   override setQuality(quality: Quality): void {
     super.setQuality(quality);
+    setLite(this.material, quality.lite && this.effects.lite);
     for (const mesh of this.meshes.values()) mesh.castShadow = this.castsShadow;
     this.setTreeDetail();
   }
 
   add(key: string, chunk: ReadyChunk): void {
-    const mesh = new ChunkMesh(chunk, this.material);
+    const mesh = new ChunkMesh(chunk, this.material, this.depthOnly);
     mesh.castShadow = this.castsShadow;
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
+    this.covered.add(key, chunk.cover);
     this.props.add(key, chunk);
     this.rough.add(key, readBumps(chunk.bumps, chunk.cx, chunk.cy));
   }
@@ -121,6 +126,7 @@ export class CityScene extends Daylight {
     mesh.geometry.dispose();
     this.scene.remove(mesh);
     this.meshes.delete(key);
+    this.covered.delete(key);
     this.props.remove(key);
     this.rough.remove(key);
   }
@@ -139,12 +145,23 @@ export class CityScene extends Daylight {
     uniforms.uFogFar.value = this.fogFarM;
     uniforms.uEye.value.copy(camera.position);
     const hiddenM = this.fogFarM * BEYOND_FOG;
-    for (const mesh of this.meshes.values()) mesh.show(camera.position, quality.partsM, hiddenM);
+    this.showChunks(camera.position, hiddenM);
     this.updateLeafShade();
     this.solids.forEachMoved(this.move);
     this.signals.update(this.seconds);
     this.props.update(this.lamps > 0, camera.position, hiddenM, quality.propsM);
-    this.trees.update();
+    this.trees.update(effects.covered ? this.covered.horizon : null);
+  }
+
+  /** Yang di balik kabut atau di balik gedung tidak digambar. */
+  private showChunks(eye: Vector3, hiddenM: number): void {
+    const { covered, effects, quality } = this;
+    const isDepthFirst = quality.depthFirst && effects.depthFirst;
+    if (effects.covered) covered.look(eye, this.toLight, quality.shadow);
+    for (const [key, mesh] of this.meshes) {
+      mesh.visible = mesh.gapFrom(eye) < hiddenM && !(effects.covered && covered.isHidden(key));
+      if (mesh.visible) mesh.show(eye, quality.partsM, isDepthFirst);
+    }
   }
 
   /** Pekatnya mengikuti bagian cahaya matahari yang memang tertahan daun. */

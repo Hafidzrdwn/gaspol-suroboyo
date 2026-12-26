@@ -6,6 +6,7 @@ import { DriveView } from './DriveView';
 
 function openLab(canvas: HTMLCanvasElement) {
   const drive = new Drive(canvas, buildLabScene(), labWorld);
+  void drive.prepare();
   return { drive, close: createDebugPanel(drive, null) };
 }
 

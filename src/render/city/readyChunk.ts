@@ -4,6 +4,7 @@ import { fromSite, isInSite, type Site } from '../../world/placeSites';
 import { SIGN_FIELDS } from '../../world/signFormat';
 import { SITE_LAYOUTS } from '../../world/siteLayout';
 import { CROWN_M, isTreeKind } from '../../world/treeKinds';
+import { type ChunkCover, coverOf } from './chunkCover';
 import type { ChunkRequest } from './chunkReader';
 import { openDriveways } from './driveways';
 import { type PackedChunk, packChunk } from './packChunk';
@@ -21,6 +22,7 @@ export interface ReadyChunk {
   cx: number;
   cy: number;
   mesh: PackedChunk;
+  cover: ChunkCover;
   props: DecodedProps[];
   bumps: Int16Array;
 }
@@ -68,5 +70,6 @@ export async function readyChunk({ bytes, key, sites }: ChunkRequest): Promise<R
   const own = sites.filter((site) => site.chunk === key);
   for (const site of own) if (site.form === 'station') chunk = addStationShop(chunk, site, center);
   const props = [...chunk.props, ...own.flatMap((site) => propsOf(site, center))];
-  return { cx, cy, props, bumps, mesh: packChunk(chunk, own) };
+  const mesh = packChunk(chunk, own);
+  return { cx, cy, props, bumps, mesh, cover: coverOf(chunk, mesh) };
 }

@@ -10,7 +10,6 @@ import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } fr
 import { STEP_S } from './loop';
 
 const ACCEL_SMOOTH_S = 0.06;
-const NOSE_SMOOTH_S = 0.04;
 
 export interface Pose {
   x: number;
@@ -49,6 +48,8 @@ export interface VisualState extends Pose {
   /** Naik turun dan mendongaknya kendaraan di polisi tidur dan lubang. */
   heave: number;
   nose: number;
+  /** Amblasnya badan di atas lubang. */
+  dip: number;
 }
 
 const visualOf = (s: VehicleState): VisualState => ({
@@ -63,6 +64,7 @@ const visualOf = (s: VehicleState): VisualState => ({
   lateralAccel: 0,
   heave: 0,
   nose: 0,
+  dip: 0,
 });
 const VISUAL_KEYS = Object.keys(visualOf({} as VehicleState)) as Array<keyof VisualState>;
 
@@ -144,7 +146,8 @@ export class DriveSession {
     current.forwardAccel = lag(current.forwardAccel, accel, STEP_S, ACCEL_SMOOTH_S);
     current.lateralAccel = state.speed * state.yawRate;
     current.heave = this.ride.heave;
-    current.nose = lag(current.nose, this.ride.nose, STEP_S, NOSE_SMOOTH_S);
+    current.nose = this.ride.nose;
+    current.dip = this.ride.dip;
   }
 
   private applyConsequences(): void {

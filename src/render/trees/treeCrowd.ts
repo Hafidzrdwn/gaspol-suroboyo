@@ -8,14 +8,19 @@ import {
   type Matrix4,
   type Scene,
 } from 'three';
+import { ChangedRange, copyChanged } from '../changedCopy';
 
 const FIRST_ROOM = 32;
+const MATRIX_SIZE = 16;
+const TINT_SIZE = 3;
 
 /** Pohon dekat dengan bentuk dan tingkat detail yang sama. Isinya disusun ulang saat pemain bergerak. */
 export class TreeCrowd {
   private readonly scene: Scene;
   private mesh: InstancedMesh;
   private count = 0;
+  private readonly moved = new ChangedRange();
+  private readonly tinted = new ChangedRange();
 
   constructor(scene: Scene, geometry: BufferGeometry, material: Material) {
     this.scene = scene;
@@ -33,8 +38,12 @@ export class TreeCrowd {
 
   push(matrix: Matrix4, tint: Color): void {
     if (this.count === this.mesh.instanceMatrix.count) this.grow();
-    this.mesh.setMatrixAt(this.count, matrix);
-    this.mesh.setColorAt(this.count, tint);
+    const { instanceMatrix, instanceColor } = this.mesh;
+    const [at, tintAt] = [this.count * MATRIX_SIZE, this.count * TINT_SIZE];
+    if (copyChanged(instanceMatrix.array as Float32Array, at, matrix.elements, 0, MATRIX_SIZE))
+      this.moved.mark(at, MATRIX_SIZE);
+    if (copyChanged(instanceColor!.array as Float32Array, tintAt, [tint.r, tint.g, tint.b], 0, TINT_SIZE))
+      this.tinted.mark(tintAt, TINT_SIZE);
     this.count++;
   }
 
@@ -43,12 +52,8 @@ export class TreeCrowd {
     const { mesh, count } = this;
     mesh.count = count;
     mesh.visible = count > 0;
-    if (count === 0) return;
-    for (const attribute of [mesh.instanceMatrix, mesh.instanceColor!]) {
-      attribute.clearUpdateRanges();
-      attribute.addUpdateRange(0, count * attribute.itemSize);
-      attribute.needsUpdate = true;
-    }
+    this.moved.send(mesh.instanceMatrix);
+    this.tinted.send(mesh.instanceColor!);
   }
 
   private build(geometry: BufferGeometry, material: Material, room: number): InstancedMesh {

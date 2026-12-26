@@ -30,9 +30,9 @@ test('tingkat dan FPS dipilih dari contoh waktu frame', () => {
   // Saat berkendara, frame ringan tidak menaikkan tingkat dan frame berat menurunkannya.
   expect(judge(laptop, 8, DRIVING)).toBe(laptop);
   expect(judge(laptop, 25, DRIVING)).toMatchObject({ tier: 'medium', fps: 60 });
-  // Pilihan pemain tidak diganti, dan tingkat terendah masih bisa menurunkan rasio pikselnya.
+  // Pilihan pemain tidak diganti, dan di bawah tingkat terendah tidak ada apa-apa lagi.
   const fixed = firstChoice({ quality: 'ultra', fps: '60' }, 'low', null);
   expect(judge(fixed, 90, { quality: 'ultra', fps: '60', isTitle: false })).toBe(fixed);
   const lowest = firstChoice(AUTO, 'low', { tier: 'low', fps: 30 });
-  expect(judge(lowest, 60, DRIVING).pixelRatio).toBe(0.875);
+  expect(judge(lowest, 60, DRIVING)).toBe(lowest);
 });

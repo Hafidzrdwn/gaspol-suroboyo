@@ -1,39 +1,22 @@
-import type { ImpactSide } from '../sim/collide';
 import type { VehicleClass, VehicleSpec } from '../sim/types';
 import { type CameraFeel, type CameraMode, nextMode } from './camera/cameraModes';
 import { type CameraRide, CameraRig } from './camera/cameraRig';
 import { placeTourCamera } from './camera/tourCamera';
-import type { Cockpit } from './cockpit/cockpit';
 import { CockpitStage } from './cockpit/cockpitStage';
-import type { Reading } from './cockpit/instrumentPanel';
-import type { RearView } from './cockpit/mirrorGlass';
-import { type EffectFrame, VehicleEffects } from './effects/vehicleEffects';
+import { VehicleEffects } from './effects/vehicleEffects';
 import type { Quality } from './quality';
 import type { View } from './renderer';
 import type { Daylight } from './sky/daylight';
+import type { StageFrame } from './stageFrame';
 import { fallSideOf } from './vehicles/fallPose';
 import { Headlight } from './vehicles/headlight';
-import type { Vec3 } from './vehicles/shapes';
 import { Stance } from './vehicles/stance';
-import type { VehicleModel } from './vehicles/vehicleModel';
+import type { VehicleLook } from './vehicles/vehicleLook';
 import { VehicleView } from './vehicles/vehicleView';
 
 const BRAKING_MS = 0.3;
 /** Bagian hentakan jalan yang ikut menggoyang kamera. */
 const SEEN_HEAVE: Record<CameraMode, number> = { rider: 0.8, wheel: 1, chase: 0.25, far: 0.1 };
-
-export interface VehicleLook {
-  paint: string;
-  /** Letak mata pengendara di badan kendaraan. */
-  eye: Vec3;
-  build(paint: string): VehicleModel;
-  buildCockpit(paint: string, rear: RearView): Cockpit;
-}
-
-export interface StageFrame extends CameraRide, EffectFrame {
-  hitSide: ImpactSide;
-  reading: Reading;
-}
 
 /** Kendaraan pemain di dunia: model luar, kokpit, dan kamera. */
 export class VehicleStage {
@@ -80,8 +63,7 @@ export class VehicleStage {
     this.modes[this.cls] = mode;
     this.rig.setMode(mode, motion);
     this.body.setSeen(mode !== 'rider' && !(mode === 'wheel' && this.cls === 'car'));
-    const { look } = this;
-    if (mode === 'rider') this.cockpit ??= new CockpitStage((rear) => look.buildCockpit(look.paint, rear));
+    if (mode === 'rider') this.openCockpit();
   }
 
   /** Memakai pilihan kamera yang tersimpan untuk tiap kelas kendaraan. */
@@ -103,13 +85,23 @@ export class VehicleStage {
 
   /** Mengganti kendaraan, lalu memakai kamera terakhir untuk kelasnya. */
   swap(look: VehicleLook, spec: VehicleSpec): void {
-    this.body.dispose();
-    this.cockpit?.dispose();
-    this.cockpit = null;
+    const { body, cockpit } = this;
     this.isScreenCracked = false;
     this.look = look;
     this.spec = spec;
     this.body = this.addBody(spec);
+    this.cockpit = null;
+    this.openCockpit();
+    // Yang lama dilepas belakangan, supaya shader yang sama tidak disusun ulang.
+    body.dispose();
+    cockpit?.dispose();
+  }
+
+  /** Dibangun lebih dulu dari dipakai, supaya pindah kamera tidak tersendat. */
+  openCockpit(): CockpitStage {
+    const { look } = this;
+    this.cockpit ??= new CockpitStage((rear) => look.buildCockpit(look.paint, rear));
+    return this.cockpit;
   }
 
   /** Dipanggil setelah kendaraan dipindah. */
@@ -131,7 +123,7 @@ export class VehicleStage {
     this.rig.update(frame, this.look.eye, dt);
     this.stance.update(motion, this.spec, frame.groundAt, dt);
     this.stance.applyTo(this.body.model, motion.heave);
-    this.view.camera.position.y += this.stance.height + motion.heave * SEEN_HEAVE[this.mode];
+    this.view.camera.position.y += this.stance.height + (motion.heave + motion.dip) * SEEN_HEAVE[this.mode];
     this.headlight.update(motion, cls, world.lamps);
     const { particles, debris } = this.limits;
     this.effects.setLimit(world.effects.particles ? particles : 0, debris);

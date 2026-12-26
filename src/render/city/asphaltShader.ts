@@ -1,3 +1,4 @@
+import { LITE_ASPHALT } from './liteShader';
 import { sampleOf } from './looks';
 
 /** Aspal dan markanya. Kilapnya mengikuti butir batu, dan jalur ban lebih licin daripada sekitarnya. */
@@ -10,6 +11,9 @@ float wheelTracks(vec2 way) {
   return exp(-track * track) * step(0.5, vRoad.y) * vRoad.w;
 }
 
+#ifdef LITE
+${LITE_ASPHALT}
+#else
 // Galian yang ditutup lagi: kotak searah jalan dengan tepi beraspal hitam.
 float patches(vec2 way, vec2 blur) {
   float lanes = max(vRoad.y, 1.0);
@@ -58,6 +62,7 @@ void paintAsphalt(inout CitySurface city, Spot place, vec2 way, vec2 blur) {
   dent(city, fine, 0.5);
 }
 
+#endif
 // Marka yang aus di jalur ban, sampai aspalnya mengintip.
 void paintMarking(inout CitySurface city, Spot place) {
   vec4 fine = ${sampleOf('asphalt', 'place')};

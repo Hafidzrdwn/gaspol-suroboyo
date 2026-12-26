@@ -39,12 +39,15 @@ const TALL: ReadonlySet<string> = new Set([
   'flag/2',
 ]);
 
+/** Daftar yang disusun ulang per frame saat kamera bergeser. Sisanya menyusul di frame berikutnya. */
+const RESORTS_PER_FRAME = 8;
+
 /** Pohon, tiang, dan benda jalan dari data peta. Yang terlihat selalu bisa ditabrak. */
 export class PropField {
   readonly solid: Material;
-  /** Titik tengah tiap chunk yang dimuat, dan mana saja yang belum tertutup kabut. */
+  /** Titik tengah tiap chunk yang dimuat, dan jarak mata ke tepinya. */
   private readonly centers = new Map<string, readonly [x: number, y: number]>();
-  private readonly shown = new Set<string>();
+  private readonly gaps = new Map<string, number>();
   private readonly glow: Material;
   /** `null` untuk tiang papan, yang digambar bersama papannya di mesh chunk. */
   private readonly kinds = new Map<string, PropLayers | null>();
@@ -88,7 +91,7 @@ export class PropField {
   remove(key: string): void {
     for (const layers of this.kinds.values()) layers?.delete(key);
     this.centers.delete(key);
-    this.shown.delete(key);
+    this.gaps.delete(key);
     this.solids.remove(key);
     this.trees.remove(key);
   }
@@ -100,22 +103,15 @@ export class PropField {
 
   /** Dipanggil tiap frame. Chunk yang lebih jauh dari `farM` dilewati. */
   update(lampsOn: boolean, eye: Vector3, farM: number, propsM: number): void {
-    let isRegrouped = false;
-    for (const [key, [x, y]] of this.centers) {
-      const isNear = gapToChunk(eye, x, -y) < farM;
-      if (isNear === this.shown.has(key)) continue;
-      isRegrouped = true;
-      if (isNear) this.shown.add(key);
-      else this.shown.delete(key);
-    }
+    for (const [key, [x, y]] of this.centers) this.gaps.set(key, gapToChunk(eye, x, -y));
     this.glow.visible = lampsOn;
-    for (const [key, layers] of this.kinds)
-      layers?.flush(
-        this.shown,
-        isRegrouped,
-        eye,
-        TALL.has(key) ? farM : propsM * (REACH[key] ?? REACH[key.split('/')[0]!] ?? 1),
-      );
+    let resorted = 0;
+    for (const [key, layers] of this.kinds) {
+      if (!layers) continue;
+      const share = REACH[key] ?? REACH[key.split('/')[0]!] ?? 1;
+      if (layers.isLate(eye)) resorted++;
+      layers.flush(this.gaps, eye, TALL.has(key) ? farM : propsM * share, resorted > RESORTS_PER_FRAME);
+    }
   }
 
   private solidsOf(

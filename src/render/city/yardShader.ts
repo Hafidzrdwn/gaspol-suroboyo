@@ -1,7 +1,11 @@
+import { LITE_YARD } from './liteShader';
 import { sampleOf } from './looks';
 
 /** Rumput dan halaman di antara gedung. */
 export const YARD_HEAD = /* glsl */ `
+#ifdef LITE
+${LITE_YARD}
+#else
 // Rumput pusat kota: menguning, gundul di beberapa tempat, dan berbutir di dekat kamera.
 void paintGrass(inout CitySurface city, Spot place) {
   Spot near = turned(place, 1.7);
@@ -32,4 +36,5 @@ void paintYard(inout CitySurface city, Spot place) {
   city.gloss = 0.28 * cover.r * (1.0 - wild);
   city.bump = mix(vec3(cover.g - 0.5, 0.0, cover.b - 0.5) * 0.6, city.bump, wild);
 }
+#endif
 `;

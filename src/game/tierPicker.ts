@@ -1,4 +1,4 @@
-import { QUALITY, type QualityTier, TIERS } from '../render/quality';
+import { type QualityTier, TIERS } from '../render/quality';
 
 export type QualityMode = 'auto' | QualityTier;
 export type FpsMode = 'auto' | '30' | '60';
@@ -11,7 +11,6 @@ export interface Detected {
 }
 
 export interface TierChoice extends Detected {
-  pixelRatio: number;
   /** Tingkat tertinggi yang sudah terbukti lancar di layar judul. */
   proven: QualityTier | null;
   /** Tingkat tertinggi yang masih boleh dicoba. */
@@ -30,13 +29,10 @@ export interface TierRules {
 }
 
 /** Frame yang lebih lama dari ini berarti target FPS-nya tidak tertahan. */
-const SLOWEST_MS: Record<Fps, number> = { 60: 19, 30: 36 };
+export const SLOWEST_MS: Record<Fps, number> = { 60: 19, 30: 36 };
 const SLOW_SHARE = 0.9;
-const PIXEL_RATIO_STEP = 0.125;
-const MIN_PIXEL_RATIO = 0.75;
 
 const rank = (tier: QualityTier) => TIERS.indexOf(tier);
-const at = (tier: QualityTier) => ({ tier, pixelRatio: QUALITY[tier].maxPixelRatio });
 
 /** 90 persen frame selesai dalam waktu ini. */
 export function p90Of(frameMs: readonly number[]): number {
@@ -53,7 +49,7 @@ export function firstChoice(
   const tier = isAuto ? (saved?.tier ?? guess) : quality;
   const reason = isAuto ? (saved ? 'hasil deteksi tersimpan' : 'tebakan dari jenis alat') : 'pilihan pemain';
   return {
-    ...at(tier),
+    tier,
     fps: fps === 'auto' ? (saved?.fps ?? 60) : fps === '30' ? 30 : 60,
     proven: null,
     ceiling: 'ultra',
@@ -62,7 +58,7 @@ export function firstChoice(
   };
 }
 
-/** Terlalu berat: turunkan FPS dulu kalau Sedang tidak sanggup 60, lalu tingkat, lalu rasio piksel. */
+/** Terlalu berat walau resolusinya sudah turun: kurangi FPS dulu kalau Sedang tidak sanggup 60, lalu tingkat. */
 function lighten(now: TierChoice, { quality, fps }: TierRules, why: string): TierChoice {
   const mayHalve = fps === 'auto' && now.fps === 60;
   if (mayHalve && (quality !== 'auto' || rank(now.tier) <= rank('medium'))) {
@@ -71,13 +67,9 @@ function lighten(now: TierChoice, { quality, fps }: TierRules, why: string): Tie
   }
   if (quality !== 'auto') return now;
   const lower = TIERS[rank(now.tier) - 1];
-  if (lower) {
-    const isSettled = now.isSettled || now.proven === lower;
-    return { ...now, ...at(lower), ceiling: lower, isSettled, reason: `${why}, turun ke ${lower}` };
-  }
-  if (now.pixelRatio <= MIN_PIXEL_RATIO) return now;
-  const pixelRatio = now.pixelRatio - PIXEL_RATIO_STEP;
-  return { ...now, pixelRatio, isSettled: true, reason: `${why}, rasio piksel turun` };
+  if (!lower) return now;
+  const isSettled = now.isSettled || now.proven === lower;
+  return { ...now, tier: lower, ceiling: lower, isSettled, reason: `${why}, turun ke ${lower}` };
 }
 
 /** Menilai satu jendela frame. Mengembalikan objek yang sama kalau tidak ada yang berubah. */
@@ -89,11 +81,11 @@ export function judge(now: TierChoice, p90Ms: number, rules: TierRules): TierCho
   const higher = TIERS[rank(now.tier) + 1];
   if (!higher || rank(higher) > rank(now.ceiling))
     return { ...now, proven: now.tier, isSettled: true, reason: `${p90}, ${now.tier} tertahan` };
-  return { ...now, ...at(higher), proven: now.tier, reason: `${p90}, mencoba ${higher}` };
+  return { ...now, tier: higher, proven: now.tier, reason: `${p90}, mencoba ${higher}` };
 }
 
 /** Pemain mulai sebelum pencarian selesai: pakai tingkat terakhir yang terbukti. */
 export function beforeDriving(now: TierChoice): TierChoice {
   if (now.isSettled || !now.proven || now.proven === now.tier) return now;
-  return { ...now, ...at(now.proven), reason: `mulai berkendara, kembali ke ${now.proven}` };
+  return { ...now, tier: now.proven, reason: `mulai berkendara, kembali ke ${now.proven}` };
 }

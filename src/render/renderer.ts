@@ -1,10 +1,17 @@
-import { ACESFilmicToneMapping, PerspectiveCamera, type Scene, WebGLRenderer } from 'three';
+import {
+  ACESFilmicToneMapping,
+  PerspectiveCamera,
+  type Scene,
+  WebGLRenderer,
+  WebGLRenderTarget,
+} from 'three';
 import type { Film } from './film';
 import { PLAYER_ONLY_LAYER } from './layers';
 import type { Daylight } from './sky/daylight';
 
 const NEAR_M = 0.3;
 const FAR_M = 1500;
+const COMPILE_POLL_MS = 10;
 
 export interface Overlay {
   scene: Scene;
@@ -14,9 +21,14 @@ export interface Overlay {
 export interface View {
   renderer: WebGLRenderer;
   camera: PerspectiveCamera;
-  setMaxPixelRatio(ratio: number): void;
+  /** Dunia digambar ke gambar HDR dulu, bukan langsung ke kanvas. */
+  readonly isHdr: boolean;
+  /** `share` bagian dari resolusi itu, per sisi layar. */
+  setPixels(maxPixelRatio: number, share: number): void;
   /** Pendar layar penuh. Kodenya baru diunduh saat pertama kali dinyalakan. */
   setBloom(on: boolean): void;
+  /** Menyusun semua shader dunia dan kokpit di latar belakang, tanpa menahan layar. */
+  compile(world: Daylight, overlay: Overlay, isHdr?: boolean): Promise<void>;
   render(world: Daylight, overlay: Overlay | null): void;
   dispose(): void;
 }
@@ -37,10 +49,28 @@ export function drawLayers(
   renderer.autoClear = true;
 }
 
+/** Shader untuk gambar HDR berbeda dari shader kanvas. */
+function compileLayers(renderer: WebGLRenderer, layers: readonly Overlay[], isHdr: boolean): void {
+  const target = isHdr ? new WebGLRenderTarget(1, 1) : null;
+  renderer.setRenderTarget(target);
+  for (const { scene, camera } of layers) renderer.compile(scene, camera);
+  renderer.setRenderTarget(null);
+  target?.dispose();
+}
+
+/** `compileAsync` milik three hanya menunggu shader terakhir tiap bahan. `isReady` belum ada di tipenya. */
+async function allCompiled({ info }: WebGLRenderer): Promise<void> {
+  const isReady = (program: unknown) => (program as { isReady(): boolean }).isReady();
+  while (!(info.programs ?? []).every(isReady))
+    await new Promise((done) => setTimeout(done, COMPILE_POLL_MS));
+}
+
 /** Kode pendar layar penuh baru diunduh saat pertama kali dinyalakan. */
 class FilmSlot {
   current: Film | null = null;
-  private isWanted = false;
+  /** Selesai setelah kodenya terunduh atau gagal. */
+  loading: Promise<void> = Promise.resolve();
+  isWanted = false;
   private readonly renderer: WebGLRenderer;
 
   constructor(renderer: WebGLRenderer) {
@@ -51,7 +81,7 @@ class FilmSlot {
     this.isWanted = on;
     if (on) {
       // Tanpa jaringan, dunia tetap tergambar tanpa pendar ini.
-      this.load().catch(() => undefined);
+      this.loading = this.load().catch(() => undefined);
       return;
     }
     this.current?.dispose();
@@ -65,20 +95,27 @@ class FilmSlot {
   }
 }
 
-export function createView(canvas: HTMLCanvasElement): View {
+function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const camera = new PerspectiveCamera(60, 1, NEAR_M, FAR_M);
-  camera.layers.enable(PLAYER_ONLY_LAYER);
-  let maxPixelRatio = 1;
-  const film = new FilmSlot(renderer);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   // Statistik dijumlahkan dari dunia dan kokpit.
   renderer.info.autoReset = false;
+  // Memeriksa galat membuat utas utama menunggu tiap shader selesai disusun.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  return renderer;
+}
+
+export function createView(canvas: HTMLCanvasElement): View {
+  const renderer = createRenderer(canvas);
+  const camera = new PerspectiveCamera(60, 1, NEAR_M, FAR_M);
+  camera.layers.enable(PLAYER_ONLY_LAYER);
+  let [maxPixelRatio, pixelShare] = [1, 1];
+  const film = new FilmSlot(renderer);
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio) * pixelShare);
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
@@ -89,11 +126,18 @@ export function createView(canvas: HTMLCanvasElement): View {
   return {
     renderer,
     camera,
-    setMaxPixelRatio(ratio) {
-      maxPixelRatio = ratio;
+    setPixels(ratio, share) {
+      [maxPixelRatio, pixelShare] = [ratio, share];
       resize();
     },
     setBloom: (on) => film.set(on),
+    get isHdr() {
+      return film.current !== null;
+    },
+    async compile(world, overlay, isHdr = film.isWanted) {
+      compileLayers(renderer, [{ scene: world.scene, camera }, overlay], isHdr);
+      await Promise.all([film.loading, allCompiled(renderer)]);
+    },
     render(world, overlay) {
       renderer.info.reset();
       if (film.current) film.current.render(world, camera, overlay);

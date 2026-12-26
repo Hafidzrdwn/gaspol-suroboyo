@@ -2,17 +2,21 @@ import { createDriverInput, type DriverInput } from '../input/driverInput';
 import type { CameraMode } from '../render/camera/cameraModes';
 import { createView, type View } from '../render/renderer';
 import type { Daylight } from '../render/sky/daylight';
-import { type StageFrame, VehicleStage } from '../render/vehicleStage';
+import type { StageFrame } from '../render/stageFrame';
+import { VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
+import { warmUp } from '../render/warmUp';
 import { downShare } from '../sim/fall';
 import type { VehicleSpec } from '../sim/types';
 import { CityTour } from './cityTour';
 import { DriveFeedback } from './driveFeedback';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
+import { firstFrame } from './firstFrame';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
+import { QualitySwitch } from './qualitySwitch';
 import { settings } from './saveGame';
-import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
+import { publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
 
 /** `title` memutar kamera layar judul, `pause` menahan sim tapi dunia tetap digambar. */
@@ -42,8 +46,11 @@ export class Drive implements LoopHooks {
   onCamera: (mode: CameraMode) => void = () => {};
   onRequest: (request: 'menu' | 'map') => void = () => {};
   private readonly tour: CityTour;
+  private readonly quality: QualitySwitch;
   private readonly frame: StageFrame;
   private readonly stopLoop: () => void;
+  private isReady = false;
+  private isClosed = false;
   private stepsStartedMs = 0;
   private steps = 0;
   /** Lebih pendek dari lama frame selama gerak lambat. */
@@ -56,26 +63,12 @@ export class Drive implements LoopHooks {
     this.input = createDriverInput(canvas);
     this.session = new DriveSession(world, this.vehicle.spec);
     this.stage = new VehicleStage(this.view, scene, this.vehicle, this.vehicle.spec);
-    this.frame = {
-      motion: this.session.visual,
-      look: this.input.look,
-      control: this.input.control,
-      grid: world.grid,
-      reading: emptyReading(),
-      surface: 'asphalt',
-      ground: 0,
-      ...this.feedback.hits,
-      groundAt: (x, y) => world.heightAt?.(x, y) ?? 0,
-      condition: this.session.state.condition,
-      down: 0,
-    };
+    this.frame = firstFrame(world, this.session, this.input, this.feedback);
     const gl = this.view.renderer.getContext() as WebGL2RenderingContext;
-    this.graphics = new Graphics(gl, settings.peek().detected, (quality, pixelRatio) => {
-      this.view.setMaxPixelRatio(pixelRatio);
-      this.view.setBloom(quality.bloom && scene.effects.bloom);
-      this.scene.setQuality(quality);
-      this.stage.setQuality(quality);
-      world.setReach?.(quality.chunkRadius);
+    this.quality = new QualitySwitch({ view: this.view, scene, stage: this.stage, world });
+    this.graphics = new Graphics(gl, settings.peek().detected, {
+      setPixels: this.view.setPixels,
+      setQuality: (quality) => this.quality.to(quality, this.isReady),
     });
     this.stage.snap(this.session.visual);
     this.stopLoop = startLoop(this);
@@ -83,6 +76,13 @@ export class Drive implements LoopHooks {
 
   get shortestFrameMs(): number {
     return this.graphics.shortestFrameMs;
+  }
+
+  /** Dunia baru digambar setelah semua shadernya siap. */
+  async prepare(): Promise<void> {
+    const { view, stage, frame, scene: world } = this;
+    await warmUp({ view, world, stage, frame }, () => this.isClosed);
+    this.isReady = !this.isClosed;
   }
 
   setPhase(phase: Phase): void {
@@ -118,7 +118,7 @@ export class Drive implements LoopHooks {
   beforeSteps(frameSeconds: number): number {
     this.framesDrawn++;
     // Selama kota dimuat, frame tersendat bukan karena kualitasnya.
-    if (!this.covered && this.phase !== 'pause' && !this.session.world.isLoading?.())
+    if (this.isReady && !this.covered && this.phase !== 'pause' && !this.session.world.isLoading?.())
       this.graphics.watch(frameSeconds, this.phase === 'title');
     this.input.update(frameSeconds);
     this.answerRequests();
@@ -129,7 +129,7 @@ export class Drive implements LoopHooks {
   }
 
   step(): void {
-    if (this.phase !== 'drive') return;
+    if (this.phase !== 'drive' || !this.isReady) return;
     const wasDown = this.session.isDown;
     this.session.step(this.input.control);
     if (wasDown && !this.session.isDown) this.stage.snap(this.session.visual);
@@ -139,7 +139,7 @@ export class Drive implements LoopHooks {
   }
 
   render(alpha: number, frameSeconds: number): void {
-    if (this.covered) return;
+    if (!this.isReady || this.covered) return;
     if (this.phase === 'title') {
       this.renderTitle(frameSeconds);
       return;
@@ -164,6 +164,8 @@ export class Drive implements LoopHooks {
   }
 
   dispose(): void {
+    this.isClosed = true;
+    this.quality.cancel();
     this.stopLoop();
     this.feedback.quiet();
     this.input.dispose();

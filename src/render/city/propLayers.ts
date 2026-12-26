@@ -1,4 +1,5 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Matrix4, type Scene, Vector3 } from 'three';
+import { ChangedRange, copyChanged } from '../changedCopy';
 import { PLAYER_ONLY_LAYER } from '../layers';
 import { type Hull, hullOf } from './knockPose';
 
@@ -6,6 +7,8 @@ const GROWTH = 1.5;
 const MATRIX_SIZE = 16;
 /** Daftar benda dekat disusun ulang setelah kamera bergeser sejauh ini. */
 const RESORT_M = 4;
+/** Sejauh ini berarti kamera melompat ke tempat lain, jadi tidak ada yang boleh menunggu giliran. */
+const JUMP_M = 12;
 
 export interface Layer {
   geometry: BufferGeometry;
@@ -23,6 +26,7 @@ export class PropLayers {
   private shape: Hull | null = null;
   private reachM = Infinity;
   private readonly seenFrom = new Vector3();
+  private readonly changed = new ChangedRange();
 
   /** `isSmall` untuk benda yang tidak perlu tampak di spion. */
   constructor(scene: Scene, layers: readonly Layer[], isSmall = false) {
@@ -56,24 +60,31 @@ export class PropLayers {
     this.dirty = true;
   }
 
-  /** Hanya kelompok di `shown` yang dikirim ke GPU. `isRegrouped` benar kalau isinya baru berubah. */
-  flush(shown: ReadonlySet<string>, isRegrouped: boolean, eye = this.seenFrom, reachM = Infinity): void {
-    const hasMoved = this.seenFrom.distanceTo(eye) > RESORT_M || reachM !== this.reachM;
-    if (!this.dirty && !isRegrouped && !hasMoved) return;
+  /** Benar kalau kamera sudah bergeser cukup jauh sejak daftar ini disusun. */
+  isLate(eye: Vector3): boolean {
+    return this.seenFrom.distanceTo(eye) > RESORT_M;
+  }
+
+  /**
+   * `gaps` jarak mata ke tiap kelompok. Yang lebih jauh dari `reachM` tidak dikirim ke GPU.
+   * `mayWait` menunda susunan ulang yang hanya karena kamera bergeser.
+   */
+  flush(gaps: ReadonlyMap<string, number>, eye: Vector3, reachM: number, mayWait = false): void {
+    const isMoved = this.isLate(eye) && !(mayWait && this.seenFrom.distanceTo(eye) < JUMP_M);
+    if (!this.dirty && !isMoved && reachM === this.reachM) return;
     this.dirty = false;
     this.reachM = reachM;
     this.seenFrom.copy(eye);
     let length = 0;
-    for (const [key, part] of this.placed) if (shown.has(key)) length += part.length;
+    for (const [key, part] of this.placed) if (gaps.get(key)! <= reachM) length += part.length;
     this.makeRoom(length / MATRIX_SIZE);
     const matrices = this.meshes[0]?.instanceMatrix;
     if (!matrices) return;
     let at = 0;
-    for (const [key, part] of this.placed) {
-      if (shown.has(key)) at = this.copyNear(part, matrices.array as Float32Array, at);
-    }
+    for (const [key, part] of this.placed)
+      if (gaps.get(key)! <= reachM) at = this.copyNear(part, matrices.array as Float32Array, at);
+    this.changed.send(matrices);
     const count = at / MATRIX_SIZE;
-    matrices.needsUpdate = true;
     for (const mesh of this.meshes) {
       mesh.count = count;
       mesh.visible = count > 0;
@@ -87,7 +98,7 @@ export class PropLayers {
     for (let i = 0; i < part.length; i += MATRIX_SIZE) {
       const [dx, dz] = [part[i + 12]! - seenFrom.x, part[i + 14]! - seenFrom.z];
       if (dx * dx + dz * dz > reachM * reachM) continue;
-      for (let n = 0; n < MATRIX_SIZE; n++) out[at + n] = part[i + n]!;
+      if (copyChanged(out, at, part, i, MATRIX_SIZE)) this.changed.mark(at, MATRIX_SIZE);
       at += MATRIX_SIZE;
     }
     return at;

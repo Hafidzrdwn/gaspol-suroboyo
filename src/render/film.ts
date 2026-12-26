@@ -1,33 +1,28 @@
 import {
-  HalfFloatType,
   type PerspectiveCamera,
-  ShaderMaterial,
+  RGBFormat,
   type Texture,
+  UnsignedInt101111Type,
   Vector2,
   Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { Glow } from './glow';
 import { drawLayers, type Overlay } from './renderer';
+import { ScreenPass, screenMaterial } from './screenPass';
 import type { Daylight } from './sky/daylight';
 
 /** Tepi halus saat menggambar ke gambar HDR. Kanvas biasa sudah punya sendiri. */
 const SAMPLES = 4;
-const BLOOM = { day: 0.07, night: 0.42, radius: 0.55, threshold: 1.1 } as const;
+/** HDR tanpa alfa, separuh ukuran gambar 16 bit. */
+const HDR = { type: UnsignedInt101111Type, format: RGBFormat } as const;
+const GLOW = { day: 0.042, night: 0.25 } as const;
 /** Berkas cahaya dihitung di gambar kecil, karena hasilnya memang kabur. */
 const SHAFT_SCALE = 0.25;
 const SHAFT_POWER = 0.5;
 const SHAFT_STEPS = 28;
 
-const VERTEX = /* glsl */ `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
-}
-`;
 /** Menyapu langit terang dari arah matahari. Daun dan gedung yang menutupinya menjadi celah gelap. */
 const SHAFTS = /* glsl */ `
 uniform sampler2D uWorld;
@@ -52,55 +47,62 @@ void main() {
 const PRINT = /* glsl */ `
 uniform sampler2D uWorld;
 uniform sampler2D uShafts;
+uniform sampler2D uGlow;
 uniform float uPower;
+uniform float uGlowPower;
 varying vec2 vUv;
 void main() {
-  gl_FragColor = vec4(texture2D(uWorld, vUv).rgb + texture2D(uShafts, vUv).rgb * uPower, 1.0);
+  vec3 added = texture2D(uShafts, vUv).rgb * uPower + texture2D(uGlow, vUv).rgb * uGlowPower;
+  gl_FragColor = vec4(texture2D(uWorld, vUv).rgb + added, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
 
-const pass = (fragmentShader: string, uniforms: ShaderMaterial['uniforms']) =>
-  new ShaderMaterial({ vertexShader: VERTEX, fragmentShader, uniforms, depthTest: false, depthWrite: false });
-
 /** Pendar layar penuh dan berkas cahaya untuk Ultra di laptop. */
 export class Film {
   private readonly renderer: WebGLRenderer;
-  private readonly world = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: SAMPLES });
-  private readonly small = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
-  private readonly bloom = new UnrealBloomPass(new Vector2(2, 2), 0, BLOOM.radius, BLOOM.threshold);
+  private readonly world = new WebGLRenderTarget(1, 1, {
+    ...HDR,
+    samples: SAMPLES,
+    resolveDepthBuffer: false,
+  });
+  private readonly small = new WebGLRenderTarget(1, 1, { ...HDR, depthBuffer: false });
+  private readonly glow = new Glow(HDR);
   private readonly sun = new Vector2();
   private readonly seen: { value: Texture } = { value: this.world.texture };
-  private readonly shafts = pass(SHAFTS, { uWorld: this.seen, uSun: { value: this.sun } });
-  private readonly print = pass(PRINT, {
+  private readonly shafts = screenMaterial(SHAFTS, { uWorld: this.seen, uSun: { value: this.sun } });
+  private readonly print = screenMaterial(PRINT, {
     uWorld: this.seen,
     uShafts: { value: this.small.texture },
+    uGlow: { value: this.glow.texture },
     uPower: { value: 0 },
+    uGlowPower: { value: 0 },
   });
-  private readonly quad = new FullScreenQuad(this.print);
+  private readonly screen: ScreenPass;
   private readonly size = new Vector2();
   private readonly toSun = new Vector3();
 
   constructor(renderer: WebGLRenderer) {
     this.renderer = renderer;
+    this.screen = new ScreenPass(renderer);
   }
 
   render(world: Daylight, camera: PerspectiveCamera, overlay: Overlay | null): void {
-    const { renderer } = this;
+    const { renderer, screen, print } = this;
     this.fit();
     renderer.setRenderTarget(this.world);
     drawLayers(renderer, world.scene, camera, overlay);
-    this.bloom.strength = BLOOM.day + (BLOOM.night - BLOOM.day) * world.lamps;
-    this.bloom.render(renderer, this.world, this.world, 0, false);
+    this.glow.render(screen, this.world);
     const power = this.aimAtSun(world, camera);
-    this.print.uniforms.uPower!.value = power;
-    if (power > 0) this.draw(this.shafts, this.small);
-    this.draw(this.print, null);
+    print.uniforms.uPower!.value = power;
+    print.uniforms.uGlowPower!.value = GLOW.day + (GLOW.night - GLOW.day) * world.lamps;
+    if (power > 0) screen.draw(this.shafts, this.small);
+    screen.draw(print, null);
   }
 
   dispose(): void {
-    for (const part of [this.world, this.small, this.bloom, this.shafts, this.print, this.quad])
+    for (const part of [this.world, this.small, this.glow, this.shafts, this.print, this.screen])
       part.dispose();
   }
 
@@ -113,17 +115,11 @@ export class Film {
     return SHAFT_POWER * glarePower * Math.min(1, ahead * 2);
   }
 
-  private draw(material: ShaderMaterial, target: WebGLRenderTarget | null): void {
-    this.renderer.setRenderTarget(target);
-    this.quad.material = material;
-    this.quad.render(this.renderer);
-  }
-
   private fit(): void {
     const { x, y } = this.renderer.getDrawingBufferSize(this.size);
     if (x === this.world.width && y === this.world.height) return;
     this.world.setSize(x, y);
     this.small.setSize(Math.ceil(x * SHAFT_SCALE), Math.ceil(y * SHAFT_SCALE));
-    this.bloom.setSize(x, y);
+    this.glow.setSize(x, y);
   }
 }

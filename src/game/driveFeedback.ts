@@ -3,7 +3,7 @@ import { Horn } from '../audio/horn';
 import type { DriverInput } from '../input/driverInput';
 import { Haptics, type Rumble } from '../input/haptics';
 import { prefersStillness } from '../platform/stillness';
-import type { StageFrame } from '../render/vehicleStage';
+import type { StageFrame } from '../render/stageFrame';
 import { type ImpactTier, tierOf } from '../sim/damage';
 import { clamp } from '../sim/math';
 import { BUMP_RULES } from '../sim/roughRoad';

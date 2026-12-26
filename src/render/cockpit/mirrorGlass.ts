@@ -8,6 +8,7 @@ import {
   PerspectiveCamera,
   type Scene,
   ShaderMaterial,
+  SRGBColorSpace,
   type Texture,
   Vector3,
   type WebGLRenderer,
@@ -52,11 +53,32 @@ void main() {
     float crown = 0.035 + 0.02 * sin(at.x * 23.0) + 0.012 * sin(at.x * 61.0);
     seen = mix(seen, trees, smoothstep(0.012, 0.0, look.y - crown * abs(at.x)) * step(0.0, look.y));
   }
+#ifdef TONE_MAPPING
+  // Gambar hidupnya sudah berwarna layar, lihat createTarget.
+  if (uIsLive > 0.5) {
+    gl_FragColor = vec4(seen * 0.96, 1.0);
+    return;
+  }
+#endif
   gl_FragColor = vec4(seen * 0.92, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
+
+/**
+ * Shader kota lama disusunnya, dan three menyusun ulang semuanya untuk gambar yang warnanya belum siap tampil.
+ * Penanda XR adalah satu-satunya cara memintanya memakai shader kanvas untuk gambar lain.
+ */
+function createTarget(isHdr: boolean): WebGLRenderTarget {
+  const { width, height } = SIZE;
+  if (isHdr) return new WebGLRenderTarget(width, height, { type: HalfFloatType });
+  const target = new WebGLRenderTarget(width, height, {
+    colorSpace: SRGBColorSpace,
+    internalFormat: 'RGBA8',
+  });
+  return Object.assign(target, { isXRRenderTarget: true });
+}
 
 /** Pemandangan di belakang kendaraan. Satu gambar dipakai semua spion. */
 export class RearView {
@@ -69,22 +91,24 @@ export class RearView {
   private readonly at = new Vector3();
   private target: WebGLRenderTarget | null = null;
   private isOdd = false;
+  private isHdr = false;
 
   /** Arah belakang untuk spion tanpa gambar hidup. */
   face(yaw: number): void {
     this.uniforms.uBack.value.set(-Math.cos(yaw), 0, Math.sin(yaw));
   }
 
-  /** Dipanggil setelah dunia digambar, jadi peta bayangannya tinggal dipakai lagi. */
-  draw(renderer: WebGLRenderer, scene: Scene, eye: Camera, isLive: boolean): void {
-    this.uniforms.uIsLive.value = Number(isLive);
-    if (!isLive) {
-      this.dispose();
-      return;
-    }
+  /**
+   * Dipanggil setelah dunia digambar, jadi peta bayangannya tinggal dipakai lagi.
+   * `isHdr` kalau dunia juga digambar ke gambar HDR dulu, bukan langsung ke kanvas.
+   */
+  draw(renderer: WebGLRenderer, scene: Scene, eye: Camera, isHdr: boolean): void {
+    this.uniforms.uIsLive.value = 1;
+    if (this.isHdr !== isHdr) this.dispose();
+    this.isHdr = isHdr;
     this.isOdd = !this.isOdd;
     if (this.target && this.isOdd) return;
-    this.target ??= new WebGLRenderTarget(SIZE.width, SIZE.height, { type: HalfFloatType });
+    this.target ??= createTarget(isHdr);
     this.uniforms.uBehind.value = this.target.texture;
     this.camera.position.copy(eye.position);
     this.camera.lookAt(this.at.copy(eye.position).add(this.uniforms.uBack.value));
@@ -94,6 +118,12 @@ export class RearView {
     renderer.render(scene, this.camera);
     renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate = true;
+  }
+
+  /** Tanpa gambar hidup, kaca spion hanya memantulkan langit dan jalan. */
+  rest(): void {
+    this.uniforms.uIsLive.value = 0;
+    this.dispose();
   }
 
   dispose(): void {

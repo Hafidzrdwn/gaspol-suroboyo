@@ -1,7 +1,7 @@
 import { BUMP_KINDS, BUMP_RULES, type BumpKind } from '../../sim/roughRoad';
 import type { DecodedMesh } from '../../world/decodeChunk';
 import { BUMP_FIELDS } from '../../world/mapFormat';
-import { LATERAL_ZERO, MARKING_ORDER, packTraits } from '../../world/roadTraits';
+import { LATERAL_ZERO, packTraits, RED_BOX_ORDER } from '../../world/roadTraits';
 import { hash } from '../textures/noise';
 
 /** Kuning-hitam paling umum, lalu putih-hitam, dan ada yang tidak dicat. */
@@ -13,8 +13,8 @@ const COATS = [
 const ASPHALT = 0;
 const PROFILE = [-1, -0.62, 0, 0.62, 1] as const;
 const RIM_POINTS = 14;
-const HOLE_Z_CM = 2;
-const ORDER = MARKING_ORDER + 1;
+/** Di atas semua aspal, di bawah marka. */
+const ORDER = RED_BOX_ORDER;
 const INT8 = 127;
 
 type RoughLayer = 'hump' | 'hole';
@@ -100,7 +100,7 @@ function addHole(sheet: RoughSheet, { x, y, along, halfLength, halfWidth, kind, 
   const traits = packTraits({ widthM: 0, lanes: Number(isPatch), tone: Math.floor(random(2) * 8), hold: 0 });
   const center = sheet.size;
   const up = [0, 0, 1];
-  sheet.point([x, y, HOLE_Z_CM], up, ASPHALT, [LATERAL_ZERO, 100, traits]);
+  sheet.point([x, y, 0], up, ASPHALT, [LATERAL_ZERO, 100, traits]);
   const count = isPatch ? 4 : RIM_POINTS;
   for (let i = 0; i < count; i++) {
     const angle = ((i + 0.5) / count) * 2 * Math.PI;
@@ -110,7 +110,7 @@ function addHole(sheet: RoughSheet, { x, y, along, halfLength, halfWidth, kind, 
     const [east, north] = isPatch
       ? [ahead, left]
       : [(along[0] * ahead - along[1] * left) / reach, (along[1] * ahead + along[0] * left) / reach];
-    sheet.point([x + along[0] * a - along[1] * l, y + along[1] * a + along[0] * l, HOLE_Z_CM], up, ASPHALT, [
+    sheet.point([x + along[0] * a - along[1] * l, y + along[1] * a + along[0] * l, 0], up, ASPHALT, [
       LATERAL_ZERO + east * 100,
       100 + north * 100,
       traits,

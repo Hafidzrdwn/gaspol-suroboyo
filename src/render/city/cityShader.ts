@@ -135,13 +135,16 @@ diffuseColor.rgb *= city.tone;
 /** Butir permukaan membelokkan cahaya. */
 export const FRAGMENT_NORMAL = /* glsl */ `
 #include <normal_fragment_maps>
+#ifndef LITE
 normal = normalize(normal + (viewMatrix * vec4(city.bump, 0.0)).xyz);
+#endif
 `;
 
 // Pantulan memakai warna langit di arah pantul, tanpa menggambar ulang dunia.
 export const FRAGMENT_GLOW = /* glsl */ `
 #include <emissivemap_fragment>
 totalEmissiveRadiance += city.glow;
+#ifndef LITE
 if (uSheen > 0.5 && city.glass + city.gloss > 0.0) {
   vec3 toEye = normalize(vViewPosition);
   float graze = 1.0 - clamp(dot(normal, toEye), 0.0, 1.0);
@@ -151,10 +154,13 @@ if (uSheen > 0.5 && city.glass + city.gloss > 0.0) {
   float sheen = min(city.gloss, 1.0) * (1.0 - city.glass) * 0.2 * pow(graze, 6.0);
   totalEmissiveRadiance += airColor(vec3(bounce.x, max(bounce.y, 0.0), bounce.z)) * sheen;
 }
+#endif
 `;
 
 /** Disisipkan setelah cahaya dihitung, saat `directLight` berisi matahari yang sudah dibayangi. */
 export const FRAGMENT_SHINE = /* glsl */ `
+#ifndef LITE
 if (uShine > 0.5 && city.gloss > 0.0)
   totalEmissiveRadiance += directLight.color * city.gloss * sunSpot(normal, geometryViewDir, city.rough);
+#endif
 `;

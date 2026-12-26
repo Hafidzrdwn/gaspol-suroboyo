@@ -138,7 +138,7 @@ export class VehicleView {
     this.roll.update(clamp(motion.lateralAccel * sway.rollPerAccel, -most, most), sway, dt);
     body.rotation.z = this.pitch.value;
     body.rotation.x = this.roll.value;
-    body.position.y = this.restHeight;
+    body.position.y = this.restHeight + motion.dip;
     setGlow(brakeLights, braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, lamps));
     const hasHalo = this.isSeen && effects.halos;
     this.halo.set(hasHalo ? lamps : 0, hasHalo && braking);

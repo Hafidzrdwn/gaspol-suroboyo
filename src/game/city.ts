@@ -10,8 +10,8 @@ import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { loadModels } from '../world/modelLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
-import type { RoadHit } from '../world/roadIndex';
-import { hasSidewalk, KERB_HEIGHT_M, walkwayM, YARD_HEIGHT_M } from '../world/roadTraits';
+import type { RoadHit, Zone } from '../world/roadIndex';
+import { KERB_HEIGHT_M, YARD_HEIGHT_M } from '../world/roadTraits';
 import { openRoads, RoadNetwork } from '../world/routeFinder';
 import type { DriveWorld, Pose } from './driveSession';
 import { worldClock } from './worldClock';
@@ -20,6 +20,7 @@ const FIRST_VIEW_RADIUS = 1;
 /** Sebagian besar unduhan awal adalah graf dan dinding. */
 const MAP_SHARE = 0.7;
 const CLEAR_OF_WALL_M = 1.1;
+const ZONE_HEIGHT_M: Record<Zone, number> = { road: 0, walk: KERB_HEIGHT_M, yard: YARD_HEIGHT_M };
 
 export interface City {
   map: CityMap;
@@ -64,12 +65,8 @@ function driveWorld(
   { solids, rough }: { solids: SolidGrid; rough: RoughRoad },
   start: Pose,
 ): DriveWorld {
-  const heightAt = (x: number, y: number) => {
-    const hit = map.roads.nearest(x, y);
-    if ((hit && hit.clearance <= 0) || sites.some((site) => isInSite(site, x, y))) return 0;
-    const isSidewalk = hit && hit.clearance <= walkwayM(hit.road.name) && hasSidewalk(hit.road.cls);
-    return isSidewalk ? KERB_HEIGHT_M : YARD_HEIGHT_M;
-  };
+  const heightAt = (x: number, y: number) =>
+    sites.some((site) => isInSite(site, x, y)) ? 0 : ZONE_HEIGHT_M[map.roads.zoneAt(x, y)];
   solids.groundAt = heightAt;
   solids.clearShare = (ax, ay, bx, by) => clearShare(map.walls, ax, ay, bx, by);
   return {

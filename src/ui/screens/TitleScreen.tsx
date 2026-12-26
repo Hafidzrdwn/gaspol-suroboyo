@@ -54,7 +54,7 @@ function StartButton({ onRetry }: { onRetry(): void }) {
   if (playing.value)
     return (
       <div class={styles.waiting} role="status">
-        <p>Memuat Surabaya</p>
+        <p>{progress < 1 ? 'Memuat Surabaya' : 'Menyiapkan jalan'}</p>
         <progress max={1} value={progress} aria-label="Memuat peta" />
       </div>
     );
