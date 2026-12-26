@@ -28,6 +28,8 @@ export interface CityUniforms extends ShineUniforms {
   uGrounding: IUniform<number>;
   uAsphalt: IUniform<number>;
   uSheen: IUniform<number>;
+  /** Kuatnya jaring cahaya di tanggul dan kolong jembatan. */
+  uCaustics: IUniform<number>;
   uLamps: IUniform<number>;
   uToLight: IUniform<Vector3>;
   uSurfaces: IUniform<DataArrayTexture>;
@@ -67,7 +69,7 @@ export function setLite(material: MeshLambertMaterial, isLite: boolean): void {
   material.needsUpdate = true;
 }
 
-/** Satu material untuk seluruh kota: jalan, dinding, atap, air, dan tanah. */
+/** Satu material untuk seluruh kota: jalan, dinding, atap, tanggul, dan tanah. */
 export function createCityMaterial(uniforms: CityUniforms): MeshLambertMaterial {
   const material = new MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {

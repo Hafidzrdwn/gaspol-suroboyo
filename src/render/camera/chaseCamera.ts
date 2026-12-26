@@ -1,5 +1,7 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
+import { WATER_LEVEL_M } from '../../sim/basin';
 import type { SegmentGrid } from '../../sim/collide';
+import type { FlightSpot } from '../../sim/flungRider';
 import { clamp, lag } from '../../sim/math';
 import { clearShare } from '../../sim/raycast';
 import type { VehicleClass } from '../../sim/types';
@@ -35,6 +37,8 @@ const WALL_GAP_M = 0.35;
 const MIN_DISTANCE_M = 0.6;
 /** Kamera yang terjepit dinding naik, supaya tidak masuk ke bodi. */
 const RISE_PER_SQUEEZE = 0.3;
+/** Saat yang diikuti jatuh ke sungai, kamera tetap setinggi jalan: naik sedikit, mendekat, dan menunduk. */
+const OVER_WATER = { riseM: 0.9, closer: 0.1, lookShare: 0.9 } as const;
 const ELEVATION_RAD = { min: -0.05, max: 1.2 } as const;
 
 const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -58,7 +62,7 @@ export class ChaseCamera {
   update(
     camera: PerspectiveCamera,
     motion: VehicleMotion,
-    wanted: { mode: FollowMode; cls: VehicleClass; look: LookOffset },
+    wanted: { mode: FollowMode; cls: VehicleClass; look: LookOffset; flung: FlightSpot | null },
     grid: SegmentGrid,
     dt: number,
   ): void {
@@ -72,12 +76,13 @@ export class ChaseCamera {
     this.heading += lag(0, wrapAngle(motion.yaw + drift - this.heading), dt, HEADING_RESPONSE_S);
     const pull = clamp(motion.forwardAccel * STRETCH_PER_ACCEL, -0.5, 0.5);
     this.stretch = lag(this.stretch, pull, dt, STRETCH_RESPONSE_S);
-    this.place(camera, motion, wanted.look, grid, dt);
+    const { x, y } = wanted.flung ?? motion;
+    this.place(camera, { x, y, sunkM: -(wanted.flung?.z ?? motion.drop) }, wanted.look, grid, dt);
   }
 
   private place(
     camera: PerspectiveCamera,
-    { x, y }: VehicleMotion,
+    { x, y, sunkM }: { x: number; y: number; sunkM: number },
     look: LookOffset,
     grid: SegmentGrid,
     dt: number,
@@ -85,7 +90,8 @@ export class ChaseCamera {
     const { distance, height, lookHeight } = this.shape;
     const angle = this.heading + look.yaw + (look.behind ? Math.PI : 0);
     const [dirX, dirY] = [Math.cos(angle), Math.sin(angle)];
-    const back = distance + this.stretch;
+    const below = clamp(sunkM / -WATER_LEVEL_M, 0, 1);
+    const back = (distance + this.stretch) * (1 - OVER_WATER.closer * below);
     const radius = Math.hypot(back, height - lookHeight);
     const elevation = Math.atan2(height - lookHeight, back) - look.pitch;
     const raised = clamp(elevation, ELEVATION_RAD.min, ELEVATION_RAD.max);
@@ -99,9 +105,13 @@ export class ChaseCamera {
       camera.position,
       x - dirX * this.reach,
       y - dirY * this.reach,
-      lookHeight + radius * Math.sin(raised) + (wanted - this.reach) * RISE_PER_SQUEEZE,
+      lookHeight +
+        radius * Math.sin(raised) +
+        (wanted - this.reach) * RISE_PER_SQUEEZE +
+        OVER_WATER.riseM * below,
     );
-    toScene(this.look, x + dirX * LOOK_AHEAD_M, y + dirY * LOOK_AHEAD_M, lookHeight);
+    const lookM = lookHeight + WATER_LEVEL_M * OVER_WATER.lookShare * below;
+    toScene(this.look, x + dirX * LOOK_AHEAD_M, y + dirY * LOOK_AHEAD_M, lookM);
     camera.lookAt(this.look);
   }
 }

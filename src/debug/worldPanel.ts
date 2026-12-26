@@ -34,6 +34,8 @@ const TECHNIQUES: Record<keyof Effects, string> = {
   softShadow: 'Tepi bayangan lembut',
   skyMirror: 'Pantulan langit di kendaraan',
   mirrors: 'Spion hidup',
+  waterMirror: 'Pantulan bidang di Kalimas',
+  caustics: 'Kaustik di tanggul',
   halos: 'Pendar lampu',
   bloom: 'Pendar layar dan berkas cahaya',
   particles: 'Debu dan percikan',

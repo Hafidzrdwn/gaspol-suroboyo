@@ -1,4 +1,5 @@
 import { type BufferGeometry, type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
+import type { FlightSpot } from '../../sim/flungRider';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
@@ -27,6 +28,8 @@ const STEERING_WHEEL_RATIO = 6;
 const BRAKE_GLOW = { off: 0.25, lamps: 1, on: 2.4 } as const;
 /** Warna bodi ditulis ulang hanya kalau bedanya terlihat. */
 const VISIBLE_WEAR = 0.01;
+/** Bayangan gelap di bawah kendaraan hilang begitu rodanya lepas dari jalan. */
+const SHADOW_FROM_M = -0.08;
 const HEAD_GLOW = { off: 0.5, lamps: 3 } as const;
 
 function setGlow({ material }: Mesh, glow: number): void {
@@ -92,8 +95,8 @@ export class VehicleView {
     this.fall?.start(fall);
   }
 
-  setFall(down: number): void {
-    this.fall?.set(down);
+  setFall(down: number, flung: FlightSpot | null): void {
+    this.fall?.set(down, flung);
   }
 
   setSunShadow(on: boolean): void {
@@ -119,6 +122,8 @@ export class VehicleView {
     const { root, wheels, body, steering, fork, brakeLights, headlights } = this.model;
     const isBike = this.spec.cls === 'bike';
     placeInScene(root, motion.x, motion.y, motion.yaw);
+    root.position.y = motion.drop;
+    this.shadow.visible = this.isSeen && motion.drop > SHADOW_FROM_M;
     root.rotation.x = -motion.lean;
     root.rotation.z = motion.nose;
     this.fall?.apply(dt);

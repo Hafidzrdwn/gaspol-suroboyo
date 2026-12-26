@@ -9,14 +9,18 @@ import {
   type Vector3,
 } from 'three';
 
-const CAPACITY = 60;
+const CAPACITY = 80;
+/** Debu dan asap tidak turun menembus jalan. */
+const FLOOR_M = 0.03;
 
 const VERTEX = /* glsl */ `
 attribute vec4 place;
 attribute vec4 tone;
 varying vec4 vTone;
 varying vec2 vSpread;
+flat varying float vSeed;
 void main() {
+  vSeed = float(gl_InstanceID) * 2.4;
   vTone = tone;
   vSpread = position.xy * 2.0;
   vec4 seen = viewMatrix * vec4(place.xyz, 1.0);
@@ -25,10 +29,24 @@ void main() {
 }
 `;
 const FRAGMENT = /* glsl */ `
+uniform float uRagged;
 varying vec4 vTone;
 varying vec2 vSpread;
+flat varying float vSeed;
+float grain(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 f = smoothstep(0.0, 1.0, at - cell);
+  vec4 corner = vec4(cell, cell + 1.0);
+  vec4 v = fract(sin(corner.xzxz * 12.9898 + corner.yyww * 78.233 + vSeed) * 43758.5453);
+  return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
+}
 void main() {
   float edge = max(0.0, 1.0 - dot(vSpread, vSpread));
+  // Gumpalan air pecah jadi butiran, tidak bulat seperti asap.
+  vec2 turn = vec2(cos(vSeed), sin(vSeed));
+  vec2 at = mat2(turn.x, turn.y, -turn.y, turn.x) * vSpread;
+  float clump = 0.55 * grain(at * 2.6 + 9.0) + 0.45 * grain(at * 8.0 + 31.0);
+  edge = mix(edge, edge * smoothstep(0.55, 1.0, 0.7 * edge + 0.75 * clump), uRagged);
   gl_FragColor = vec4(vTone.rgb, vTone.a * edge);
   #include <colorspace_fragment>
 }
@@ -56,21 +74,29 @@ interface Particle {
 /** Bulatan lembut yang selalu menghadap kamera. Yang tertua dipakai ulang saat penuh. */
 export class Particles {
   readonly mesh: Mesh;
-  limit = CAPACITY;
-  private readonly place = new InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4);
-  private readonly tone = new InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4);
-  private readonly live: Array<Particle | null> = Array.from({ length: CAPACITY }, () => null);
+  limit: number;
+  private readonly place: InstancedBufferAttribute;
+  private readonly tone: InstancedBufferAttribute;
+  private readonly live: Array<Particle | null>;
+  private readonly floorM: number;
   private next = 0;
 
-  constructor() {
+  /** `ragged` 0 untuk asap dan debu yang lembut, 1 untuk percikan air. */
+  constructor(capacity = CAPACITY, floorM = FLOOR_M, ragged = 0) {
+    this.limit = capacity;
+    this.floorM = floorM;
+    this.live = Array.from({ length: capacity }, () => null);
+    this.place = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+    this.tone = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
     const quad = new PlaneGeometry(1, 1);
     const geometry = new InstancedBufferGeometry();
     geometry.index = quad.index;
     geometry.setAttribute('position', quad.getAttribute('position'));
     geometry.setAttribute('place', this.place.setUsage(DynamicDrawUsage));
     geometry.setAttribute('tone', this.tone.setUsage(DynamicDrawUsage));
-    geometry.instanceCount = CAPACITY;
+    geometry.instanceCount = capacity;
     const material = new ShaderMaterial({
+      uniforms: { uRagged: { value: ragged } },
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
       transparent: true,
@@ -110,7 +136,7 @@ export class Particles {
       place.setXYZ(
         i,
         place.getX(i) + particle.vx * dt,
-        Math.max(0.03, place.getY(i) + particle.vy * dt),
+        Math.max(this.floorM, place.getY(i) + particle.vy * dt),
         place.getZ(i) + particle.vz * dt,
       );
       place.setW(i, puff.fromM + (puff.toM - puff.fromM) * share);

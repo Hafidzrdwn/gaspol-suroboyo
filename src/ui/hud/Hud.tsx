@@ -8,6 +8,7 @@ import { formatDistance } from '../formatDistance';
 import { releaseThen } from '../releaseThen';
 import { HintLine } from './HintLine';
 import styles from './Hud.module.css';
+import { RescueNotice } from './RescueNotice';
 import { RoadSign } from './RoadSign';
 import { ServicePrompt } from './ServicePrompt';
 import { Speedometer } from './Speedometer';
@@ -25,6 +26,7 @@ export function Hud({ miniMap, onMenu, pads }: HudProps) {
   return (
     <div class={styles.hud} data-device={lastDevice}>
       <div class={styles.dim} data-shown={isDown} />
+      <RescueNotice />
       <div class={`${styles.clock} ${styles.tag}`}>
         <Digits text={clockText.value} /> WIB
       </div>

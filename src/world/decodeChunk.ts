@@ -3,6 +3,7 @@ import {
   type ChunkHeader,
   MAP_FORMAT_VERSION,
   type MeshLayer,
+  PROP_SCALE,
   type PropKind,
 } from './mapFormat';
 
@@ -78,7 +79,10 @@ export async function decodeChunk(compressed: BlobPart): Promise<DecodedChunk> {
     props: header.props.map(({ kind, form, instances }) => ({
       kind,
       form,
-      instances: readFloats(file, instances),
+      instances: Float32Array.from(
+        new Int16Array(...at(instances)),
+        (value, i) => value / PROP_SCALE[i % PROP_SCALE.length]!,
+      ),
     })),
     decks: new Int16Array(...at(header.decks)),
     signs: new Int16Array(...at(header.signs)),

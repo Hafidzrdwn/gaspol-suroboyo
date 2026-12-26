@@ -32,6 +32,10 @@ export class TreeCrowd {
     this.mesh.castShadow = on;
   }
 
+  set isShown(on: boolean) {
+    this.mesh.visible = on && this.count > 0;
+  }
+
   clear(): void {
     this.count = 0;
   }
@@ -51,7 +55,7 @@ export class TreeCrowd {
   finish(): void {
     const { mesh, count } = this;
     mesh.count = count;
-    mesh.visible = count > 0;
+    this.isShown = true;
     this.moved.send(mesh.instanceMatrix);
     this.tinted.send(mesh.instanceColor!);
   }

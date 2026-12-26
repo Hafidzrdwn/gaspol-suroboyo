@@ -1,6 +1,6 @@
 import type { TreeKind } from './treeKinds';
 
-export const MAP_FORMAT_VERSION = 15;
+export const MAP_FORMAT_VERSION = 16;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -29,7 +29,9 @@ export type FurnitureKind =
   | 'parkedBike'
   | 'tomb'
   | 'flowerStall'
-  | 'flowerBoard';
+  | 'flowerBoard'
+  | 'railing'
+  | 'parapet';
 export type PropKind = TreeKind | FurnitureKind | 'streetLamp' | 'cone' | 'roadSign' | 'signPole' | 'flag';
 
 /** Titik memakai sumbu sim: x timur, y utara, z ke atas. Aspal ada di z = 0. */
@@ -53,7 +55,10 @@ export interface ChunkHeader {
   cx: number;
   cy: number;
   meshes: ChunkMesh[];
-  /** Tiap benda: x dan y dari pusat chunk (m), arah, lalu skala. `form` membedakan bentuk satu jenis pohon. */
+  /**
+   * Tiap benda: x dan y dari pusat chunk, arah, lalu skala, sebagai Int16 yang dikali `PROP_SCALE`.
+   * `form` membedakan bentuk satu jenis benda.
+   */
   props: Array<{ kind: PropKind; form: number; instances: BufferRef }>;
   /** Atap datar, `DECK_FIELDS` angka per gedung: x, y, z, radius (cm), arah (0,01 rad), ciri, warna. */
   decks: BufferRef;
@@ -67,6 +72,8 @@ export interface ChunkHeader {
 export const POST_SIGNS = ['noParking', 'noStopping', 'oneWay', 'noEntry', 'limit40', 'crossing'] as const;
 export type PostSign = (typeof POST_SIGNS)[number];
 
+/** Sentimeter, seperlimaribu radian, dan perseribu. */
+export const PROP_SCALE = [100, 100, 5000, 1000] as const;
 export const DECK_FIELDS = 7;
 export const BUMP_FIELDS = 6;
 
@@ -134,6 +141,10 @@ export interface ColliderHeader {
   walls: BufferRef;
   /** Dinding yang hanya dipasang selama petak tetangganya belum dimuat. */
   seams: Array<{ neighbor: string; walls: BufferRef }>;
+  /** Cincin tepi sungai: x dan y berselang-seling, airnya di kiri. Pulau berputar ke arah sebaliknya. */
+  river: BufferRef[];
+  /** Cincin lantai jembatan di atas sungai. */
+  decks: BufferRef[];
 }
 
 export interface MapSpot {

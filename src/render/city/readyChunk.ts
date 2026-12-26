@@ -17,11 +17,21 @@ const PROP_REACH_M = 1.8;
 /** Muka kerb tepat di garis depan petak, jadi tanpa kelebihan ini sebagian potongannya tertinggal. */
 const KERB_REACH_M = 0.4;
 
+/** Permukaan sungai di satu chunk, digambar dengan bahannya sendiri. */
+export interface WaterSheet {
+  /** Sentimeter dari pusat chunk, empat angka per titik. */
+  position: Int16Array;
+  index: Uint16Array;
+  /** Kiri, bawah, kanan, dan atas dalam meter dunia, sumbu sim. */
+  box: [number, number, number, number];
+}
+
 /** Isi chunk yang tinggal dikirim ke GPU. */
 export interface ReadyChunk {
   cx: number;
   cy: number;
   mesh: PackedChunk;
+  water: WaterSheet | null;
   cover: ChunkCover;
   props: DecodedProps[];
   bumps: Int16Array;
@@ -62,6 +72,23 @@ const propsOf = (site: Site, [cx, cy]: readonly [number, number]): DecodedProps[
     return { kind, form, instances: Float32Array.of(x - cx, y - cy, site.yaw + turn, 1) };
   });
 
+function waterOf({ meshes }: DecodedChunk, [cx, cy]: readonly [number, number]): WaterSheet | null {
+  const water = meshes.find(({ layer }) => layer === 'water');
+  if (!water || water.index.length === 0) return null;
+  const count = water.position.length / 3;
+  const position = new Int16Array(count * 4);
+  const box: WaterSheet['box'] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [water.position[i * 3]!, water.position[i * 3 + 1]!, water.position[i * 3 + 2]!];
+    position.set([x, y, z], i * 4);
+    box[0] = Math.min(box[0], cx + x / 100);
+    box[1] = Math.min(box[1], cy + y / 100);
+    box[2] = Math.max(box[2], cx + x / 100);
+    box[3] = Math.max(box[3], cy + y / 100);
+  }
+  return { position, index: Uint16Array.from(water.index), box };
+}
+
 export async function readyChunk({ bytes, key, sites }: ChunkRequest): Promise<ReadyChunk> {
   let chunk = clearedFor(await decodeChunk(bytes), sites);
   const { cx, cy, bumps } = chunk;
@@ -71,5 +98,5 @@ export async function readyChunk({ bytes, key, sites }: ChunkRequest): Promise<R
   for (const site of own) if (site.form === 'station') chunk = addStationShop(chunk, site, center);
   const props = [...chunk.props, ...own.flatMap((site) => propsOf(site, center))];
   const mesh = packChunk(chunk, own);
-  return { cx, cy, props, bumps, mesh, cover: coverOf(chunk, mesh) };
+  return { cx, cy, props, bumps, mesh, water: waterOf(chunk, center), cover: coverOf(chunk, mesh) };
 }

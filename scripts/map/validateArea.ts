@@ -9,6 +9,8 @@ import type { RoadGraph } from './roads';
 import { isDoubled, polesOf } from './signals';
 
 const MIN_MAIN_GRAPH_SHARE = 0.85;
+/** Berdiri di jembatan dan bibir tanggul, jadi boleh berada di atas sungai. */
+const BANKSIDE: ReadonlySet<string> = new Set(['railing', 'parapet', 'gardenLamp']);
 
 const asBlobPart = (bytes: Uint8Array) => bytes as Uint8Array<ArrayBuffer>;
 
@@ -58,13 +60,16 @@ async function propPoints(files: AreaBuild['files']): Promise<Array<[kind: strin
 
 /** Tidak boleh ada benda di aspal, di dalam gedung, atau lampu merah yang dobel. */
 export async function checkPlacement(build: AreaBuild): Promise<string[]> {
-  const isFree = freeSpotCheck({ ...build, roads: new RoadIndex(build.graph) });
+  const roads = new RoadIndex(build.graph);
+  const isFree = freeSpotCheck({ ...build, roads });
   const poles = polesOf(build.signals);
   const placed = [
     ...(await propPoints(build.files)),
     ...poles.map(({ x, y }): [string, Point] => ['lampu merah', [x, y]]),
   ];
-  const misplaced = placed.filter(([, at]) => !isFree(at, 0, 0));
+  const isOnBank = ([x, y]: Point) =>
+    roads.clearance([x, y]) >= 0 && !build.buildings.some(({ rings }) => insideRings([x, y], rings));
+  const misplaced = placed.filter(([kind, at]) => !(BANKSIDE.has(kind) ? isOnBank(at) : isFree(at, 0, 0)));
   const doubled = poles.filter((a, i) => poles.some((b, j) => j > i && isDoubled(a, b)));
   return [
     ...misplaced.map(([kind, at]) => `${kind} salah tempat di ${at.map(Math.round).join(', ')}`),

@@ -20,6 +20,8 @@ import { addOfficeYard } from './officeYards';
 import type { OsmData } from './osm';
 import type { Point } from './project';
 import { type Planted, PropPlacer } from './propPlacer';
+import type { Deck } from './river';
+import { addRiverRails } from './riverRails';
 import type { RoadEdge, RoadGraph } from './roads';
 import { type PlacedSignal, polesOf } from './signals';
 import type { Front } from './signHanger';
@@ -28,7 +30,7 @@ import { TrafficSignPlacer } from './trafficSigns';
 import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees, addYardTrees } from './trees';
 import { Variety } from './variety';
 import type { FlatArea } from './water';
-import { addShoreRails, addYardWalls } from './yardWalls';
+import { addYardWalls } from './yardWalls';
 
 const LAMP_EVERY_M = 34;
 /** Lampu berlengan ganda dipasang lebih rapat, di kedua sisi. */
@@ -55,7 +57,7 @@ export interface PropWorld extends OpenLand {
   shops: ReadonlyArray<{ front: Front; kind: ChainKind }>;
   /** Muka gedung kantor di koridor yang berhalaman. */
   offices: readonly Front[];
-  shores: readonly Wall[];
+  banks: { shores: readonly Wall[]; decks: readonly Deck[] };
   /** Pohon di petak yang sudah dibangun. */
   across: readonly Planted[];
 }
@@ -119,6 +121,7 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   const poles = polesOf(signals).map(({ x, y }): Point => [x, y]);
   const isFree = freeSpotCheck(world);
   const placer = new PropPlacer(out, isFree, poles, world.across);
+  addRiverRails(world.banks, roads, placer);
   addTaggedTrees(world.data, placer);
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
   const kampung = new KampungPlacer(out, placer, isFree, graph);
@@ -150,7 +153,6 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
     addYardWalls(edge, roads, placer, isWalled);
     addYardTrees(edge, placer);
   }
-  addShoreRails(world.shores, roads, placer);
   for (const edge of graph.edges) addGangFences(edge, placer);
   // Perabot mengisi ruang yang tersisa di antara tiang dan pohon.
   const furniture = new FurniturePlacer(out, placer, roads);

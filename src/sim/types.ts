@@ -72,6 +72,8 @@ export interface VehicleState {
   energy: number;
   condition: Condition;
   fallTimer: number;
+  /** Sisa waktu mesin tersendat karena habis terendam. */
+  wetS: number;
 }
 
 export interface StepContext {

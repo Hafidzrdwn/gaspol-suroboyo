@@ -13,6 +13,8 @@ import { createFlatMaterial, createTreeMaterial, type TreeUniforms } from './tre
 /** Pohon dekat dipilih ulang setiap pemain bergerak sejauh ini. */
 const RESORT_M = 3;
 const FADE_FROM = 0.85;
+/** Jarak model yang membuat semua pohon tampil sebagai gambar datar. */
+const ALL_FLAT_M = 0.01;
 const BLOOMS = ['#ef9fbd', '#f3c63c', '#f6efec'] as const;
 
 export interface TreeSpot {
@@ -53,6 +55,7 @@ export class TreeField {
   private readonly waiting = new Set<string>();
   private readonly sortedAt = new Vector3(Number.POSITIVE_INFINITY, 0, 0);
   private readonly matrix = new Matrix4();
+  private readonly detailM = new Vector2();
 
   constructor(scene: Scene, uniforms: TreeUniforms) {
     this.scene = scene;
@@ -110,6 +113,16 @@ export class TreeField {
     this.castShadow = castShadow;
     for (const { full } of this.crowds) full.castShadow = castShadow;
     this.forget();
+  }
+
+  /** Di pantulan sungai, pohon cukup gambar datarnya. Dikembalikan setelah pantulannya digambar. */
+  setFlat(on: boolean): void {
+    const { value } = this.uniforms.uTreeFar;
+    if (on) {
+      this.detailM.copy(value);
+      value.setScalar(ALL_FLAT_M);
+    } else value.copy(this.detailM);
+    for (const { full, simple } of this.crowds) full.isShown = simple.isShown = !on;
   }
 
   /** Dipanggil tiap frame setelah `uEye` diisi. `horizon` garis atap gedung di sekeliling mata. */

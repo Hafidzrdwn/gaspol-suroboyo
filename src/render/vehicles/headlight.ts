@@ -18,13 +18,13 @@ export class Headlight {
     scene.add(this.light, this.light.target);
   }
 
-  update({ x, y, yaw }: VehicleMotion, cls: VehicleClass, lamps: number): void {
+  update({ x, y, yaw, drop }: VehicleMotion, cls: VehicleClass, lamps: number): void {
     const { light } = this;
     const [ahead, side] = [Math.cos(yaw), Math.sin(yaw)];
     const from = FORWARD_M[cls];
     light.intensity = INTENSITY * lamps;
-    toScene(light.position, x + ahead * from, y + side * from, HEIGHT_M);
-    toScene(light.target.position, x + ahead * AIM_AHEAD_M, y + side * AIM_AHEAD_M, 0);
+    toScene(light.position, x + ahead * from, y + side * from, HEIGHT_M + drop);
+    toScene(light.target.position, x + ahead * AIM_AHEAD_M, y + side * AIM_AHEAD_M, drop);
   }
 
   dispose(): void {

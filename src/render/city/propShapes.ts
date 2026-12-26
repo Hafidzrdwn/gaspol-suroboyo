@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidRules';
 import { box, rod } from '../vehicles/shapes';
 import { boulevardPlanter, fence, paintedBall } from './boulevardShapes';
-import { riverRail, yardWall } from './civicShapes';
+import { parapet, railing } from './bridgeShapes';
+import { yardWall } from './civicShapes';
 import {
   barrier,
   bin,
@@ -137,7 +138,9 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   bollard: (form) => (form > 1 ? paintedBall(form) : bollard(form)),
   barrier,
   waterBarrier,
-  fence: (form) => (form > 2 ? gangFence(form) : form === 2 ? riverRail() : fence(form)),
+  fence: (form) => (form > 2 ? gangFence(form) : fence(form)),
+  railing,
+  parapet,
   yardWall,
   utilityPole,
   cart,

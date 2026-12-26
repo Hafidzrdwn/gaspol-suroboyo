@@ -8,6 +8,7 @@ import { RoadIndex } from './junctions';
 import { isLandmarkFootprint, resolveLandmarks } from './landmarks';
 import { growBounds, type Point, projectBounds, type Rect } from './project';
 import { type Railway, readRailway } from './railway';
+import { carveParks, carveRiver, type River } from './river';
 import { buildRoadGraph } from './roads';
 import { trimToRoads } from './trimToRoads';
 import { type FlatArea, isInAny, parseParks, parsePitches, parseWater } from './water';
@@ -33,6 +34,7 @@ const middleOf = (ring: readonly Point[]): Point => {
 
 export type World = Pick<AreaBuild, 'zone' | 'graph' | 'buildings' | 'blocked' | 'water' | 'parks'> & {
   roads: RoadIndex;
+  river: River;
   spans: Railway['spans'];
   mounds: readonly FlatArea[];
   landmarks: ReturnType<typeof resolveLandmarks>;
@@ -49,19 +51,21 @@ export function readWorld(input: AreaInput): World {
   const ordinary = footprints.filter(
     (building) => building.look !== undefined || !isLandmarkFootprint(building, landmarks),
   );
-  const water = parseWater(data, zone);
-  const railway = readRailway(data, zone, roads, water);
+  const rawWater = parseWater(data, zone);
+  const railway = readRailway(data, zone, roads, rawWater);
   const { spans } = railway;
   const mounds = [...railway.mounds, ...bambooBase(zone)];
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
-  const parks = parseParks(data, zone);
   const mapped = ordinary
     .filter((building) => !blocked.includes(building))
     .flatMap((building) => trimToRoads(building, roads))
     .filter(({ rings }) => !isInAny(middleOf(rings[0]!), mounds))
     .map((building) => withGardenHeight(building, roads));
-  const open = [...water, ...parks, ...parsePitches(data, zone), ...mounds];
+  const river = carveRiver(rawWater, zone, { graph, solids: [...mapped, ...mounds] });
+  const { water } = river;
+  const parks = carveParks(parseParks(data, zone), river, zone);
+  const open = [...river.banked, ...parks, ...parsePitches(data, zone), ...mounds];
   const infill = fillEmptyLots({ zone, graph, roads, built: [...footprints, ...mapped], open });
   const buildings = [...mapped, ...infill];
-  return { spans, mounds, zone, graph, roads, landmarks, buildings, blocked, water, parks };
+  return { river, spans, mounds, zone, graph, roads, landmarks, buildings, blocked, water, parks };
 }

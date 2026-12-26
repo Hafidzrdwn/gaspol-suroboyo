@@ -1,4 +1,4 @@
-import { type PerspectiveCamera, Vector2, Vector3 } from 'three';
+import type { PerspectiveCamera, Vector3 } from 'three';
 import type { RoughRoad } from '../../sim/roughRoad';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
 import { readBumps } from '../../world/bumps';
@@ -7,17 +7,18 @@ import type { SignalLight } from '../../world/mapLoader';
 import type { BakedModel } from '../../world/modelLoader';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
-import { createBlankSigns, loadSignSheet } from '../signs/signTexture';
+import type { View } from '../renderer';
+import { loadSignSheet } from '../signs/signTexture';
 import { Daylight } from '../sky/daylight';
 import { createSurfaces } from '../textures/surfaceTexture';
 import type { Nursery } from '../trees/growTrees';
 import { TreeField } from '../trees/treeField';
-import type { TreeUniforms } from '../trees/treeMaterials';
+import { RiverSurface } from '../water/riverSurface';
 import { ChunkMesh } from './chunkMesh';
-import { type CityUniforms, createCityMaterial, createDepthMaterial, setLite } from './cityMaterial';
+import { createCityMaterial, createDepthMaterial, setLite } from './cityMaterial';
+import { createSceneUniforms, refreshSceneUniforms } from './cityUniforms';
 import { CoveredChunks } from './coveredChunks';
 import { PropField } from './propField';
-import type { PropUniforms } from './propMaterial';
 import type { ReadyChunk } from './readyChunk';
 import { SignalField } from './signalField';
 
@@ -28,27 +29,16 @@ const BEYOND_FOG = 1.2;
 /** Bayangan daun palsu mulai di tempat bayangan sungguhan memudar. */
 const REAL_SHADE_M = { city: [60, 78], cascade: [120, 146] } as const;
 const LEAF_SHADE = 0.8;
+/** Pantulan di Kalimas hanya memuat chunk sedekat ini, tanpa ornamen kecilnya. */
+const MIRRORED_M = 120;
 
 export class CityScene extends Daylight {
-  private readonly uniforms: CityUniforms & PropUniforms & TreeUniforms = {
-    uGrounding: { value: 1 },
-    uAsphalt: { value: 1 },
-    uSheen: { value: 1 },
-    uLamps: { value: 0 },
+  private readonly uniforms = createSceneUniforms({
     uToLight: { value: this.toLight },
     uSurfaces: this.surfaces,
-    uSigns: { value: createBlankSigns() },
     uTime: this.time,
-    uSway: { value: 1 },
-    uFogFar: { value: 1 },
-    uHalos: { value: 1 },
-    uEye: { value: new Vector3() },
-    uTreeFar: { value: new Vector2(1, 2) },
-    uShade: { value: new Vector3() },
     uToShine: { value: this.toShine },
-    uShine: { value: 1 },
-    uRim: { value: 1 },
-  };
+  });
   private readonly material = createCityMaterial(this.uniforms);
   private readonly depthOnly = createDepthMaterial();
   private readonly meshes = new Map<string, ChunkMesh>();
@@ -58,6 +48,7 @@ export class CityScene extends Daylight {
   private readonly trees: TreeField;
   private readonly props: PropField;
   private readonly signals: SignalField;
+  private readonly river: RiverSurface;
   private seconds = 0;
 
   constructor(
@@ -73,6 +64,7 @@ export class CityScene extends Daylight {
     this.trees = new TreeField(this.scene, this.uniforms);
     this.props = new PropField(this.scene, this.uniforms, solids, this.trees, models);
     this.signals = new SignalField(this.scene, this.props.solid, solids, lights, this.uniforms);
+    this.river = new RiverSurface(this.scene, this.uniforms);
     void this.loadSurfaces();
   }
 
@@ -116,6 +108,7 @@ export class CityScene extends Daylight {
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
     this.covered.add(key, chunk.cover);
+    if (chunk.water) this.river.add(mesh, chunk.water);
     this.props.add(key, chunk);
     this.rough.add(key, readBumps(chunk.bumps, chunk.cx, chunk.cy));
   }
@@ -124,6 +117,7 @@ export class CityScene extends Daylight {
     const mesh = this.meshes.get(key);
     if (!mesh) return;
     mesh.geometry.dispose();
+    this.river.remove(mesh);
     this.scene.remove(mesh);
     this.meshes.delete(key);
     this.covered.delete(key);
@@ -134,14 +128,7 @@ export class CityScene extends Daylight {
   override update(camera: PerspectiveCamera, focus: GroundFocus, dt: number): void {
     super.update(camera, focus, dt);
     const { uniforms, effects, quality } = this;
-    uniforms.uGrounding.value = Number(effects.grounding);
-    uniforms.uAsphalt.value = Number(effects.asphalt && this.hasSurfaces);
-    uniforms.uSheen.value = Number(effects.sheen && quality.sheen);
-    uniforms.uShine.value = Number(effects.gloss && quality.sheen);
-    uniforms.uRim.value = Number(effects.rim);
-    uniforms.uHalos.value = Number(effects.halos);
-    uniforms.uSway.value = Number(effects.sway && quality.sway);
-    uniforms.uLamps.value = this.lamps;
+    refreshSceneUniforms(uniforms, this, quality, this.hasSurfaces);
     uniforms.uFogFar.value = this.fogFarM;
     uniforms.uEye.value.copy(camera.position);
     const hiddenM = this.fogFarM * BEYOND_FOG;
@@ -151,6 +138,24 @@ export class CityScene extends Daylight {
     this.signals.update(this.seconds);
     this.props.update(this.lamps > 0, camera.position, hiddenM, quality.propsM);
     this.trees.update(effects.covered ? this.covered.horizon : null);
+    this.river.update(this);
+  }
+
+  override mirrorWater(view: View, dt: number): void {
+    const { river, quality, effects, scene, isOddFrame } = this;
+    const isOn = quality.waterMirror && effects.waterMirror;
+    if (!isOn || !river.isNear(view.camera)) {
+      river.rest(!isOn);
+      return;
+    }
+    // Berlaku sampai `showChunks` di frame berikutnya.
+    for (const mesh of this.meshes.values()) {
+      mesh.visible &&= mesh.gapFrom(view.camera.position) < MIRRORED_M;
+      mesh.show(view.camera.position, 0, false);
+    }
+    this.trees.setFlat(true);
+    river.reflect(view, scene, isOddFrame, dt);
+    this.trees.setFlat(false);
   }
 
   /** Yang di balik kabut atau di balik gedung tidak digambar. */

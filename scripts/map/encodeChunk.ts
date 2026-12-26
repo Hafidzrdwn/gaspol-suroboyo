@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { BUMP_KINDS } from '../../src/sim/roughRoad';
-import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION } from '../../src/world/mapFormat';
+import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION, PROP_SCALE } from '../../src/world/mapFormat';
 import { SIGN_MOUNTS } from '../../src/world/signFormat';
 import type { ChunkDraft } from './chunkMeshes';
 
@@ -73,6 +73,16 @@ const packBumps = ({ bumps }: ChunkDraft) =>
     ]),
   );
 
+/** Arah dibawa ke -180 sampai 180 derajat supaya muat. */
+const packProps = (values: readonly number[]) =>
+  Int16Array.from(values, (value, i) => {
+    const field = i % PROP_SCALE.length;
+    const plain = field === 2 ? Math.atan2(Math.sin(value), Math.cos(value)) : value;
+    const packed = Math.round(plain * PROP_SCALE[field]!);
+    if (!(Math.abs(packed) <= INT16_MAX)) throw new Error(`Benda di ${value} m di luar jangkauan Int16`);
+    return packed;
+  });
+
 export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const writer = new BufferWriter();
   const meshes = [...draft.layers].map(([layer, mesh]) => ({
@@ -87,7 +97,7 @@ export function encodeChunk(draft: ChunkDraft): Uint8Array {
   const props = [...draft.props.values()].map(({ kind, form, values }) => ({
     kind,
     form,
-    instances: writer.add(Float32Array.from(values)),
+    instances: writer.add(packProps(values)),
   }));
   const { cx, cy } = draft;
   const decks = writer.add(packDecks(draft));

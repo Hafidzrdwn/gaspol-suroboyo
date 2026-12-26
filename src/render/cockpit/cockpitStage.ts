@@ -65,7 +65,7 @@ export class CockpitStage {
 
   /** Mengisi spion untuk frame berikutnya. */
   drawBehind({ renderer, camera, isHdr }: View, world: Daylight): void {
-    if (world.hasLiveMirrors) this.rear.draw(renderer, world.scene, camera, isHdr);
+    if (world.hasLiveMirrors) this.rear.draw(renderer, world, camera, isHdr);
     else this.rear.rest();
   }
 

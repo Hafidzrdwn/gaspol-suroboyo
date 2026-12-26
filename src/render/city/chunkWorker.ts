@@ -1,7 +1,8 @@
 import type { ChunkAnswer, ChunkRequest } from './chunkReader';
 import { type ReadyChunk, readyChunk } from './readyChunk';
 
-const buffersOf = ({ mesh, props }: ReadyChunk) => [
+const buffersOf = ({ mesh, water, props }: ReadyChunk) => [
+  ...(water ? [water.position.buffer, water.index.buffer] : []),
   ...new Set(
     [mesh.position, mesh.normal, mesh.detail, mesh.index, ...props.map(({ instances }) => instances)].map(
       ({ buffer }) => buffer,

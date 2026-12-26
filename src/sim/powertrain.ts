@@ -6,6 +6,7 @@ const DRIVELINE_EFFICIENCY = 0.88;
 const UPSHIFT_AT = 0.93;
 const DOWNSHIFT_AT = 0.42;
 const LAUNCH_RPM_AT = 0.45;
+const COUGH_POWER = 0.2;
 
 export function torqueAt(curve: VehicleSpec['torqueCurve'], rpm: number): number {
   const first = curve[0]!;
@@ -40,6 +41,10 @@ function overallRatio(spec: VehicleSpec, s: VehicleState, throttle: number, whee
   return clamp(targetRpm / Math.max(wheelRpm, 1), d.ratioHigh * d.final, d.ratioLow * d.final);
 }
 
+/** Mesin basah batuk-batuk, makin jarang saat mulai kering. */
+const isCoughing = ({ wetS }: VehicleState) =>
+  wetS > 0 && Math.sin(wetS * 7.3) + Math.sin(wetS * 4.1) > 1.2 - wetS / 20;
+
 export const isRunning = ({ energy, condition }: VehicleState) => energy > 0 && condition.engine > 0;
 
 export function driveForce(
@@ -55,7 +60,7 @@ export function driveForce(
   const launchRpm = spec.idleRpm + input.throttle * (spec.redlineRpm * LAUNCH_RPM_AT - spec.idleRpm);
   s.rpm = running ? clamp(Math.max(wheelRpm * ratio, launchRpm), spec.idleRpm, spec.redlineRpm) : 0;
   if (!running || s.shiftTimer > 0) return 0;
-  const power = 0.4 + 0.6 * s.condition.engine;
+  const power = (0.4 + 0.6 * s.condition.engine) * (isCoughing(s) ? COUGH_POWER : 1);
   const limited = wheelRpm * ratio >= spec.redlineRpm;
   const push = limited ? 0 : torqueAt(spec.torqueCurve, s.rpm) * input.throttle * power;
   const drag = s.speed > 1 ? spec.engineBrakeNm * (1 - input.throttle) * (s.rpm / spec.redlineRpm) : 0;

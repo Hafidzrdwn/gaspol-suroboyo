@@ -1,6 +1,8 @@
 import type { Area } from './areas';
+import { type AreaBuild, assembleArea } from './assembleArea';
 import type { OsmData, OsmElement } from './osm';
 import { project } from './project';
+import { StreetNames } from './streetNames';
 
 type Metres = readonly [x: number, y: number];
 
@@ -75,3 +77,17 @@ export const FIXTURE: OsmData = {
     box(20, [-180, -120], 360, 30, { natural: 'water' }),
   ],
 };
+
+export const buildFixture = (): AreaBuild =>
+  assembleArea({
+    area: FIXTURE_AREA,
+    neighbors: {},
+    data: FIXTURE,
+    signalData: null,
+    shopData: null,
+    names: new StreetNames(),
+    landmarks: [],
+    across: [],
+    places: [],
+    start: { road: 'Jalan Timur', ...toLatLon(NODES[2]!) },
+  });

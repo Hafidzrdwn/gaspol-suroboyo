@@ -26,7 +26,21 @@ export class Stance {
   private nose = 0;
   private roll = 0;
 
-  update({ x, y, yaw, lean }: VehicleMotion, spec: VehicleSpec, groundAt: GroundAt, dt: number): void {
+  update(motion: VehicleMotion, spec: VehicleSpec, groundAt: GroundAt, dt: number): void {
+    // Saat jatuh, tinggi dan miringnya sudah dihitung sim.
+    if (motion.drop !== 0) this.letGo(dt);
+    else this.follow(motion, spec, groundAt, dt);
+  }
+
+  private letGo(dt: number): void {
+    this.wheels.fill(0);
+    this.lift = lag(this.lift, 0, dt, DROP_S);
+    this.nose = lag(this.nose, 0, dt, DROP_S);
+    this.roll = lag(this.roll, 0, dt, DROP_S);
+    this.height = lag(this.height, 0, dt, EYE_S);
+  }
+
+  private follow({ x, y, yaw, lean }: VehicleMotion, spec: VehicleSpec, groundAt: GroundAt, dt: number) {
     const { wheels } = this;
     const ahead = spec.wheelbaseM / 2;
     const side = spec.cls === 'car' ? spec.hull[0]![1] * TRACK_SHARE : 0;

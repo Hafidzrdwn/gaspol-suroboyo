@@ -13,6 +13,8 @@ export interface VehicleMotion {
   nose: number;
   /** Badan amblas sejauh ini sementara rodanya tetap di permukaan. */
   dip: number;
+  /** Tinggi kendaraan terhadap aspal saat jatuh ke sungai. Tepat 0 selama di jalan. */
+  drop: number;
 }
 
 /** Titik di tanah dan arah hadapnya, cukup untuk memusatkan bayangan. */

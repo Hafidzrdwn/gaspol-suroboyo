@@ -25,6 +25,8 @@ export interface Quality {
   skyMirror: boolean;
   /** Spion yang menggambar jalan di belakang. */
   mirrors: boolean;
+  /** Kalimas memantulkan tanggul, jembatan, dan pohon sungguhan, bukan hanya langit. */
+  waterMirror: boolean;
   /** Pendar layar penuh dan berkas cahaya. Di HP tidak pernah dipakai. */
   bloom: boolean;
   /** Kedalaman kota digambar lebih dulu. Percuma dengan shader murah, dan GPU HP sudah melakukannya sendiri. */
@@ -49,6 +51,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: false,
     skyMirror: false,
     mirrors: false,
+    waterMirror: false,
     bloom: false,
     depthFirst: false,
     sway: false,
@@ -68,6 +71,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: true,
     skyMirror: true,
     mirrors: false,
+    waterMirror: false,
     bloom: false,
     depthFirst: true,
     sway: true,
@@ -87,6 +91,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: true,
     skyMirror: true,
     mirrors: true,
+    waterMirror: true,
     bloom: false,
     depthFirst: true,
     sway: true,
@@ -106,6 +111,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     sheen: true,
     skyMirror: true,
     mirrors: true,
+    waterMirror: true,
     bloom: true,
     depthFirst: true,
     sway: true,
@@ -131,6 +137,8 @@ export const allEffects = () => ({
   softShadow: true,
   skyMirror: true,
   mirrors: true,
+  waterMirror: true,
+  caustics: true,
   halos: true,
   bloom: true,
   particles: true,

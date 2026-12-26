@@ -9,6 +9,7 @@ export interface Road {
   lanes: number;
   /** Satu arah selalu berjalan searah urutan titik. */
   oneway: boolean;
+  bridge: boolean;
   /** Simpul di ujung awal dan akhir. Nomor yang sama berarti persimpangan yang sama. */
   from: number;
   to: number;
@@ -41,6 +42,9 @@ interface Piece {
 
 /** Yang tergambar di satu titik tanah. */
 export type Zone = 'road' | 'walk' | 'yard';
+
+/** Menyaring jalan dan titik terdekat di sumbunya. */
+type Accept = (road: Road, x: number, y: number) => boolean;
 
 const CELL_M = 32;
 const MAX_RINGS = 64;
@@ -80,13 +84,13 @@ export class RoadIndex {
     for (const piece of roads.flatMap(piecesOf)) this.insert(piece);
   }
 
-  /** `null` hanya kalau peta tidak punya jalan di sekitar titik itu. */
-  nearest(x: number, y: number): RoadHit | null {
+  /** `null` hanya kalau peta tidak punya jalan yang diterima di sekitar titik itu. */
+  nearest(x: number, y: number, accept?: Accept): RoadHit | null {
     if (!this.hit) return null;
     this.hit.clearance = Number.POSITIVE_INFINITY;
     const [cx, cy] = [cellOf(x), cellOf(y)];
     for (let ring = 0; ring <= MAX_RINGS; ring++) {
-      this.scanRing(cx, cy, ring, x, y);
+      this.scanRing(cx, cy, ring, (piece) => this.consider(piece, x, y, accept));
       // Jalan di luar cincin ini pasti lebih jauh dari yang sudah ketemu.
       if (this.hit.clearance < ring * CELL_M - MAX_HALF_WIDTH_M) return this.hit;
     }
@@ -125,23 +129,23 @@ export class RoadIndex {
     }
   }
 
-  private scanRing(cx: number, cy: number, ring: number, x: number, y: number): void {
+  private scanRing(cx: number, cy: number, ring: number, visit: (piece: Piece) => void): void {
     for (let i = -ring; i <= ring; i++) {
       const step = Math.abs(i) === ring ? 1 : 2 * ring;
       for (let j = -ring; j <= ring; j += step) {
-        const cell = this.cells.get(key(cx + i, cy + j));
-        if (cell) for (const piece of cell) this.consider(piece, x, y);
+        this.cells.get(key(cx + i, cy + j))?.forEach(visit);
       }
     }
   }
 
-  private consider({ road, ax, ay, dx, dy, length, start }: Piece, x: number, y: number): void {
+  private consider(piece: Piece, x: number, y: number, accept?: Accept): void {
+    const { road, ax, ay, dx, dy, length, start } = piece;
     const hit = this.hit!;
     const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (length * length)));
     const [px, py] = [ax + dx * t, ay + dy * t];
     const distance = Math.hypot(x - px, y - py);
     const clearance = distance - road.width / 2;
-    if (clearance >= hit.clearance) return;
+    if (clearance >= hit.clearance || (accept && !accept(road, px, py))) return;
     hit.road = road;
     hit.distance = distance;
     hit.clearance = clearance;

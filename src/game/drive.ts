@@ -1,3 +1,4 @@
+import { muffleSound } from '../audio/soundBus';
 import { createDriverInput, type DriverInput } from '../input/driverInput';
 import type { CameraMode } from '../render/camera/cameraModes';
 import { createView, type View } from '../render/renderer';
@@ -6,17 +7,17 @@ import type { StageFrame } from '../render/stageFrame';
 import { VehicleStage } from '../render/vehicleStage';
 import { disposeTree } from '../render/vehicles/rig';
 import { warmUp } from '../render/warmUp';
-import { downShare } from '../sim/fall';
 import type { VehicleSpec } from '../sim/types';
+import type { Pose } from '../world/roadPose';
 import { CityTour } from './cityTour';
 import { DriveFeedback } from './driveFeedback';
-import { DriveSession, type DriveWorld, type Pose } from './driveSession';
-import { firstFrame } from './firstFrame';
+import { DriveSession, type DriveWorld } from './driveSession';
+import { firstFrame, refreshFrame } from './firstFrame';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
 import { QualitySwitch } from './qualitySwitch';
 import { settings } from './saveGame';
-import { publishTelemetry, readInstruments } from './telemetry';
+import { publishTelemetry } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
 
 /** `title` memutar kamera layar judul, `pause` menahan sim tapi dunia tetap digambar. */
@@ -130,9 +131,9 @@ export class Drive implements LoopHooks {
 
   step(): void {
     if (this.phase !== 'drive' || !this.isReady) return;
-    const wasDown = this.session.isDown;
+    const { moves } = this.session;
     this.session.step(this.input.control);
-    if (wasDown && !this.session.isDown) this.stage.snap(this.session.visual);
+    if (this.session.moves !== moves) this.stage.snap(this.session.visual);
     this.input.shiftUsed();
     this.feedback.feel(this.session);
     this.steps++;
@@ -149,12 +150,10 @@ export class Drive implements LoopHooks {
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
     session.world.visit?.(x, y, session.seconds);
-    frame.ground = frame.groundAt(x, y);
-    frame.surface = session.surface;
-    frame.condition = session.state.condition;
-    frame.down = downShare(session.state);
-    readInstruments(session, frame.reading);
-    publishTelemetry(session, frame.reading, stage.mode, frameSeconds);
+    refreshFrame(frame, session);
+    const { isUnderwater } = this.scene;
+    publishTelemetry(session, frame.reading, { mode: stage.mode, isUnderwater }, frameSeconds);
+    muffleSound(isUnderwater);
     if (isRunning) {
       this.onTick(frameSeconds);
       this.feedback.play(session, this.input, frame.ground);

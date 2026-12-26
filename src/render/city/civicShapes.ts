@@ -5,7 +5,6 @@ import { painted } from './propShapes';
 const PIECE_M = 1.6;
 const DARK_STONE = '#3d3f42';
 const GREY_WALL = '#a9a79f';
-const TEAL = '#2b9d9a';
 const HEDGE = { low: '#2f5a2a', high: '#6f9a3f' } as const;
 
 /** Bilah tipis tanpa sisi samping, terlihat dari dua arah. */
@@ -67,9 +66,3 @@ export function yardWall(form: number): BufferGeometry[] {
     painted(block([PIECE_M, 0.62, 0.42], [0, 0.92, -0.26], '#fff'), HEDGE.low, HEDGE.high),
   ];
 }
-
-/** Pagar tepi Kalimas: tiang beton hijau toska dengan tiga pipa putih. */
-export const riverRail = () => [
-  block([0.13, 1.25, 0.13], [-PIECE_M / 2, 0.42, 0], TEAL),
-  ...[0.32, 0.62, 0.92].map((y) => post([-PIECE_M / 2, y, 0], [PIECE_M / 2, y, 0], 0.03, 0.03, WHITE, 5)),
-];

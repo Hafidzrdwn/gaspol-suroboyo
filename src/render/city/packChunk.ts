@@ -125,7 +125,9 @@ function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {
 /** `sites` hanya yang berdiri di chunk ini. */
 export function packChunk(chunk: DecodedChunk, sites: readonly Site[]): PackedChunk {
   const { far, near } = ornamentsOf(chunk, sites);
-  const meshes: PackMesh[] = [...chunk.meshes, ...far, ...near];
+  // Air sungai punya bahan sendiri.
+  const land = chunk.meshes.filter(({ layer }) => layer !== 'water');
+  const meshes: PackMesh[] = [...land, ...far, ...near];
   const vertices = meshes.reduce((sum, { tint }) => sum + tint.length, 0);
   const indices = indexCount(meshes);
   const out: PackedChunk = {

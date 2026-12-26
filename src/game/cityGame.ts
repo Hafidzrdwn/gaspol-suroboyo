@@ -1,10 +1,10 @@
 import type { PlaceKind } from '../sim/services';
 import { fromSite, SITE_SETBACK_M, type Site } from '../world/placeSites';
+import { type Pose, poseOnRoad } from '../world/roadPose';
 import { SITE_LAYOUTS } from '../world/siteLayout';
 import { applySettings } from './applySettings';
-import { type City, poseOnRoad } from './city';
+import type { City } from './city';
 import { Drive } from './drive';
-import type { Pose } from './driveSession';
 import { Guide } from './guide';
 import { Hints } from './hints';
 import { watchBorder } from './mapBorder';

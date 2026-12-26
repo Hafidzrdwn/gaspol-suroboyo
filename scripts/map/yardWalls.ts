@@ -1,12 +1,10 @@
 import { walkwayM } from '../../src/world/roadTraits';
-import type { Wall } from './colliders';
 import { type District, districtOf } from './districts';
-import { distance, hash01, lerpPoint } from './geometry';
+import { distance, hash01 } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
 import { kerbSpot } from './kerbside';
 import type { Point } from './project';
 import type { PropPlacer } from './propPlacer';
-import { beside } from './roadLine';
 import type { RoadEdge } from './roads';
 
 export const YARD_PIECE_M = 1.6;
@@ -20,8 +18,6 @@ const FORMS: Partial<Record<District, readonly number[]>> = {
 const YARD = { behindM: 0.22, wallM: 2.4, lotPieces: 14, gatePieces: 3, clearOfEndM: 5 } as const;
 /** Pelataran Balai Kota terbuka ke jalan, tanpa pagar. */
 const PLAZA = { at: [520, -188], radiusM: 42 } as const;
-const RAIL = { form: 2, pieceM: 1.6, insetM: 0.55, nearRoadM: 9 } as const;
-const RAILED = new Set(['Jalan Pemuda', 'Jalan Yos Sudarso', 'Jalan Plaza Boulevard']);
 
 /** Pagar halaman di belakang trotoar, terputus di gerbang tiap persil. `isWalled` tempat yang sudah bertembok sendiri. */
 export function addYardWalls(
@@ -46,19 +42,4 @@ export function addYardWalls(
       const form = forms[Math.floor(hash01(edge.wayId + edge.from + side * 7, 300 + lot) * forms.length)]!;
       placer.stand('yardWall', form, p, heading);
     }
-}
-
-/** Pagar pipa putih bertiang hijau toska di sepanjang tepi Kalimas yang dilewati jalan. */
-export function addShoreRails(shores: readonly Wall[], roads: RoadIndex, placer: PropPlacer): void {
-  for (const [a, b] of shores) {
-    const length = distance(a, b);
-    const heading = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    for (let along = RAIL.pieceM / 2; along < length; along += RAIL.pieceM) {
-      const at = lerpPoint(a, b, along / length);
-      if (!roads.nearest(at, RAIL.nearRoadM + 6, ({ name }) => RAILED.has(name))) continue;
-      const spots = [1, -1].map((side): Point => beside({ at, heading }, 0, side * RAIL.insetM));
-      const p = spots.find((spot) => placer.canStand(spot, 0.4, 0.4));
-      if (p) placer.stand('fence', RAIL.form, p, heading);
-    }
-  }
 }

@@ -1,3 +1,4 @@
+import { WATER_LEVEL_M } from '../../src/sim/basin';
 import { YARD_HEIGHT_M } from '../../src/world/roadTraits';
 
 export const TINT = {
@@ -32,7 +33,7 @@ export const TINT = {
 export const LEVEL_M = {
   ground: YARD_HEIGHT_M,
   park: -0.06,
-  water: -0.04,
+  water: WATER_LEVEL_M,
   sidewalk: -0.02,
   road: 0,
   redBox: 0.01,

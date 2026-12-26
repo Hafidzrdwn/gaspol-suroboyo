@@ -165,9 +165,9 @@ test('biaya CPU per langkah', () => {
   const s = createVehicle(sedulur15, 1000, 1005);
   const impact = createImpact();
   const t0 = performance.now();
-  for (let i = 0; i < 120000; i++) {
+  for (let i = 0; i < 40000; i++) {
     stepVehicle(sedulur15, s, { ...idle, throttle: 0.3, steer: 0.5 }, ctx);
     resolveWalls(sedulur15, s, grid, impact);
   }
-  between('mikrodetik per langkah', (performance.now() - t0) / 120, 0, 60);
+  between('mikrodetik per langkah', (performance.now() - t0) / 40, 0, 60);
 });

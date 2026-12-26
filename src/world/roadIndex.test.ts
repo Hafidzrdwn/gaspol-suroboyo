@@ -7,6 +7,7 @@ const road = (name: string, width: number, points: number[]): Road => ({
   width,
   lanes: 2,
   oneway: false,
+  bridge: false,
   from: 0,
   to: 1,
   points,

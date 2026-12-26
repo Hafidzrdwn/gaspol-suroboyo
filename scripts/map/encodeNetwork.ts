@@ -1,8 +1,11 @@
 import { type ColliderHeader, type GraphHeader, MAP_FORMAT_VERSION } from '../../src/world/mapFormat';
 import type { Wall } from './colliders';
 import { BufferWriter } from './encodeChunk';
+import type { Point } from './project';
+import type { Deck } from './river';
 import type { RoadGraph } from './roads';
 import type { PlacedSignal } from './signals';
+import type { FlatArea } from './water';
 
 export function encodeGraph(graph: RoadGraph, signals: readonly PlacedSignal[]): Uint8Array {
   const writer = new BufferWriter();
@@ -38,16 +41,23 @@ export function encodeGraph(graph: RoadGraph, signals: readonly PlacedSignal[]):
   return writer.encode(header);
 }
 
-export function encodeColliders(
-  walls: readonly Wall[],
-  seams: ReadonlyMap<string, readonly Wall[]>,
-): Uint8Array {
+export interface Barriers {
+  walls: readonly Wall[];
+  seams: ReadonlyMap<string, readonly Wall[]>;
+  water: readonly FlatArea[];
+  decks: readonly Deck[];
+}
+
+export function encodeColliders({ walls, seams, water, decks }: Barriers): Uint8Array {
   const writer = new BufferWriter();
   const pack = (list: readonly Wall[]) => writer.add(Float32Array.from(list.flat(2)));
+  const packRing = (ring: readonly Point[]) => writer.add(Float32Array.from(ring.flat()));
   const header: ColliderHeader = {
     version: MAP_FORMAT_VERSION,
     walls: pack(walls),
     seams: [...seams].map(([neighbor, list]) => ({ neighbor, walls: pack(list) })),
+    river: water.flatMap(({ rings }) => rings.map(packRing)),
+    decks: decks.map(({ area }) => packRing(area.rings[0]!)),
   };
   return writer.encode(header);
 }

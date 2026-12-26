@@ -1,0 +1,50 @@
+.water,
+.cover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Kabur dan kehijauan seperti air Kalimas dari dalam. */
+.water {
+  background: radial-gradient(ellipse at 50% 20%, rgb(118 126 74 / 22%), rgb(34 39 20 / 62%));
+  backdrop-filter: blur(5px);
+  visibility: hidden;
+  transition:
+    opacity 160ms linear,
+    visibility 0s 160ms;
+}
+
+.water[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 80ms linear;
+}
+
+.cover {
+  display: grid;
+  place-content: center;
+  background: var(--ink);
+  color: var(--sign-text);
+  text-align: center;
+  transition: opacity 450ms ease-out;
+}
+
+.cover[data-shown="true"] {
+  opacity: 1;
+  transition: opacity 700ms ease-in;
+}
+
+.words {
+  padding: 0 var(--space-5);
+  font: var(--text-body);
+}
+
+.words p {
+  margin: 0;
+}
+
+.words .title {
+  margin-bottom: var(--space-2);
+  font: var(--text-screen-title);
+}

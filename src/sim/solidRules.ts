@@ -28,19 +28,26 @@ export type SolidKind =
   | 'parkedBike'
   | 'tomb'
   | 'flowerStall'
-  | 'flowerBoard';
+  | 'flowerBoard'
+  | 'railing'
+  | 'parapet';
 
 /** Rebah di tempat, terpental dan berguling, atau pecah berkeping-keping. */
 export type Breakage = 'topple' | 'tumble' | 'shatter';
 
 interface SolidRule {
+  /** Jari-jari benda bulat, atau setengah tebal benda memanjang. */
   radiusM: number;
+  /** Setengah panjang benda memanjang seperti pagar, searah hadapnya. Yang berjajar tidak bercelah. */
+  halfM?: number;
   /** Momentum kendaraan (kg m/s) yang merobohkannya. */
   toppleNs: number;
   /** Bawaannya `topple`: rebah di tempat. */
   breaks?: Breakage;
   /** Tiang kurus yang bengkok dulu sebelum roboh. */
   bends?: true;
+  /** Bagian ambang yang benar-benar mengurangi laju. Bawaannya seluruhnya. */
+  absorbs?: number;
   /** Bagian kecepatan kendaraan yang ikut terbawa benda ini. */
   carry?: number;
   /** Sisi rebahnya: ke depan atau belakang, atau ke samping seperti motor. Tanpa ini searah tabrakan. */
@@ -82,6 +89,29 @@ export const SOLID_RULES: Record<SolidKind, SolidRule> = {
   /** Ember dan rak kecil berisi bunga, jadi motor pun menghamburkannya. */
   flowerStall: { radiusM: 0.7, toppleNs: 1100, breaks: 'shatter' },
   flowerBoard: { radiusM: 0.5, toppleNs: 500, tips: 'ahead' },
+  /**
+   * Pagar besi jembatan. Mobil 1,1 ton menembusnya kalau kecepatan tegak lurusnya di atas 33 km/jam,
+   * jadi pada 90 km/jam cukup serong 22 derajat. Motor tidak pernah.
+   */
+  railing: {
+    radiusM: 0.09,
+    halfM: 0.8,
+    toppleNs: 10_300,
+    absorbs: 0.4,
+    breaks: 'tumble',
+    carry: 0.5,
+    tips: 'side',
+  },
+  /** Tembok jembatan dan bibir tanggul, mulai 36 km/jam tegak lurus. */
+  parapet: {
+    radiusM: 0.16,
+    halfM: 0.8,
+    toppleNs: 11_200,
+    absorbs: 0.45,
+    breaks: 'tumble',
+    carry: 0.42,
+    tips: 'side',
+  },
 };
 export const isSolidKind = (kind: string): kind is SolidKind => kind in SOLID_RULES;
 export const breakageOf = (kind: SolidKind): Breakage => SOLID_RULES[kind].breaks ?? 'topple';

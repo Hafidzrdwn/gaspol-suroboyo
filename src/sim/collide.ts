@@ -120,3 +120,33 @@ export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: numb
   impact.side = impactSideOf(-(nx * cos + ny * sin));
   return true;
 }
+
+/** Kecepatan mendekat ke arah berlawanan `n`, 0 kalau sedang menjauh. */
+export const approachSpeed = (s: VehicleState, nx: number, ny: number) => {
+  const [cos, sin] = [Math.cos(s.yaw), Math.sin(s.yaw)];
+  return Math.max(0, -(s.speed * (cos * nx + sin * ny) + s.slip * (cos * ny - sin * nx)));
+};
+
+/** Laju yang hilang, dan kerasnya benturan di badan kendaraan, dalam m/s. */
+interface Blow {
+  lost: number;
+  felt: number;
+}
+
+/** Kendaraan terus melaju, tapi kehilangan tenaga yang dipakai merobohkan. Benar kalau ini tumbukan terkeras. */
+export function slowDown(
+  s: VehicleState,
+  nx: number,
+  ny: number,
+  { lost, felt }: Blow,
+  impact: Impact,
+): boolean {
+  const [cos, sin] = [Math.cos(s.yaw), Math.sin(s.yaw)];
+  const ahead = nx * cos + ny * sin;
+  s.speed += lost * ahead;
+  s.slip += lost * (ny * cos - nx * sin);
+  if (felt <= impact.speed) return false;
+  impact.speed = felt;
+  impact.side = impactSideOf(-ahead);
+  return true;
+}

@@ -1,5 +1,6 @@
-import { bounceOff, cellKey, type Impact, impactSideOf, markContact } from './collide';
+import { approachSpeed, bounceOff, cellKey, type Impact, markContact, slowDown } from './collide';
 import { createPlace, isDown, type Knock, lyingSize, placeAlong, type Spot, startKnock } from './knock';
+import { clamp } from './math';
 import { breakageOf, SOLID_RULES, type SolidKind } from './solidRules';
 import type { VehicleSpec, VehicleState } from './types';
 
@@ -31,6 +32,9 @@ const MOST_BENT_RAD = 0.42;
 const KICK_SHARE = 0.1;
 /** Benda yang hanya tersenggol pelan tidak berserakan dan tidak berbunyi. */
 const HEARD_FROM_MS = 1;
+/** Setelah satu ruas pagar jebol, ruas di sebelahnya sebentar kehilangan penahannya. */
+const BREACH = { seconds: 0.9, holdShare: 0.15 } as const;
+
 /** Benda padat di pinggir jalan. Diisi per chunk, karena ikut dimuat dan dilepas bersamanya. */
 export class SolidGrid {
   private readonly cells = new Map<number, Solid[]>();
@@ -40,6 +44,7 @@ export class SolidGrid {
   private changed: Solid[] = [];
   private fresh: Solid[] = [];
   private readonly place = createPlace();
+  private breachS = 0;
   /** Tinggi tanah di satu titik, supaya benda tidak mendarat melayang atau terbenam. */
   groundAt: (x: number, y: number) => number = () => 0;
   /** Bagian jalur (0 sampai 1) sebelum terhalang dinding. */
@@ -83,6 +88,7 @@ export class SolidGrid {
 
   /** Memajukan benda yang roboh. Yang sudah jauh dari pemain berdiri lagi. */
   advance(dt: number, x: number, y: number): void {
+    this.breachS = Math.max(0, this.breachS - dt);
     for (const solid of this.knocked) {
       if (solid.knock) solid.knock.ageS += dt;
       if (Math.hypot(solid.x - x, solid.y - y) < RESTORE_BEYOND_M) continue;
@@ -107,18 +113,29 @@ export class SolidGrid {
   }
 
   private touch(spec: VehicleSpec, s: VehicleState, solid: Solid, impact: Impact): void {
-    const { radiusM, toppleNs } = SOLID_RULES[solid.kind];
+    const { radiusM, halfM = 0, toppleNs, absorbs = 1 } = SOLID_RULES[solid.kind];
+    const isLoose = halfM > 0 && this.breachS > 0;
+    const holdNs = isLoose ? toppleNs * BREACH.holdShare : toppleNs;
     for (const [forward, hullM] of spec.hull) {
-      const dx = s.x + Math.cos(s.yaw) * forward - solid.x;
-      const dy = s.y + Math.sin(s.yaw) * forward - solid.y;
+      let dx = s.x + Math.cos(s.yaw) * forward - solid.x;
+      let dy = s.y + Math.sin(s.yaw) * forward - solid.y;
       const reach = hullM + radiusM * solid.scale;
+      if (halfM > 0) {
+        if (dx * dx + dy * dy > (reach + halfM) ** 2) continue;
+        const [ux, uy] = [Math.cos(solid.yaw), Math.sin(solid.yaw)];
+        const along = clamp(dx * ux + dy * uy, -halfM, halfM);
+        dx -= ux * along;
+        dy -= uy * along;
+      }
       const distance = Math.hypot(dx, dy);
       if (distance >= reach || distance < 1e-6) continue;
       const [nx, ny] = [dx / distance, dy / distance];
       const into = approachSpeed(s, nx, ny);
-      if (into * spec.massKg > toppleNs) {
+      if (into * spec.massKg > holdNs) {
         this.launch(solid, solid, Math.atan2(-ny, -nx), into);
-        if (slowDown(s, nx, ny, toppleNs / spec.massKg, impact))
+        if (halfM > 0) this.breachS = BREACH.seconds;
+        const lost = holdNs / spec.massKg;
+        if (slowDown(s, nx, ny, { lost: lost * absorbs, felt: lost }, impact))
           markContact(s, forward, hullM, nx, ny, impact);
         return;
       }
@@ -127,11 +144,11 @@ export class SolidGrid {
     }
   }
 
-  /** Yang tergeletak terpental atau terseret lagi. Yang sudah pecah tinggal kepingan. */
+  /** Yang tergeletak terpental atau terseret lagi. Kepingan dan ruas pagar yang rebah bisa dilindas. */
   private kick(spec: VehicleSpec, s: VehicleState, solid: Solid, impact: Impact): void {
     const { kind } = solid;
     const knock = solid.knock!;
-    if (breakageOf(kind) === 'shatter' || !isDown(kind, knock)) return;
+    if (breakageOf(kind) === 'shatter' || SOLID_RULES[kind].halfM || !isDown(kind, knock)) return;
     const from = placeAlong(this.place, kind, knock);
     const { x, y, turn } = from;
     const { aheadM, radiusM } = lyingSize(solid);
@@ -146,7 +163,8 @@ export class SolidGrid {
       const into = approachSpeed(s, nx, ny);
       if (into === 0) continue;
       this.launch(solid, from, Math.atan2(-ny, -nx), into);
-      slowDown(s, nx, ny, Math.min((KICK_SHARE * SOLID_RULES[kind].toppleNs) / spec.massKg, into), impact);
+      const lost = Math.min((KICK_SHARE * SOLID_RULES[kind].toppleNs) / spec.massKg, into);
+      slowDown(s, nx, ny, { lost, felt: lost }, impact);
       return;
     }
   }
@@ -166,22 +184,4 @@ export class SolidGrid {
     this.knocked.add(solid);
     this.changed.push(solid);
   }
-}
-
-/** Kecepatan mendekat ke arah berlawanan `n`, 0 kalau sedang menjauh. */
-const approachSpeed = (s: VehicleState, nx: number, ny: number) => {
-  const [cos, sin] = [Math.cos(s.yaw), Math.sin(s.yaw)];
-  return Math.max(0, -(s.speed * (cos * nx + sin * ny) + s.slip * (cos * ny - sin * nx)));
-};
-
-/** Kendaraan terus melaju, tapi kehilangan tenaga yang dipakai merobohkan. Benar kalau ini tumbukan terkeras. */
-function slowDown(s: VehicleState, nx: number, ny: number, lost: number, impact: Impact): boolean {
-  const [cos, sin] = [Math.cos(s.yaw), Math.sin(s.yaw)];
-  const ahead = nx * cos + ny * sin;
-  s.speed += lost * ahead;
-  s.slip += lost * (ny * cos - nx * sin);
-  if (lost <= impact.speed) return false;
-  impact.speed = lost;
-  impact.side = impactSideOf(-ahead);
-  return true;
 }

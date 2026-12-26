@@ -6,6 +6,7 @@ import type { FallenPart } from '../vehicles/looseParts';
 import { CrashEffects, type CrashFrame } from './crashEffects';
 import { Particles, type Puff } from './particles';
 import { type MarkLook, TyreMarks } from './tyreMarks';
+import { WaterEffects, type WaterFrame } from './waterEffects';
 
 const DUST: Puff = {
   color: new Color('#b59a76'),
@@ -55,7 +56,7 @@ const MARKS: Record<Surface, Omit<MarkLook, 'halfWidthM'>> = {
 };
 const TREAD_HALF_M: Record<VehicleClass, number> = { bike: 0.045, car: 0.085 };
 
-export interface EffectFrame extends CrashFrame {
+export interface EffectFrame extends CrashFrame, WaterFrame {
   surface: Surface;
   control: ControlInput;
   condition: Condition;
@@ -79,6 +80,7 @@ export class VehicleEffects {
   private readonly particles = new Particles();
   private readonly crash: CrashEffects;
   private readonly marks = new TyreMarks();
+  private readonly water: WaterEffects;
   private readonly at = new Vector3();
   private readonly velocity = new Vector3();
   private owed = 0;
@@ -86,15 +88,33 @@ export class VehicleEffects {
 
   constructor(scene: Scene) {
     this.crash = new CrashEffects(scene, this.particles);
+    this.water = new WaterEffects(scene);
     scene.add(this.marks.mesh, this.particles.mesh);
   }
 
   setLimit(particles: number, debris: number): void {
     this.particles.limit = particles;
     this.crash.debris.limit = debris;
+    this.water.setLimit(particles);
   }
 
   update(frame: EffectFrame, { cls, paint, fallen }: EffectSource, light: number, dt: number): void {
+    if (frame.motion.drop < 0) this.marks.lift();
+    else this.trackRoad(frame, cls, light, dt);
+    this.crash.update(frame, fallen, paint, light, dt);
+    this.water.update(frame, light, dt);
+    this.particles.update(dt);
+  }
+
+  dispose(): void {
+    this.particles.dispose();
+    this.marks.dispose();
+    this.crash.dispose();
+    this.water.dispose();
+  }
+
+  /** Debu, asap, dan jejak selama rodanya masih di tanah. */
+  private trackRoad(frame: EffectFrame, cls: VehicleClass, light: number, dt: number): void {
     const { motion, surface, control } = frame;
     const speed = Math.abs(motion.speed);
     const isSliding = Math.abs(motion.slip) > SLIDE_FROM_MS || (control.handbrake && speed > DUST_FROM_MS);
@@ -107,14 +127,6 @@ export class VehicleEffects {
     const isLocked = control.brake > LOCKED_BRAKE && motion.speed > LOCKED_FROM_MS;
     if (frame.down === 0 && (isSliding || isDusty || isLocked)) this.mark(frame, cls);
     else this.marks.lift();
-    this.crash.update(frame, fallen, paint, light, dt);
-    this.particles.update(dt);
-  }
-
-  dispose(): void {
-    this.particles.dispose();
-    this.marks.dispose();
-    this.crash.dispose();
   }
 
   private trail(puff: Puff, { x, y, yaw, speed }: VehicleMotion, cls: VehicleClass, light: number): void {

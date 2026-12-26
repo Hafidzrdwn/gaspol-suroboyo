@@ -1,6 +1,8 @@
 import { MathUtils, type Object3D, Quaternion, Vector3 } from 'three';
 import type { ImpactSide, SegmentGrid } from '../../sim/collide';
+import type { FlightSpot } from '../../sim/flungRider';
 import { clearShare } from '../../sim/raycast';
+import { toScene } from '../coords';
 import type { VehicleMotion } from '../motion';
 import type { Rider } from './rider';
 import type { VehicleModel } from './vehicleModel';
@@ -16,6 +18,9 @@ const HARD_THROW = { far: 1.35, arcM: 1.1 } as const;
 const TURN_RAD = 1.5 * Math.PI;
 const LYING_M = 0.35;
 const TUMBLE_M = 0.62;
+/** Pengendara yang terlempar bersalto sekali, dan motornya rebah selama bagian ini dari terbangnya. */
+const SALTO_RAD = 2 * Math.PI;
+const FLUNG_TILT_BY = 0.5;
 const RISE_S = 0.6;
 const RISE_FROM_RAD = 0.5;
 const RISE_FROM_M = 0.55;
@@ -24,6 +29,8 @@ const UP = new Vector3(0, 1, 0);
 
 /** Ruang yang dibutuhkan motor dan pengendara saat rebah ke samping. */
 const FALL_ROOM_M = 2.4;
+/** Yang tertabrak sejauh ini di kiri pasti ada di sisi kiri, misalnya pagar jembatan. */
+const LEFT_HIT_M = 0.04;
 
 export interface Fall {
   /** 1 kalau rebah ke kanan. */
@@ -33,8 +40,9 @@ export interface Fall {
   isFlung: boolean;
 }
 
-/** Rebah ke kiri, kecuali ada dinding di sana. */
-export function fallSideOf({ x, y, yaw }: VehicleMotion, grid: SegmentGrid): Fall['side'] {
+/** Rebah ke kiri, kecuali ada dinding atau yang baru saja ditabrak di sana. */
+export function fallSideOf({ x, y, yaw }: VehicleMotion, grid: SegmentGrid, hitLeftM: number): Fall['side'] {
+  if (hitLeftM > LEFT_HIT_M) return 1;
   const [left, up] = [x - Math.sin(yaw) * FALL_ROOM_M, y + Math.cos(yaw) * FALL_ROOM_M];
   return clearShare(grid, x, y, left, up) === 1 ? -1 : 1;
 }
@@ -56,6 +64,7 @@ export class FallPose {
   private isFlung = false;
   private side = 1;
   private down = 0;
+  private flung: FlightSpot | null = null;
   private rising = 0;
 
   constructor({ root, body }: VehicleModel, rider: Rider) {
@@ -69,22 +78,25 @@ export class FallPose {
     this.isFlung = isFlung;
     this.side = side;
     // Dinding di depan membuat pengendara terlempar ke samping, bukan menembusnya.
-    if (hitSide === 'flank') this.way.copy(FORWARD);
+    if (hitSide === 'flank' || this.flung) this.way.copy(FORWARD);
     else this.way.set(0, 0, side);
     this.axis.crossVectors(UP, this.way);
     this.root.add(this.rider.node);
     this.rider.hold(false);
   }
 
-  /** `down` 1 saat baru jatuh, 0 saat berdiri. */
-  set(down: number): void {
-    if (down === 0 && this.down > 0) this.rising = RISE_S;
+  /** `down` 1 saat baru jatuh, 0 saat berdiri. `flung` letaknya di dunia saat terlempar ke sungai. */
+  set(down: number, flung: FlightSpot | null): void {
+    const wasOff = this.down > 0 || this.flung !== null;
+    if (wasOff && down === 0 && !flung) this.rising = RISE_S;
     this.down = down;
+    this.flung = flung;
   }
 
   /** Dipanggil setelah pose biasa kendaraan dipasang. */
   apply(dt: number): void {
-    if (this.down > 0) this.tumble(1 - this.down);
+    if (this.flung) this.fly(this.flung);
+    else if (this.down > 0) this.tumble(1 - this.down);
     else if (this.rising > 0) this.rise(dt);
   }
 
@@ -96,6 +108,14 @@ export class FallPose {
     this.at.copy(this.seat).addScaledVector(this.way, thrown * THROW_M * far);
     this.at.y = LYING_M + TUMBLE_M * Math.abs(Math.cos(angle)) + arcM * Math.sin(Math.PI * thrown);
     this.turn.setFromAxisAngle(this.axis, angle);
+    this.place(tilt * TILT_RAD * this.side, tilt * LIFT_M);
+  }
+
+  /** Motornya tertinggal di jalan, pengendaranya mengikuti lintasannya sendiri di dunia. */
+  private fly({ x, y, z, spin }: FlightSpot): void {
+    const tilt = Math.min(1, spin / FLUNG_TILT_BY) ** 2;
+    toScene(this.at, x, y, z).sub(this.root.position).applyAxisAngle(UP, -this.root.rotation.y);
+    this.turn.setFromAxisAngle(this.axis, spin * SALTO_RAD);
     this.place(tilt * TILT_RAD * this.side, tilt * LIFT_M);
   }
 

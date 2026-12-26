@@ -28,6 +28,8 @@ const ON_SIDEWALK: ReadonlySet<SolidKind> = new Set([
   'tent',
   'becak',
   'parkedBike',
+  'railing',
+  'parapet',
 ]);
 const matrix = new Matrix4();
 

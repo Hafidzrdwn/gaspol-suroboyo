@@ -1,5 +1,6 @@
 import type { PerspectiveCamera } from 'three';
 import type { SegmentGrid } from '../../sim/collide';
+import type { FlightSpot } from '../../sim/flungRider';
 import { clamp, lag } from '../../sim/math';
 import type { Surface, VehicleClass } from '../../sim/types';
 import type { VehicleMotion } from '../motion';
@@ -27,6 +28,8 @@ export interface CameraRide {
   surface: Surface;
   /** Benturan terkeras sejak frame lalu, dalam m/s. */
   hit: number;
+  /** Pengendara yang terlempar. Kamera kejar mengikutinya, bukan motornya. */
+  flung: FlightSpot | null;
 }
 
 /** Memegang kamera dunia dan memilih cara menempatkannya. */
@@ -57,9 +60,9 @@ export class CameraRig {
     if (isFollow(this.mode)) this.chase.snap(motion, this.mode, cls);
   }
 
-  update({ motion, look, grid, surface, hit }: CameraRide, eye: Vec3, dt: number): void {
+  update({ motion, look, grid, surface, hit, flung }: CameraRide, eye: Vec3, dt: number): void {
     const { camera, mode, cls, feel } = this;
-    if (isFollow(mode)) this.chase.update(camera, motion, { mode, cls, look }, grid, dt);
+    if (isFollow(mode)) this.chase.update(camera, motion, { mode, cls, look, flung }, grid, dt);
     else if (mode === 'wheel') placeWheelCamera(camera, motion, look, cls);
     else this.head.place(camera, motion, eye, { look, horizonTilt: feel.horizonTilt }, dt);
     const speedShare = clamp(Math.abs(motion.speed) / FULL_SPEED_MS[cls], 0, 1);

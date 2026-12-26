@@ -2,21 +2,20 @@ import {
   type Bone,
   type BufferGeometry,
   type PerspectiveCamera as Camera,
-  HalfFloatType,
   type IUniform,
   Mesh,
   PerspectiveCamera,
-  type Scene,
   ShaderMaterial,
-  SRGBColorSpace,
   type Texture,
   Vector3,
   type WebGLRenderer,
-  WebGLRenderTarget,
+  type WebGLRenderTarget,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AIR_HEAD, airUniform } from '../sky/air';
+import type { Daylight } from '../sky/daylight';
 import type { Vec3 } from '../vehicles/shapes';
+import { createWorldTarget } from '../worldTarget';
 
 /** Empat kali lebih lebar dari tingginya, sama dengan spion tengah mobil. */
 const SIZE = { width: 640, height: 160 } as const;
@@ -54,7 +53,7 @@ void main() {
     seen = mix(seen, trees, smoothstep(0.012, 0.0, look.y - crown * abs(at.x)) * step(0.0, look.y));
   }
 #ifdef TONE_MAPPING
-  // Gambar hidupnya sudah berwarna layar, lihat createTarget.
+  // Gambar hidupnya sudah berwarna layar, lihat createWorldTarget.
   if (uIsLive > 0.5) {
     gl_FragColor = vec4(seen * 0.96, 1.0);
     return;
@@ -66,20 +65,6 @@ void main() {
 }
 `;
 
-/**
- * Shader kota lama disusunnya, dan three menyusun ulang semuanya untuk gambar yang warnanya belum siap tampil.
- * Penanda XR adalah satu-satunya cara memintanya memakai shader kanvas untuk gambar lain.
- */
-function createTarget(isHdr: boolean): WebGLRenderTarget {
-  const { width, height } = SIZE;
-  if (isHdr) return new WebGLRenderTarget(width, height, { type: HalfFloatType });
-  const target = new WebGLRenderTarget(width, height, {
-    colorSpace: SRGBColorSpace,
-    internalFormat: 'RGBA8',
-  });
-  return Object.assign(target, { isXRRenderTarget: true });
-}
-
 /** Pemandangan di belakang kendaraan. Satu gambar dipakai semua spion. */
 export class RearView {
   readonly uniforms: {
@@ -90,7 +75,6 @@ export class RearView {
   private readonly camera = new PerspectiveCamera(FOV_DEG, SIZE.width / SIZE.height, NEAR_M, FAR_M);
   private readonly at = new Vector3();
   private target: WebGLRenderTarget | null = null;
-  private isOdd = false;
   private isHdr = false;
 
   /** Arah belakang untuk spion tanpa gambar hidup. */
@@ -102,13 +86,12 @@ export class RearView {
    * Dipanggil setelah dunia digambar, jadi peta bayangannya tinggal dipakai lagi.
    * `isHdr` kalau dunia juga digambar ke gambar HDR dulu, bukan langsung ke kanvas.
    */
-  draw(renderer: WebGLRenderer, scene: Scene, eye: Camera, isHdr: boolean): void {
+  draw(renderer: WebGLRenderer, { scene, isOddFrame }: Daylight, eye: Camera, isHdr: boolean): void {
     this.uniforms.uIsLive.value = 1;
     if (this.isHdr !== isHdr) this.dispose();
     this.isHdr = isHdr;
-    this.isOdd = !this.isOdd;
-    if (this.target && this.isOdd) return;
-    this.target ??= createTarget(isHdr);
+    if (this.target && isOddFrame) return;
+    this.target ??= createWorldTarget(SIZE.width, SIZE.height, isHdr);
     this.uniforms.uBehind.value = this.target.texture;
     this.camera.position.copy(eye.position);
     this.camera.lookAt(this.at.copy(eye.position).add(this.uniforms.uBack.value));

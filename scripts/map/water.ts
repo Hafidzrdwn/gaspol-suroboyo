@@ -52,7 +52,7 @@ function chunkRect(cx: number, cy: number): Rect {
   return { minX: x - half, minY: y - half, maxX: x + half, maxY: y + half };
 }
 
-function forEachChunk(rect: Rect, visit: (center: Point, cell: Rect) => void): void {
+export function forEachChunk(rect: Rect, visit: (center: Point, cell: Rect) => void): void {
   for (let cx = chunkCoord(rect.minX); cx <= chunkCoord(rect.maxX); cx++) {
     for (let cy = chunkCoord(rect.minY); cy <= chunkCoord(rect.maxY); cy++) {
       visit([chunkCenter(cx), chunkCenter(cy)], chunkRect(cx, cy));
@@ -72,17 +72,5 @@ export function addFlatArea(
     if (!outer || outer.length < 3 || Math.abs(signedArea(outer)) < 0.01) return;
     const rings = [outer, ...holes.filter((hole) => hole.length > 2)];
     out.addFlat(center, layer, rings.flat(), triangulate(rings), z, tint);
-  });
-}
-
-export function addGround(out: ChunkMeshes, zone: Rect, z: number, tint: number): void {
-  forEachChunk(zone, (_, { minX, minY, maxX, maxY }) => {
-    const corners: Point[] = [
-      [minX, minY],
-      [maxX, minY],
-      [maxX, maxY],
-      [minX, maxY],
-    ];
-    out.addFlatQuad('ground', corners, z, tint);
   });
 }

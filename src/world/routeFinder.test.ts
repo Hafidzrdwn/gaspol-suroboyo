@@ -15,6 +15,7 @@ const road = (from: number, to: number, oneway: boolean): Road => ({
   width: 8,
   lanes: 2,
   oneway,
+  bridge: false,
   from,
   to,
   points: [...CORNERS[from]!, ...CORNERS[to]!],

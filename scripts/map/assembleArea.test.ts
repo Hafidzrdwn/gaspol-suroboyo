@@ -1,27 +1,12 @@
 import { expect, test } from 'vitest';
 import { readSigns } from '../../src/render/signs/signParts';
 import { decodeChunk } from '../../src/world/decodeChunk';
+import { CHUNK_SIZE_M } from '../../src/world/mapFormat';
 import { artOf, MAX_STREETS, SHOPS } from '../../src/world/signArt';
-import { assembleArea } from './assembleArea';
-import { FIXTURE, FIXTURE_AREA } from './fixture';
-import { StreetNames } from './streetNames';
+import { buildFixture } from './fixture';
 import { checkConnection, validateArea } from './validateArea';
 
-const build = assembleArea({
-  area: FIXTURE_AREA,
-  neighbors: {},
-  data: FIXTURE,
-  signalData: null,
-  shopData: null,
-  names: new StreetNames(),
-  landmarks: [],
-  across: [],
-  places: [],
-  start: {
-    road: 'Jalan Timur',
-    ...FIXTURE.elements.flatMap((e) => (e.type === 'way' ? e.geometry : []))[1]!,
-  },
-});
+const build = buildFixture();
 
 test('fixture menjadi chunk yang utuh', async () => {
   expect(await validateArea(build)).toEqual([]);
@@ -46,16 +31,23 @@ test('ruko di tepi jalan mendapat papan dengan gambar yang ada', async () => {
   expect(new Set(SHOPS.map(({ name }) => name)).size).toBeGreaterThanOrEqual(60);
 });
 
-test('jembatan berpagar, jalannya tetap terbuka, dan titik mulai di lajur kiri', () => {
-  const crossesDeck = build.walls.filter(([a, b]) => {
-    const nearRiver = Math.min(a[1], b[1]) > -125 && Math.max(a[1], b[1]) < -85;
-    return nearRiver && Math.min(a[0], b[0]) < 2 && Math.max(a[0], b[0]) > -2;
-  });
-  expect(crossesDeck).toEqual([]);
-  const rails = build.walls.filter(
-    ([a, b]) => Math.abs(a[0]) < 4 && Math.abs(b[0]) < 4 && Math.abs(a[1] + 105) < 20,
+test('jembatan berpagar di kedua sisinya, jalannya tetap terbuka, dan titik mulai di lajur kiri', async () => {
+  const files = [...build.files].filter(([name]) => name.startsWith('c_'));
+  const chunks = await Promise.all(files.map(([, bytes]) => decodeChunk(bytes as Uint8Array<ArrayBuffer>)));
+  const rails = chunks.flatMap(({ cx, cy, props }) =>
+    props
+      .filter(({ kind }) => kind === 'railing')
+      .flatMap(({ instances }) =>
+        Array.from({ length: instances.length / 4 }, (_, i) => [
+          instances[i * 4]! + (cx + 0.5) * CHUNK_SIZE_M,
+          instances[i * 4 + 1]! + (cy + 0.5) * CHUNK_SIZE_M,
+        ]),
+      ),
   );
-  expect(rails.length).toBeGreaterThanOrEqual(2);
+  const onDeck = rails.filter(([x, y]) => Math.abs(x!) < 6 && Math.abs(y! + 105) < 12).map(([x]) => x!);
+  expect(onDeck.filter((x) => x > 2).length).toBeGreaterThan(10);
+  expect(onDeck.filter((x) => x < -2).length).toBeGreaterThan(10);
+  expect(onDeck.every((x) => Math.abs(x) > 2)).toBe(true);
   expect(build.manifest.start?.yaw).toBeCloseTo(0);
   expect(build.manifest.start?.y).toBeGreaterThan(0);
 });

@@ -29,6 +29,7 @@ export function createVehicle(spec: VehicleSpec, x = 0, y = 0, yaw = 0): Vehicle
     energy: 1,
     condition: { engine: 1, tires: 1, body: 1 },
     fallTimer: 0,
+    wetS: 0,
   };
 }
 
@@ -73,6 +74,7 @@ export function stepVehicle(spec: VehicleSpec, s: VehicleState, input: ControlIn
   if (input.throttle === 0 && before * s.speed < 0) s.speed = 0;
   steering(spec, s, input, ctx);
   consumeEnergy(spec, s, input, dt);
+  s.wetS = Math.max(0, s.wetS - dt);
   s.yaw += s.yawRate * dt;
   s.x += (s.speed * Math.cos(s.yaw) - s.slip * Math.sin(s.yaw)) * dt;
   s.y += (s.speed * Math.sin(s.yaw) + s.slip * Math.cos(s.yaw)) * dt;

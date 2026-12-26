@@ -34,11 +34,12 @@ interface Now {
   isActing: boolean;
 }
 
-type Trouble = 'stalled' | 'empty' | 'low' | null;
+type Trouble = 'stalled' | 'empty' | 'soaked' | 'low' | null;
 
 function troubleOf({ state }: DriveSession): Trouble {
   if (state.condition.engine === 0) return 'stalled';
   if (state.energy === 0) return 'empty';
+  if (state.wetS > 0) return 'soaked';
   return isEnergyLow(state) ? 'low' : null;
 }
 
@@ -73,7 +74,7 @@ export class RoadHelp {
     this.wasActing = isActing;
     this.warn(session);
     const { state } = session;
-    const hasStopped = Math.abs(state.speed) < STOPPED_MS && !session.isDown;
+    const hasStopped = Math.abs(state.speed) < STOPPED_MS && !session.isHelpless;
     const place = hasStopped ? this.placeAt(state.x, state.y) : null;
     const ending = this.running && this.advance(this.running, session, { place, hasStopped, isActing }, dt);
     if (ending !== null) this.finish(ending);
@@ -136,6 +137,12 @@ export class RoadHelp {
     if (message) notice.value = message;
   }
 
+  private soakedAdvice({ state }: DriveSession): string {
+    const workshop = this.nearest('repair', state);
+    const where = workshop ? `. Terdekat: ${workshop.name}, tanda B di peta kecil` : '';
+    return `Mesin kemasukan air dan tersendat. Bawa ke bengkel${where}`;
+  }
+
   /** Satu pesan tiap kali keadaannya berubah. */
   private warn(session: DriveSession): void {
     const trouble = troubleOf(session);
@@ -143,6 +150,7 @@ export class RoadHelp {
     this.trouble = trouble;
     if (trouble === 'stalled') notice.value = 'Mesin mogok. Berhenti untuk memanggil derek';
     if (trouble === 'empty') notice.value = 'Bensin habis. Berhenti untuk memanggil bensin eceran';
+    if (trouble === 'soaked') notice.value = this.soakedAdvice(session);
     if (trouble !== 'low') return;
     const station = this.nearest('fuel', session.state);
     notice.value = station

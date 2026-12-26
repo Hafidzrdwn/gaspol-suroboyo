@@ -2,7 +2,7 @@ import { ChunkReader } from '../render/city/chunkReader';
 import { CityScene } from '../render/city/cityScene';
 import type { ReadyChunk } from '../render/city/readyChunk';
 import { raiseTrees } from '../render/trees/raiseTrees';
-import type { SegmentGrid } from '../sim/collide';
+import { isVoid, WATER_LEVEL_M } from '../sim/basin';
 import { clearShare } from '../sim/raycast';
 import { RoughRoad } from '../sim/roughRoad';
 import { SolidGrid } from '../sim/solidProps';
@@ -10,16 +10,18 @@ import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
 import { loadModels } from '../world/modelLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
-import type { RoadHit, Zone } from '../world/roadIndex';
+import type { Zone } from '../world/roadIndex';
+import { type Pose, poseOnRoad, poseOnShore } from '../world/roadPose';
 import { KERB_HEIGHT_M, YARD_HEIGHT_M } from '../world/roadTraits';
 import { openRoads, RoadNetwork } from '../world/routeFinder';
-import type { DriveWorld, Pose } from './driveSession';
+import type { DriveWorld } from './driveSession';
 import { worldClock } from './worldClock';
 
 const FIRST_VIEW_RADIUS = 1;
 /** Sebagian besar unduhan awal adalah graf dan dinding. */
 const MAP_SHARE = 0.7;
-const CLEAR_OF_WALL_M = 1.1;
+/** Benda yang jatuh ke Kalimas hilang di bawah permukaannya. */
+const SUNKEN_M = WATER_LEVEL_M - 0.8;
 const ZONE_HEIGHT_M: Record<Zone, number> = { road: 0, walk: KERB_HEIGHT_M, yard: YARD_HEIGHT_M };
 
 export interface City {
@@ -32,26 +34,6 @@ export interface City {
   sites: Site[];
   /** Titik mulai bawaan, selalu di jaringan jalan utama. */
   start: Pose;
-}
-
-function nearWall(grid: SegmentGrid, x: number, y: number): boolean {
-  let blocked = false;
-  grid.forEachNear(x, y, ({ ax, ay, bx, by }) => {
-    const [dx, dy] = [bx - ax, by - ay];
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < CLEAR_OF_WALL_M) blocked = true;
-  });
-  return blocked;
-}
-
-/** Lajur kiri jalan terdekat, searah jalan satu arah atau mengikuti arah hadap terakhir. */
-export function poseOnRoad({ road, x, y, yaw }: RoadHit, facing: number, grid: SegmentGrid): Pose {
-  const turned = !road.oneway && Math.cos(facing - yaw) < 0;
-  const heading = turned ? yaw + Math.PI : yaw;
-  const laneOffset = road.oneway ? (road.width - road.width / road.lanes) / 2 : road.width / 4;
-  const [left, up] = [x - Math.sin(heading) * laneOffset, y + Math.cos(heading) * laneOffset];
-  // Beberapa tapak gedung menjorok ke jalan, jadi sumbu jalan dipakai sebagai cadangan.
-  return nearWall(grid, left, up) ? { x, y, yaw: heading } : { x: left, y: up, yaw: heading };
 }
 
 function startOf({ manifests }: CityMap): Pose {
@@ -67,12 +49,13 @@ function driveWorld(
 ): DriveWorld {
   const heightAt = (x: number, y: number) =>
     sites.some((site) => isInSite(site, x, y)) ? 0 : ZONE_HEIGHT_M[map.roads.zoneAt(x, y)];
-  solids.groundAt = heightAt;
+  solids.groundAt = (x, y) => (isVoid(map.river, x, y, 0) ? SUNKEN_M : heightAt(x, y));
   solids.clearShare = (ax, ay, bx, by) => clearShare(map.walls, ax, ay, bx, by);
   return {
     grid: map.walls,
     solids,
     rough,
+    river: map.river,
     start,
     surfaceAt(x, y) {
       const surface = map.roads.surfaceAt(x, y);
@@ -83,6 +66,7 @@ function driveWorld(
       const hit = map.roads.nearest(x, y);
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;
     },
+    rescue: (from) => poseOnShore(map, from) ?? start,
     visit(x, y, seconds) {
       streamer.update(x, y);
       scene.setClock(seconds);

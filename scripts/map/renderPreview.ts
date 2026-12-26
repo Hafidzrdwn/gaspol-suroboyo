@@ -44,6 +44,7 @@ export function renderPreview({
   buildings,
   blocked,
   water,
+  decks,
   parks,
   walls,
 }: AreaBuild): string {
@@ -63,6 +64,7 @@ export function renderPreview({
 <rect x="${number(zone.minX)}" y="${number(-zone.maxY)}" width="${number(width)}" height="${number(height)}" fill="#dfe5cf"/>
 <path d="${parks.map(({ rings }) => closed(rings)).join('')}" fill="#a9cc8b"/>
 <path d="${water.map(({ rings }) => closed(rings)).join('')}" fill="#6fb0c4" fill-rule="evenodd"/>
+<path d="${decks.map(({ area }) => closed(area.rings)).join('')}" fill="#e2dccd" stroke="#c44f42"/>
 <g fill="none" stroke="#8a9098" stroke-linecap="round" stroke-linejoin="round">${graph.edges.map(road).join('')}</g>
 <path d="${buildings.map(({ rings }) => closed(rings)).join('')}" fill="#d8b48c" fill-rule="evenodd"/>
 <path d="${blocked.map(({ rings }) => closed(rings)).join('')}" fill="none" stroke="#c8372d" stroke-width="1.5" stroke-dasharray="4 3"/>

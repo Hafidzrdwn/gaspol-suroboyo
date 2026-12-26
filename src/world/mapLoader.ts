@@ -1,3 +1,4 @@
+import type { Basin } from '../sim/basin';
 import { type Segment, SegmentGrid } from '../sim/collide';
 import { type Gspl, openGspl, readFloats } from './decodeChunk';
 import {
@@ -8,6 +9,7 @@ import {
   type MapManifest,
   type SignalPole,
 } from './mapFormat';
+import { readRiver } from './river';
 import { type Road, RoadIndex } from './roadIndex';
 
 const MAP_ROOT = '/map';
@@ -28,6 +30,7 @@ export interface CityMap {
   allRoads: Road[];
   roads: RoadIndex;
   walls: SegmentGrid;
+  river: Basin;
   signals: SignalLight[];
 }
 
@@ -66,16 +69,20 @@ function segmentsOf(file: Gspl<ColliderHeader>, loaded: ReadonlySet<string>): Se
 }
 
 const roadsOf = (file: Gspl<GraphHeader>): Road[] =>
-  file.header.edges.map(({ name, cls, width, lanes, oneway, from, to, points }) => ({
+  file.header.edges.map(({ name, cls, width, lanes, oneway, bridge, from, to, points }) => ({
     name,
     cls,
     width,
     lanes,
     oneway,
+    bridge,
     from: file.header.nodeIds[from]!,
     to: file.header.nodeIds[to]!,
     points: readFloats(file, points),
   }));
+
+const ringsIn = (key: 'river' | 'decks', files: ReadonlyArray<Gspl<ColliderHeader>>) =>
+  files.flatMap((file) => file.header[key].map((ref) => readFloats(file, ref)));
 
 const lightsOf = ({ header }: Gspl<GraphHeader>): SignalLight[] =>
   header.signals.flatMap(({ phases, approaches }) =>
@@ -108,6 +115,7 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     }),
   );
   const loaded = new Set(areaIds);
+  const colliders = areas.map((area) => area.colliders);
   const allRoads = areas.flatMap(({ graph }) => roadsOf(graph));
   return {
     allRoads,
@@ -115,6 +123,7 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     chunks: areas.flatMap(({ chunks }) => chunks),
     roads: new RoadIndex(allRoads),
     signals: areas.flatMap(({ graph }) => lightsOf(graph)),
-    walls: new SegmentGrid(areas.flatMap(({ colliders }) => segmentsOf(colliders, loaded))),
+    walls: new SegmentGrid(colliders.flatMap((file) => segmentsOf(file, loaded))),
+    river: readRiver(ringsIn('river', colliders), ringsIn('decks', colliders)),
   };
 }

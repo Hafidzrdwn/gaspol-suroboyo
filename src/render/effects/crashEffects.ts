@@ -53,8 +53,8 @@ export interface CrashFrame {
   hitLeftM: number;
   /** Benda jalan yang baru saja tertabrak. */
   broken: readonly Solid[];
-  /** Tinggi tanah di satu titik. */
-  groundAt(x: number, y: number): number;
+  /** Tinggi tempat serpihan mendarat di satu titik. Di atas sungai, dasarnya. */
+  floorAt(x: number, y: number): number;
 }
 
 const spread = (size: number) => (Math.random() - 0.5) * 2 * size;
@@ -93,7 +93,7 @@ export class CrashEffects {
     }
     this.keepSmoking(motion, light, dt);
     for (const solid of frame.broken) this.spill(solid);
-    this.debris.update(frame.groundAt, dt);
+    this.debris.update(frame.floorAt, dt);
   }
 
   dispose(): void {
@@ -142,6 +142,7 @@ export class CrashEffects {
   }
 
   private keepSmoking(motion: VehicleMotion, light: number, dt: number): void {
+    if (motion.drop < 0) this.smokingS = 0;
     if (this.smokingS <= 0) return;
     this.smokingS -= dt;
     this.placeOn(this.at, motion, this.smokeAheadM * 0.8, spread(0.2), 0.8);

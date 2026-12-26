@@ -62,7 +62,7 @@ export class RiderHead {
       .multiply(step.setFromAxisAngle(UP, yaw + this.turn))
       .multiply(step.setFromAxisAngle(RIGHT, HEAD.restPitchRad + this.nod + pitch))
       .multiply(step.setFromAxisAngle(UP, FACE_FORWARD_RAD));
-    toScene(camera.position, motion.x, motion.y, 0);
+    toScene(camera.position, motion.x, motion.y, motion.drop);
     bodyTurn(camera.quaternion, motion);
     camera.position.add(offset.set(...eye).applyQuaternion(camera.quaternion));
     camera.quaternion.multiply(this.inCockpit);
@@ -71,9 +71,12 @@ export class RiderHead {
 
 const offset = new Vector3();
 
-/** Arah badan kendaraan termasuk kemiringannya. */
-export const bodyTurn = (out: Quaternion, { yaw, lean }: VehicleMotion): Quaternion =>
-  out.setFromAxisAngle(UP, yaw).multiply(step.setFromAxisAngle(FORWARD, -lean));
+/** Arah badan kendaraan termasuk kemiringannya. Di jalan, anggukannya tidak ikut supaya cakrawala tenang. */
+export const bodyTurn = (out: Quaternion, { yaw, lean, nose, drop }: VehicleMotion): Quaternion =>
+  out
+    .setFromAxisAngle(UP, yaw)
+    .multiply(step.setFromAxisAngle(FORWARD, -lean))
+    .multiply(step.setFromAxisAngle(RIGHT, drop === 0 ? 0 : nose));
 
 /** Kamera rendah di samping roda depan motor atau di hidung mobil. */
 export function placeWheelCamera(
@@ -87,8 +90,9 @@ export function placeWheelCamera(
   const dodge = Math.max(0, -motion.lean) * DODGE_PER_LEAN;
   const turn = look.yaw + inwardRad + (look.behind ? Math.PI : 0);
   camera.quaternion.setFromAxisAngle(UP, motion.yaw);
+  if (motion.drop !== 0) camera.quaternion.multiply(step.setFromAxisAngle(RIGHT, motion.nose));
   offset.set(forward, height, side + dodge).applyQuaternion(camera.quaternion);
-  toScene(camera.position, motion.x, motion.y, 0).add(offset);
+  toScene(camera.position, motion.x, motion.y, motion.drop).add(offset);
   camera.quaternion
     .multiply(step.setFromAxisAngle(FORWARD, -motion.lean * WHEEL_TILT))
     .multiply(step.setFromAxisAngle(UP, turn))

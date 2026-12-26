@@ -139,6 +139,7 @@ export class VehicleStage {
     world.mirrorSky(this.view.renderer);
     this.view.render(world, cockpit);
     cockpit?.drawBehind(this.view, world);
+    world.mirrorWater(this.view, dt);
   }
 
   /** Kamera lepas untuk layar judul, sementara kendaraan diam di tempatnya. */
@@ -151,6 +152,7 @@ export class VehicleStage {
     world.update(view.camera, from, dt);
     world.mirrorSky(view.renderer);
     view.render(world, null);
+    world.mirrorWater(view, dt);
   }
 
   dispose(): void {
@@ -171,14 +173,15 @@ export class VehicleStage {
   }
 
   /** Jatuh selalu dilihat dari luar. Kamera pilihan pemain kembali lewat `snap` saat bangkit. */
-  private showFall({ motion, grid, down, hitSide, hitTier }: StageFrame): void {
-    if (down > 0 && !this.isDown) {
+  private showFall({ motion, grid, down, flung, hitSide, hitTier, hitLeftM }: StageFrame): void {
+    this.body.setFall(down, flung);
+    if ((down > 0 || flung) && !this.isDown) {
       this.isDown = true;
       if (this.mode === 'rider' || this.mode === 'wheel') this.rig.setMode('chase', motion);
       this.body.setSeen(true);
-      this.body.startFall({ side: fallSideOf(motion, grid), hitSide, isFlung: hitTier === 'severe' });
+      const side = fallSideOf(motion, grid, hitLeftM);
+      this.body.startFall({ side, hitSide, isFlung: hitTier === 'severe' });
     }
-    this.body.setFall(down);
   }
 
   private addBody(spec: VehicleSpec): VehicleView {

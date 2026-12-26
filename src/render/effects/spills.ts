@@ -45,6 +45,8 @@ export const SPILLS: Partial<Record<SolidKind, readonly Spill[]>> = {
   parkedBike: [spill('#1d1f21', 3, [0.14, 0.03, 0.1]), spill('#c42026', 2, [0.07, 0.03, 0.05])],
   bench: [spill('#8a5a34', 3, [0.7, 0.03, 0.1])],
   barrier: [spill('#b5afa3', 5, [0.16, 0.12, 0.14])],
+  parapet: [spill('#a7a3ab', 6, [0.24, 0.16, 0.18]), spill('#9d4d3c', 4, [0.2, 0.07, 0.1])],
+  railing: [spill('#a93a2b', 3, [0.6, 0.03, 0.03])],
   waterBarrier: [spill('#e8591f', 3, [0.2, 0.03, 0.15])],
   gardenLamp: [spill('#fff3d6', 4, [0.1, 0.02, 0.08])],
   streetLamp: [spill('#fff1cf', 3, [0.14, 0.02, 0.1])],

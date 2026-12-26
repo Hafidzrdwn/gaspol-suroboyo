@@ -9,12 +9,15 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { WATER_LEVEL_M } from '../../sim/basin';
 import type { GroundFocus } from '../motion';
 import { allEffects, QUALITY, type Quality } from '../quality';
+import type { View } from '../renderer';
 import { createBlankSurfaces } from '../textures/surfaceTexture';
 import { installAir, setAir } from './air';
 import { atmosphereAt } from './atmosphere';
 import { placeCelestials } from './celestialPath';
+import { murkAt } from './murk';
 import { createSkyDome } from './skyDome';
 import { SkyMirror, skyLook } from './skyMirror';
 import { SunGlare } from './sunGlare';
@@ -49,6 +52,10 @@ export class Daylight {
   treesMs = 0;
   /** 0 mati, 1 menyala: lampu jalan, jendela, dan kendaraan. */
   lamps = 0;
+  /** Kamera di bawah permukaan Kalimas. */
+  isUnderwater = false;
+  /** Spion dan pantulan air digambar bergantian, jadi tidak pernah keduanya di satu frame. */
+  isOddFrame = false;
   protected quality = QUALITY.high;
   protected readonly surfaces = { value: createBlankSurfaces() };
   protected readonly time = { value: 0 };
@@ -117,10 +124,13 @@ export class Daylight {
     air.glare = effects.glare ? shown.glare : 0;
     air.hazePerM = effects.haze ? shown.hazePerM : 0;
     air.farM = effects.haze ? this.fogFarM : NO_FOG_M;
-    setAir(air);
-    this.skyUniforms.uClouds.value = Number(this.hasSurfaces && effects.clouds);
+    const depthM = WATER_LEVEL_M - camera.position.y;
+    this.isUnderwater = depthM > 0;
+    this.isOddFrame = !this.isOddFrame;
+    setAir(this.isUnderwater ? murkAt(depthM, this.brightness) : air);
+    this.skyUniforms.uClouds.value = Number(this.hasSurfaces && effects.clouds && !this.isUnderwater);
     this.dome.position.copy(camera.position);
-    this.glare.update(camera, this.toSun, this.light, air.glare, dt);
+    this.glare.update(camera, this.toSun, this.light, this.isUnderwater ? 0 : air.glare, dt);
     this.shadow.follow(focus, this.toLight);
   }
 
@@ -138,6 +148,9 @@ export class Daylight {
     this.mirroredHours = shownHours;
     this.mirroredClouds = hasSurfaces;
   }
+
+  /** Pantulan di sungai, dipanggil setelah dunia digambar. Hanya kota yang punya sungai. */
+  mirrorWater(_view: View, _dt: number): void {}
 
   /** 0 di malam hari, 1 saat matahari rendah paling menyilaukan. */
   get glarePower(): number {

@@ -11,7 +11,7 @@ import type { VehicleSpec } from './types';
 const STEP_S = 1 / 120;
 
 /** Melaju lurus tanpa gas dari 10 m sebelum benda sampai 2 detik kemudian. */
-function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number) {
+function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number, yaw = 0) {
   const grid = new SolidGrid();
   const solid: Solid = {
     key: 'a',
@@ -20,7 +20,7 @@ function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number) {
     form: 0,
     x: 10,
     y: 0,
-    yaw: 0,
+    yaw,
     scale: 1,
     knock: null,
     bend: null,
@@ -98,4 +98,18 @@ test('tiang kurus bengkok di bawah ambang robohnya lalu lurus lagi', () => {
   expect(solid.bend?.rad).toBeGreaterThan(0.2);
   grid.advance(STEP_S, 300, 0);
   expect(solid.bend).toBeNull();
+});
+
+test('pagar jembatan menahan mobil 30 km/jam, jebol pada 90 km/jam, dan tidak pernah jebol oleh motor', () => {
+  for (const kind of ['railing', 'parapet'] as const) {
+    const held = driveInto(kind, sedulur15, 30 / 3.6, Math.PI / 2);
+    expect(held.solid.knock).toBeNull();
+    expect(held.s.x).toBeLessThan(10 - sedulur15.hull[0]![0]);
+    const broken = driveInto(kind, sedulur15, 90 / 3.6, Math.PI / 2);
+    expect(broken.solid.knock).not.toBeNull();
+    expect(broken.s.speed).toBeGreaterThan(17);
+    const bike = driveInto(kind, semanggi110, 110 / 3.6, Math.PI / 2);
+    expect(bike.solid.knock).toBeNull();
+    expect(bike.s.x).toBeLessThan(10);
+  }
 });

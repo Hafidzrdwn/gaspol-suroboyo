@@ -3,6 +3,7 @@ import { formatHours } from '../platform/clockWib';
 import type { CameraMode } from '../render/camera/cameraModes';
 import type { Reading } from '../render/cockpit/instrumentPanel';
 import type { DriveSession } from './driveSession';
+import type { Rescue } from './riverFall';
 import { worldClock } from './worldClock';
 
 const REFRESH_S = 1 / 15;
@@ -21,7 +22,15 @@ export const clockText = signal('');
 export const wear = signal('');
 /** Pengendara sedang tergeletak. */
 export const isDown = signal(false);
+/** Kamera di bawah permukaan sungai. */
+export const isUnderwater = signal(false);
+/** Yang sedang diangkat dari sungai, atau `null`. */
+export const rescue = signal<Rescue | null>(null);
 
+export type { Rescue };
+
+/** Layar penyelamatan mulai terang lagi sebelum pemain memegang kendali. */
+const RESCUE_ENDS_S = 0.4;
 let waited = 0;
 
 function gearOf({ spec, state }: DriveSession): string {
@@ -50,7 +59,7 @@ function describeWear({ engine, tires, body }: DriveSession['state']['condition'
 export function publishTelemetry(
   session: DriveSession,
   reading: Reading,
-  mode: CameraMode,
+  seen: { mode: CameraMode; isUnderwater: boolean },
   dt: number,
 ): void {
   waited += dt;
@@ -60,9 +69,11 @@ export function publishTelemetry(
   gearLabel.value = reading.gear;
   engineRpm.value = Math.round(session.state.rpm / 50) * 50;
   manualShift.value = session.manualShift && session.canShift;
-  cameraMode.value = mode;
+  cameraMode.value = seen.mode;
   energyShare.value = Math.round(reading.energy * 100) / 100;
   clockText.value = formatHours(worldClock.hours());
   isDown.value = session.isDown;
+  isUnderwater.value = seen.isUnderwater;
+  rescue.value = session.river.rescueS > RESCUE_ENDS_S ? session.river.rescued : null;
   wear.value = describeWear(session.state.condition);
 }
