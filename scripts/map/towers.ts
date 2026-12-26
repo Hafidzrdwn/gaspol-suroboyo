@@ -33,6 +33,16 @@ const CAP_RINGS: Record<string, readonly (readonly [size: number, up: number])[]
     [1, 0],
     [0, 1],
   ],
+  /** Papan nama berbentuk layar, runcing di kedua ujungnya. */
+  sail: [
+    [0.12, 0],
+    [0.62, 0.16],
+    [0.94, 0.36],
+    [1, 0.52],
+    [0.88, 0.7],
+    [0.56, 0.88],
+    [0.1, 1],
+  ],
   /** Kubah bawang yang menggembung di atas tritisan. */
   dome: [
     [1, 0],
@@ -61,6 +71,12 @@ function ringOf({ at, size, turn, sides = 4 }: Tower, grow: number, scale = 1): 
     return beside(frame, Math.cos(angle) * ahead!, Math.sin(angle) * aside!);
   });
 }
+
+/** Benar kalau atap di titik ini sudah punya mahkota sendiri dari `data/towers.json`. */
+export const hasTowerOn = (p: Point) =>
+  (list as Tower[]).some(
+    ({ at, size, low }) => low > 0 && distance(p, [at[0]!, at[1]!]) < Math.min(size[0]!, size[1]!) / 2,
+  );
 
 function addWalls(out: ChunkMeshes, tower: Tower): void {
   const anchor: Point = [tower.at[0]!, tower.at[1]!];

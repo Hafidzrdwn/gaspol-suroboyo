@@ -135,6 +135,19 @@ function veranda(front: Front): void {
   }
 }
 
+/** Deret rumah lama Panglima Sudirman: dinding rata di tepi trotoar, pilaster tebal, dan seng kecil di atas tiap jendela. */
+function oldHouse({ frame, sheets, length, height, columns, tint }: Front): void {
+  const bay = length / Math.max(1, columns);
+  for (let n = 0; n < columns; n++) {
+    const at = (n + 0.5) * bay;
+    const u = [Math.max(0.1, at - 1.15), Math.min(length - 0.1, at + 1.15)] as const;
+    sheets.metal.awning(frame, u, 0.55, 2.78, 2.96, 14);
+  }
+  for (const at of evenly(Math.max(2, Math.round(length / 9) + 1), 0.2, length - 0.2))
+    sheets.trim.block(frame, { u: [at - 0.2, at + 0.2], v: [0, 0.16], z: [-0.08, height - 0.3] }, tint);
+  sheets.trim.block(frame, { u: [0, length], v: [0, 0.1], z: [height - 0.34, height - 0.2] }, 14);
+}
+
 /** Masjid Jami Peneleh: tritisan lebar berplafon gelap dan lis putih di atas jendela lengkung. */
 function mosque({ frame, far, length, height }: Front): void {
   const u = [-0.4, length + 0.4] as const;
@@ -144,10 +157,11 @@ function mosque({ frame, far, length, height }: Front): void {
 }
 
 export const HOME_FRONTS: Record<
-  Extract<FacadeKind, 'house' | 'veranda' | 'mosque'>,
+  Extract<FacadeKind, 'house' | 'veranda' | 'mosque' | 'oldHouse'>,
   (front: Front) => void
 > = {
   house,
   veranda,
   mosque,
+  oldHouse,
 };

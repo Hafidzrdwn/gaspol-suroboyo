@@ -3,7 +3,7 @@ import type { WallLook } from './wallLooks';
 
 export type TowerKind = Extract<
   FacadeKind,
-  'office' | 'glassTower' | 'hotel' | 'banded' | 'mall' | 'terrace' | 'finned'
+  'office' | 'glassTower' | 'hotel' | 'banded' | 'mall' | 'terrace' | 'finned' | 'slabHotel'
 >;
 
 /** Jendela gedung bertingkat: kantor, hotel, menara kaca, dan mal. */
@@ -68,6 +68,17 @@ export const TOWER_LOOKS: Record<TowerKind, WallLook> = {
     glass: [0.03, 0.045, 0.05],
     filled: 1,
     grime: 0.7,
+  },
+  /** Kamar hotel berjendela kotak di dinding rata, tanpa balkon. */
+  slabHotel: {
+    window: [0.2, 0.22, 0.8, 0.74],
+    ground: [0.04, 0, 0.96, 0.86],
+    groundIs: 'lobby',
+    panes: [2, 1],
+    recessM: 0.18,
+    glass: [0.05, 0.075, 0.095],
+    filled: 1,
+    grime: 0.4,
   },
   finned: {
     window: [0.1, 0.24, 0.9, 0.88],

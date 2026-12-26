@@ -138,6 +138,22 @@ const MARKET: readonly Row[] = [
   { kind: 'bin', forms: [0], everyM: 41, chance: 0.6, gapM: 1.3, wallM: 0.4 },
   { kind: 'planter', forms: [0, 2], everyM: 17, chance: 0.4, gapM: 0.62, wallM: 0.5 },
 ];
+/** Panglima Sudirman: tanaman di kaki pohon, bangku, dan motor yang menepi. Tanpa bola beton. */
+const SOUTH: readonly Row[] = [
+  { kind: 'planter', forms: [2, 0, 2], everyM: 9, chance: 0.55, gapM: 0.6, wallM: 0.45 },
+  { kind: 'bench', forms: [0], everyM: 37, chance: 0.6, gapM: 1.7, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 43, chance: 0.7, gapM: 1.25, wallM: 0.4 },
+  { ...BIKES, everyM: 67, chance: 0.35, count: [1, 4] },
+  { ...CART, everyM: 83, chance: 0.4 },
+  { ...BECAK, everyM: 110 },
+];
+/** Tepi Kayoon di dekat Pasar Bunga: tanaman jualan berderet rapat di trotoar. */
+const FLOWER_MARKET: readonly Row[] = [
+  { ...TENT, everyM: 37, chance: 0.45 },
+  { ...BIKES, everyM: 41, chance: 0.4, count: [1, 4] },
+  { kind: 'bench', forms: [0], everyM: 53, chance: 0.5, gapM: 1.35, wallM: 0.45 },
+  { kind: 'planter', forms: [6, 7, 2, 5, 7, 6, 0], everyM: 1.7, chance: 0.72, gapM: 0.55, wallM: 0.24 },
+];
 const DISTRICT_ROWS: Record<District, readonly Row[]> = {
   heritage: TUNJUNGAN,
   boulevard: BOULEVARD,
@@ -145,6 +161,7 @@ const DISTRICT_ROWS: Record<District, readonly Row[]> = {
   garden: GARDEN,
   memorial: MEMORIAL,
   oldTown: MARKET,
+  south: SOUTH,
 };
 const MARKET_STREETS: ReadonlySet<string> = new Set(['Jalan Praban', 'Jalan Blauran', 'Jalan Gemblongan']);
 /** Empat bola batu di tiap sudut persimpangan jalan besar. */
@@ -164,6 +181,7 @@ export function rowsOf(edge: RoadEdge): readonly Row[] {
   const { name, cls } = edge;
   const district = districtOf(edge);
   if (district) return DISTRICT_ROWS[district];
+  if (name === 'Jalan Kayoon') return FLOWER_MARKET;
   if (MARKET_STREETS.has(name)) return MARKET;
   if (BIG_ROADS.has(cls)) return AVENUE;
   if (cls === 'tertiary') return STREET;

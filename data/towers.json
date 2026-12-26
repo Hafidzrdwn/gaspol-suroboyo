@@ -10,5 +10,11 @@
   {"note": "Museum, piramida barat", "at": [-474, 1504], "size": [8, 8], "turn": -5, "low": 3.2, "high": 3.5, "wall": 22, "cap": {"shape": "hip", "rise": 4.4, "eave": 0, "tint": 20}},
   {"note": "Museum, piramida timur", "at": [-430, 1497], "size": [8, 8], "turn": -5, "low": 3.2, "high": 3.5, "wall": 22, "cap": {"shape": "hip", "rise": 4.4, "eave": 0, "tint": 20}},
   {"note": "Mal Bubutan, silinder kaca di sudut", "at": [-904, 364], "size": [27, 27], "turn": 0, "sides": 20, "low": 0, "high": 25.6, "wall": 29, "kind": "glassTower", "cap": {"shape": "slab", "rise": 0.8, "eave": 0.4, "tint": 29}},
-  {"note": "Mal Bubutan, mahkota", "at": [-904, 364], "size": [19, 19], "turn": 0, "sides": 20, "low": 26.4, "high": 30, "wall": 29, "cap": {"shape": "slab", "rise": 0.7, "eave": 1.6, "tint": 29}}
+  {"note": "Mal Bubutan, mahkota", "at": [-904, 364], "size": [19, 19], "turn": 0, "sides": 20, "low": 26.4, "high": 30, "wall": 29, "cap": {"shape": "slab", "rise": 0.7, "eave": 1.6, "tint": 29}},
+  {"note": "Plaza BRI, mahkota segi delapan", "at": [-60, -1527], "size": [33, 33], "turn": -10, "sides": 8, "low": 67.2, "high": 72.5, "wall": 23, "kind": "banded", "cap": {"shape": "slab", "rise": 0.8, "eave": 0.5, "tint": 23}},
+  {"note": "Plaza BRI, limas dan pucuk", "at": [-60, -1527], "size": [24, 24], "turn": -10, "sides": 8, "low": 73.3, "high": 76, "wall": 35, "cap": {"shape": "hip", "rise": 8, "eave": 0.6, "tint": 35}},
+  {"note": "Plaza BRI, jarum", "at": [-60, -1527], "size": [0.9, 0.9], "turn": -10, "sides": 6, "low": 82, "high": 95, "wall": 14},
+  {"note": "Hotel Bumi, puncak gelap", "at": [-161, -1378], "size": [15, 27], "turn": 0, "low": 64, "high": 68.5, "wall": 31, "cap": {"shape": "slab", "rise": 0.7, "eave": 0.3, "tint": 29}},
+  {"note": "Crown Prince, layar cokelat", "at": [-20.6, -1351.6], "size": [5.6, 0.7], "turn": 80, "low": 24, "high": 24.1, "wall": 36, "cap": {"shape": "sail", "rise": 33, "eave": 0, "tint": 36}},
+  {"note": "Crown Prince, layar oranye", "at": [-20.2, -1348.9], "size": [4.6, 0.7], "turn": 80, "low": 11, "high": 11.1, "wall": 30, "cap": {"shape": "sail", "rise": 25, "eave": 0, "tint": 30}}
 ]

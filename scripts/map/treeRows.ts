@@ -12,6 +12,8 @@ export interface TreeRow {
   mix: Mix;
   /** Dari tepi aspal ke batangnya. */
   offsetM?: number;
+  /** Ukuran terhadap pohon biasa. */
+  size?: number;
 }
 
 const AVENUE: TreeRow = {
@@ -109,6 +111,18 @@ const OLD_TOWN: TreeRow = {
     ['rainTree', 0.18],
   ],
 };
+/** Panglima Sudirman: trembesi dan peneduh tua berbatang miring, tajuknya hampir bertemu di atas jalan. */
+const SOUTH: TreeRow = {
+  everyM: 7.4,
+  filled: 0.96,
+  offsetM: 1.5,
+  size: 1.3,
+  mix: [
+    ['rainTree', 0.66],
+    ['shadeTree', 0.3],
+    ['palm', 0.04],
+  ],
+};
 /** Halaman di balik pagar. */
 const YARD: TreeRow = {
   everyM: 10,
@@ -119,7 +133,7 @@ const YARD: TreeRow = {
     ['shadeTree', 0.45],
   ],
 };
-const YARD_TREES: ReadonlySet<District | undefined> = new Set(['civic', 'garden', 'memorial']);
+const YARD_TREES: ReadonlySet<District | undefined> = new Set(['civic', 'garden', 'memorial', 'south']);
 const DISTRICT_TREES: Record<District, TreeRow> = {
   heritage: TUNJUNGAN,
   boulevard: BOULEVARD,
@@ -127,6 +141,7 @@ const DISTRICT_TREES: Record<District, TreeRow> = {
   garden: GARDEN,
   memorial: MEMORIAL,
   oldTown: OLD_TOWN,
+  south: SOUTH,
 };
 export const PARK: Mix = [
   ['rainTree', 0.42],

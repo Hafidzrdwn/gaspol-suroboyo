@@ -1,6 +1,7 @@
 import type { ChainKind } from '../../src/world/facades';
 import { hasSidewalk } from '../../src/world/roadTraits';
 import { AdvertPlacer } from './adverts';
+import { addBambooPark, isAtBambooPark, isBambooPark } from './bambooPark';
 import { parkInFront } from './chainShops';
 import type { ChunkMeshes } from './chunkMeshes';
 import type { Wall } from './colliders';
@@ -39,6 +40,7 @@ const CONES_EVERY_M = 60;
 const CONES_CHANCE = 0.3;
 const CONE_OFFSET_M = 0.5;
 const CONE_ROW_M = 1.4;
+const OLD_HOUSE_NEAR_M = 14;
 const BUSY = new Set(['trunk', 'primary', 'secondary', 'tertiary']);
 
 export interface PropWorld extends OpenLand {
@@ -88,6 +90,13 @@ function addCones(edge: RoadEdge, placer: PropPlacer): void {
   });
 }
 
+/** Deret rumah lama menempel ke trotoar, tanpa halaman berpagar. */
+const isBesideOldHouse = (p: Point, buildings: PropWorld['buildings']) =>
+  buildings.some(
+    ({ look, rings }) =>
+      look?.kind === 'oldHouse' && rings[0]!.some((corner) => distance(corner, p) < OLD_HOUSE_NEAR_M),
+  );
+
 /** Rambu dan papan lebih dulu, lalu iklan. Lampu jalan dan pohon mengisi sisanya. */
 function addSigns(
   out: ChunkMeshes,
@@ -127,13 +136,16 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
     addStreetTrees(edge, placer);
     if (BUSY.has(edge.cls)) addCones(edge, placer);
   }
+  const isWalled = (p: Point) =>
+    isAtMemorial(p, parks) || isAtBambooPark(p, parks) || isBesideOldHouse(p, world.buildings);
   for (const park of parks) if (isGraveyard(park)) addGraveyard(park, placer);
   parks.forEach((park, i) => {
     if (isMemorial(park)) addMemorialPark(park, placer);
+    else if (isBambooPark(park)) addBambooPark(park, roads, placer);
     else addParkTrees(park, i, placer);
   });
   for (const edge of walkable) {
-    addYardWalls(edge, roads, placer, (p) => isAtMemorial(p, parks));
+    addYardWalls(edge, roads, placer, isWalled);
     addYardTrees(edge, placer);
   }
   addShoreRails(world.shores, roads, placer);
@@ -141,6 +153,6 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   // Perabot mengisi ruang yang tersisa di antara tiang dan pohon.
   const furniture = new FurniturePlacer(out, placer, roads);
   for (const edge of graph.edges) furniture.line(edge);
-  for (const park of parks) if (!isGraveyard(park)) furniture.park(park);
+  for (const park of parks) if (!isGraveyard(park) && !isBambooPark(park)) furniture.park(park);
   return placer.planted;
 }

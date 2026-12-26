@@ -35,6 +35,8 @@ const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
   finned: [22, 11, 29],
   veranda: [29, 29, 24, 5],
   mosque: [29],
+  slabHotel: [29, 33, 5],
+  oldHouse: [29, 24],
   hotel: [5, 8, 11, 29],
   warehouse: [7, 10, 20],
   minimart: [29],

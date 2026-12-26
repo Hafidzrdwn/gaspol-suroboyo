@@ -2,10 +2,12 @@ import type { FacadeKind } from '../../src/world/facades';
 import type { Building } from './buildings';
 import { type ChunkMeshes, QUAD_INDEX, type Vec3 } from './chunkMeshes';
 import type { District } from './districts';
-import { distance, distanceToSegment, hash01, insideRings, lerpPoint, rectOf, triangulate } from './geometry';
+import { distance, hash01, lerpPoint, rectOf, triangulate } from './geometry';
 import { pick, TINT } from './palette';
 import type { Point } from './project';
+import { boxAround, widestSpot, yawOf } from './roofPlan';
 import { addSkirtRoof } from './skirtRoof';
+import { hasTowerOn } from './towers';
 
 interface Pitch {
   share: number;
@@ -20,6 +22,8 @@ interface Pitch {
 const PITCHES: Partial<Record<FacadeKind, Pitch>> = {
   house: { share: 0.95, maxAreaM2: 400, slope: 0.55, hipShare: 0.4, tints: TINT.tiles },
   veranda: { share: 1, maxAreaM2: 700, slope: 0.62, hipShare: 0.55, tints: TINT.tiles },
+  /** Tiap petak deret rumah lama Panglima Sudirman punya limasannya sendiri. */
+  oldHouse: { share: 1, maxAreaM2: 900, slope: 0.6, hipShare: 1, tints: [14] },
   mosque: { share: 1, maxAreaM2: 1200, slope: 0.5, hipShare: 1, tints: TINT.orangeTiles },
   oldShop: { share: 0.55, maxAreaM2: 260, slope: 0.5, hipShare: 0.15, tints: TINT.tiles },
   colonial: { share: 0.7, maxAreaM2: 900, slope: 0.6, hipShare: 0.85, tints: TINT.tiles },
@@ -53,8 +57,8 @@ function addPitchedRoof(
   building: Building,
   pitch: Pitch,
   { wall, tint }: { wall: number; tint: number },
+  ring: readonly Point[] = building.rings[0]!,
 ): void {
-  const ring = building.rings[0]!;
   const isLongFirst = distance(ring[0]!, ring[1]!) >= distance(ring[1]!, ring[2]!);
   const walls = isLongFirst ? ring : [...ring.slice(1), ring[0]!];
   const [a, b, c, d] = widened(walls, EAVE_M) as Quad;
@@ -120,43 +124,12 @@ function addGables(
   }
 }
 
-/** Arah dinding terpanjang, supaya benda di atap sejajar gedungnya. */
-function yawOf(ring: readonly Point[]): number {
-  let [yaw, longest] = [0, 0];
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length]!;
-    if (distance(a, b) > longest) [yaw, longest] = [Math.atan2(b[1] - a[1], b[0] - a[0]), distance(a, b)];
-  });
-  return yaw;
-}
-
-const SEARCH_STEPS = 9;
-
-/** Titik di atap yang paling jauh dari tepi, tempat tandon dan AC. */
-function widestSpot(rings: ReadonlyArray<readonly Point[]>): { at: Point; radius: number } {
-  const { minX, minY, maxX, maxY } = rectOf(rings[0]!);
-  let best: { at: Point; radius: number } = { at: [minX, minY], radius: 0 };
-  for (let i = 1; i < SEARCH_STEPS; i++) {
-    for (let j = 1; j < SEARCH_STEPS; j++) {
-      const at: Point = [
-        minX + ((maxX - minX) * i) / SEARCH_STEPS,
-        minY + ((maxY - minY) * j) / SEARCH_STEPS,
-      ];
-      if (!insideRings(at, rings)) continue;
-      const edges = rings.flatMap((ring) =>
-        ring.map((p, k) => distanceToSegment(at, p, ring[(k + 1) % ring.length]!)),
-      );
-      const radius = Math.min(...edges);
-      if (radius > best.radius) best = { at, radius };
-    }
-  }
-  return best;
-}
-
 const MIN_DECK_M = 1.2;
 /** Tapak rumit yang masih pantas beratap genteng. */
-const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial', 'veranda', 'mosque']);
+const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial', 'veranda', 'mosque', 'oldHouse']);
 const SKIRT_MAX_M2 = 2400;
+/** Kawasan yang gentengnya tua dan gelap. */
+const WORN: ReadonlySet<District> = new Set(['oldTown', 'south']);
 
 export function addRoof(
   out: ChunkMeshes,
@@ -166,7 +139,7 @@ export function addRoof(
   const { rings, area, height, seed } = building;
   const pitch = PITCHES[style.kind];
   const isPitched = hash01(seed, 6) < (pitch?.share ?? 0) || style.district === 'garden';
-  const isTidy = style.district !== undefined && style.district !== 'oldTown';
+  const isTidy = style.district !== undefined && !WORN.has(style.district);
   const tint = pick(isTidy ? TINT.orangeTiles : (pitch?.tints ?? TINT.tiles), hash01(seed, 4));
   const isQuad = rings.length === 1 && rings[0]!.length === 4;
   if (pitch && isPitched && isQuad && area < pitch.maxAreaM2) {
@@ -179,8 +152,12 @@ export function addRoof(
     const { slope } = pitch;
     if (addSkirtRoof(out, anchor, rings[0]!, { height, slope, room: radius, tint })) return;
   }
+  if (pitch && style.kind === 'oldHouse') {
+    addPitchedRoof(out, building, pitch, { wall: style.wall, tint }, boxAround(rings[0]!));
+    return;
+  }
   out.addFlat(anchor, 'roof', rings.flat(), triangulate(rings), height, TINT.concrete);
-  if (radius < MIN_DECK_M) return;
+  if (radius < MIN_DECK_M || hasTowerOn(at)) return;
   out.addDeck(anchor, {
     at: [...at, height],
     radius,

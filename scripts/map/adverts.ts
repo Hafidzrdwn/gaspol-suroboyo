@@ -1,4 +1,5 @@
 import { type ArtGroup, artOf, aspectOf, BANNERS, BILLBOARDS } from '../../src/world/signArt';
+import { hidesBamboo } from './bambooPark';
 import type { ChunkMeshes } from './chunkMeshes';
 import { type District, districtOf } from './districts';
 import { hash01 } from './geometry';
@@ -16,6 +17,7 @@ const FLAG = { everyM: 5.5, runM: 90, chance: 0.4, roadGap: 0.45 } as const;
 const RED_FLAG_SHARE = 0.75;
 /** Kain merah putih panjang bermotif gelombang di Pemuda, Yos Sudarso, dan Mustajab. */
 const LONG_FLAG = { form: 2, everyM: 19 } as const;
+const CLEAR_OF_BAMBOO_M = 75;
 const HAS_LONG_FLAGS: ReadonlySet<District | undefined> = new Set(['civic', 'garden']);
 const STREET_BANNER = {
   chance: 0.3,
@@ -50,7 +52,7 @@ export class AdvertPlacer {
     if (district === 'garden' || district === 'memorial') return;
     if (BIG_ROADS.has(edge.cls)) {
       this.addBillboards(edge);
-      if (!HAS_LONG_FLAGS.has(district)) this.addFlags(edge);
+      if (!HAS_LONG_FLAGS.has(district) && district !== 'south') this.addFlags(edge);
     }
     if (edge.width <= STREET_BANNER.maxWidthM && edge.cls !== 'service') this.hangAcross(edge);
     else this.addLowBanners(edge);
@@ -62,6 +64,7 @@ export class AdvertPlacer {
     for (const side of leftSides(edge))
       for (let along = first; along < length - 12; along += BILLBOARD.everyM) {
         const { p, heading } = kerbSpot(edge, along, side, BILLBOARD.roadGap);
+        if (hidesBamboo(p, CLEAR_OF_BAMBOO_M)) continue;
         if (!this.placer.canStand(p, BILLBOARD.roadGap - 0.2, BILLBOARD.wallGap)) continue;
         const { width, height, low } = BILLBOARD;
         const art = this.billboards.pick(artsOf('billboard', BILLBOARDS), p, edge.wayId + along);

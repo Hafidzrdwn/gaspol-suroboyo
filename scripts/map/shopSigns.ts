@@ -9,7 +9,7 @@ import type { Trade } from './shopTrades';
 import { type Front, MURAL, SignHanger } from './signHanger';
 
 const SHOPHOUSES: ReadonlySet<FacadeKind> = new Set(['oldShop', 'newShop', 'colonial', 'artDeco']);
-const HOMES: ReadonlySet<FacadeKind> = new Set(['house', 'veranda', 'mosque']);
+const HOMES: ReadonlySet<FacadeKind> = new Set(['house', 'veranda', 'mosque', 'oldHouse']);
 const HOME_SIGN_CHANCE = 0.2;
 const POSTER_CHANCE = { home: 0.04, business: 0.32 } as const;
 const MIN_FRONT_M = 2.6;

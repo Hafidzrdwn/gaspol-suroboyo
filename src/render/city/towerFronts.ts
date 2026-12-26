@@ -129,6 +129,16 @@ export const TOWER_FRONTS: Record<TowerKind, (front: Front) => void> = {
     far.trim.block(frame, { u: [0, length], v: [0, 1.1], z: [height - 0.5, height + 1.1] }, tint);
     entrance(front, tint);
   },
+  slabHotel(front) {
+    const { frame, far, length, height, tint } = front;
+    for (const u of [
+      [0, 0.7],
+      [length - 0.7, length],
+    ] as const)
+      far.trim.block(frame, { u, v: [0, 0.3], z: [-0.08, height + 0.4] }, tint);
+    far.trim.block(frame, { u: [0.7, length - 0.7], v: [0, 0.2], z: [height - 1.5, height + 0.2] }, SLATE);
+    entrance(front, WHITE);
+  },
   terrace(front) {
     terraces(front);
     cornice(front, 1.2, 0.3, front.tint);

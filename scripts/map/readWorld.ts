@@ -1,4 +1,5 @@
 import type { AreaBuild, AreaInput } from './assembleArea';
+import { bambooBase } from './bambooMonument';
 import { blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
 import { withGardenHeight } from './districtSearch';
 import { rectOf } from './geometry';
@@ -49,7 +50,9 @@ export function readWorld(input: AreaInput): World {
     (building) => building.look !== undefined || !isLandmarkFootprint(building, landmarks),
   );
   const water = parseWater(data, zone);
-  const { spans, mounds } = readRailway(data, zone, roads, water);
+  const railway = readRailway(data, zone, roads, water);
+  const { spans } = railway;
+  const mounds = [...railway.mounds, ...bambooBase(zone)];
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
   const parks = parseParks(data, zone);
   const mapped = ordinary

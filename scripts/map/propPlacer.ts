@@ -110,8 +110,8 @@ export class PropPlacer {
     this.lights.add(p);
   }
 
-  /** Menanam `wanted`, atau jenis lebih ramping yang muat. `roadGap` jarak batang ke tepi aspal. */
-  plant(wanted: TreeKind, p: Point, roadGap: number, yaw?: number): void {
+  /** Menanam `wanted`, atau jenis lebih ramping yang muat kalau `yaw` tidak ditentukan. `roadGap` jarak batang ke tepi aspal. */
+  plant(wanted: TreeKind, p: Point, roadGap: number, yaw?: number, size = 1): void {
     const options = yaw === undefined ? [wanted, ...NARROWER] : [wanted];
     const random = (salt: number) => hash01(Math.round(p[0] * 10) + salt * 7919, Math.round(p[1] * 10));
     const kind = options.find((option) => this.fits(option, p, roadGap) && this.hasNewLook(option, p));
@@ -120,7 +120,7 @@ export class PropPlacer {
     const tree = { at: p, kind, form };
     this.trees.add(rectOf([p]), tree);
     this.planted.push(tree);
-    this.put(kind, form, p, yaw ?? random(1) * 2 * Math.PI, 0.84 + 0.32 * random(2));
+    this.put(kind, form, p, yaw ?? random(1) * 2 * Math.PI, size * (0.84 + 0.32 * random(2)));
   }
 
   private fits(kind: TreeKind, p: Point, roadGap: number): boolean {

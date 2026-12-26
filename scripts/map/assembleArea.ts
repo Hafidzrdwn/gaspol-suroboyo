@@ -1,6 +1,7 @@
 import type { ChainKind } from '../../src/world/facades';
 import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
 import type { Area } from './areas';
+import { addBambooMonument } from './bambooMonument';
 import { addBarrier, addParapet } from './barriers';
 import { addBikeLanes } from './bikeLanes';
 import { addBuilding } from './buildingMesh';
@@ -116,13 +117,12 @@ interface EdgeWalls {
 }
 
 function buildMeshes(
-  { area, data, signalData, shopData, names, across }: AreaInput,
+  { data, signalData, shopData, names, across }: AreaInput,
   world: World,
   edges: EdgeWalls,
   signals: readonly PlacedSignal[],
 ): { out: ChunkMeshes; planted: Planted[]; chains: AreaBuild['chains'] } {
   const out = new ChunkMeshes();
-  const bounds = projectBounds(area.bounds);
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
   for (const pool of world.water) addFlatArea(out, 'water', pool, LEVEL_M.water, TINT.water);
@@ -142,7 +142,8 @@ function buildMeshes(
   for (const fence of edges.fences) addBarrier(out, fence);
   for (const rail of edges.rails) addParapet(out, rail);
   for (const span of world.spans) addViaduct(out, span);
-  addTowers(out, bounds);
+  addTowers(out, world.zone);
+  addBambooMonument(out, world.zone);
   const shops = chainFronts(world.buildings, styles);
   const offices = officeFronts(world.buildings, styles);
   const { shores } = edges;

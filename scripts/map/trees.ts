@@ -1,4 +1,5 @@
 import type { TreeKind } from '../../src/world/treeKinds';
+import { hidesBamboo } from './bambooPark';
 import { hash01, insideRings, signedArea } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
 import { MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
@@ -12,6 +13,7 @@ import type { FlatArea } from './water';
 
 const TREE_OFFSET_M = 1.5;
 const TREE_ROAD_GAP_M = 1.2;
+const CLEAR_OF_BAMBOO_M = 46;
 const PARK_ROAD_GAP_M = 1.5;
 const PARK_M2_PER_TREE = 70;
 const MAX_TREES_PER_PARK = 200;
@@ -38,7 +40,8 @@ function plantRow(edge: RoadEdge, row: TreeRow, salt: number, placer: PropPlacer
       const shifted = Math.min(length, Math.max(0, along + (random(n, 1) - 0.5) * 2.4));
       const reach = edge.width / 2 + (row.offsetM ?? TREE_OFFSET_M);
       const at = beside(frameAlong(edge.points, shifted), 0, side * reach);
-      placer.plant(pickFrom(row.mix, random(n, 2)), at, TREE_ROAD_GAP_M);
+      if (hidesBamboo(at, CLEAR_OF_BAMBOO_M)) continue;
+      placer.plant(pickFrom(row.mix, random(n, 2)), at, TREE_ROAD_GAP_M, undefined, row.size);
     }
   }
 }

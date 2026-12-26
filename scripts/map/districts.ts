@@ -6,14 +6,16 @@ export type Odds = Partial<Record<FacadeKind, number>>;
 /**
  * `heritage` pertokoan cagar budaya, `boulevard` koridor gedung kantor, `civic` Pemuda dan sekitarnya,
  * `garden` rumah kantor beratap genteng di depan Balai Kota, `memorial` sekitar Tugu Pahlawan,
- * `oldTown` ruko tua di Bubutan dan sekitarnya.
+ * `oldTown` ruko tua di Bubutan dan sekitarnya, `south` Panglima Sudirman yang teduh dan berisi kantor berhalaman.
  */
-export type District = 'heritage' | 'boulevard' | 'civic' | 'garden' | 'memorial' | 'oldTown';
+export type District = 'heritage' | 'boulevard' | 'civic' | 'garden' | 'memorial' | 'oldTown' | 'south';
 
 const STREETS: ReadonlyMap<string, District> = new Map([
   ['Jalan Tunjungan', 'heritage'],
   ['Jalan Jenderal Basuki Rachmat', 'boulevard'],
   ['Jalan Embong Malang', 'boulevard'],
+  ['Jalan Jenderal Urip Sumoharjo', 'boulevard'],
+  ['Jalan Panglima Besar Sudirman', 'south'],
   ['Jalan Pemuda', 'civic'],
   ['Jalan Yos Sudarso', 'civic'],
   ['Jalan Gubernur Suryo', 'civic'],
@@ -57,6 +59,13 @@ function oldTownOdds(floors: number, area: number): Odds {
   if (floors >= 5) return { office: 4, finned: 3, hotel: 1 };
   if (area > 700) return { office: 2, colonial: 2, oldShop: 2 };
   return { oldShop: 7, colonial: 1.5, artDeco: 1, newShop: 1.5 };
+}
+
+function southOdds(floors: number, area: number): Odds {
+  if (floors >= 12) return { slabHotel: 4, office: 3, banded: 2 };
+  if (floors >= 5) return { office: 5, banded: 2, glassTower: 2 };
+  if (area > 600) return { office: 6, colonial: 1 };
+  return { house: 5, office: 3, oldHouse: 1.5, newShop: 1 };
 }
 
 interface DistrictRules {
@@ -130,6 +139,16 @@ export const DISTRICTS: Record<District, DistrictRules> = {
     absent: new Set(['home', 'mall', 'school']),
     maxBoardM: 4.6,
     bladeChance: 0.3,
+  },
+  south: {
+    reachM: 38,
+    maxFloors: Number.POSITIVE_INFINITY,
+    odds: southOdds,
+    tints: [29, 5, 33, 11],
+    looks: new Set(['timbul', 'plat', 'neon']),
+    absent: new Set(['home', 'motor', 'build', 'mall', 'print', 'beauty', 'fashion', 'gold']),
+    maxBoardM: 4.4,
+    bladeChance: 0.08,
   },
 };
 

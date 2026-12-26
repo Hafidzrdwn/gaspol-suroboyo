@@ -133,6 +133,7 @@ function crown(sheets: Sheets, { frame, z, radius, tint, kind, random }: Deck): 
 const WIDE: ReadonlySet<FacadeKind> = new Set([
   'office',
   'hotel',
+  'slabHotel',
   'glassTower',
   'banded',
   'mall',
@@ -143,7 +144,7 @@ const WIDE: ReadonlySet<FacadeKind> = new Set([
 ]);
 
 /** Puncaknya rata walaupun tinggi. */
-const FLAT_TOPPED: ReadonlySet<FacadeKind> = new Set(['mall', 'terrace']);
+const FLAT_TOPPED: ReadonlySet<FacadeKind> = new Set(['mall', 'terrace', 'slabHotel']);
 
 /** Benda di semua atap datar satu chunk. */
 export function addRoofParts(decks: Int16Array, sheets: Sheets, farSheets: Sheets): void {

@@ -95,7 +95,8 @@ function walkLook(edge: RoadEdge, { isMedian, reach, base }: KerbSample): { tint
   if (PATTERNED.has(name)) return { tint: TINT.patternedTiles, tone: plain };
   const district = districtOf(edge);
   if (district === 'oldTown') return { tint: TINT.sidewalk, tone: striped };
-  if (district === 'memorial') return { tint: TINT.terracottaTiles, tone: terracotta };
+  if (district === 'memorial' || district === 'south')
+    return { tint: TINT.terracottaTiles, tone: terracotta };
   const isTerracotta = TERRACOTTA.has(name);
   if (PIANO.has(name) || (isTerracotta && base[1] > PIANO_FROM_Y_M))
     return { tint: TINT.pianoTiles, tone: piano };

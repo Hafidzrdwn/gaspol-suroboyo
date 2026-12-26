@@ -12,6 +12,7 @@ const WIDE_WALKS_M: ReadonlyMap<string, number> = new Map([
   ['Jalan Walikota Mustajab', 3.4],
   ['Jalan Pahlawan', 3.2],
   ['Jalan Kebon Rojo', 3],
+  ['Jalan Panglima Besar Sudirman', 2.6],
 ]);
 export const walkwayM = (street: string) => WIDE_WALKS_M.get(street) ?? SIDEWALK_M;
 export const KERB_HEIGHT_M = 0.12;

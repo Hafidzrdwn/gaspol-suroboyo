@@ -15,6 +15,7 @@ const FORMS: Partial<Record<District, readonly number[]>> = {
   civic: [1, 2, 2],
   garden: [0, 0, 1, 2],
   memorial: [3],
+  south: [2, 1, 2, 0],
 };
 const YARD = { behindM: 0.22, wallM: 2.4, lotPieces: 14, gatePieces: 3, clearOfEndM: 5 } as const;
 /** Pelataran Balai Kota terbuka ke jalan, tanpa pagar. */

@@ -55,6 +55,18 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     aged: 1,
     shutters: 1,
   },
+  oldHouse: {
+    window: [0.32, 0.32, 0.68, 0.8],
+    ground: [0.3, 0.16, 0.7, 0.86],
+    groundIs: 'home',
+    panes: [2, 3],
+    recessM: 0.2,
+    glass: [0.035, 0.035, 0.03],
+    filled: 0,
+    grime: 1,
+    aged: 1,
+    shutters: 1,
+  },
   mosque: {
     window: [0.2, 0.3, 0.8, 0.9],
     ground: [0.16, 0.3, 0.84, 1],

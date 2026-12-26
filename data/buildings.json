@@ -12,7 +12,7 @@
   {"id": "way/423211954", "name": "Ranch Market", "floors": 3, "kind": "mall", "wall": 29},
   {"id": "way/184886143", "name": "Gramedia Expo", "floors": 4, "kind": "mall", "wall": 20},
   {"id": "way/155884039", "name": "Hotel Tunjungan", "floors": 10, "kind": "office", "wall": 28},
-  {"id": "way/184885822", "name": "Crown Prince", "floors": 17, "kind": "hotel", "wall": 29},
+  {"id": "way/184885822", "name": "Crown Prince", "floors": 17, "kind": "slabHotel", "wall": 29},
   {"id": "way/155883872", "name": "Plaza Surabaya", "floors": 5, "kind": "mall", "wall": 35, "sign": "PLASA KALIMAS"},
   {"id": "way/448447081", "name": "Trillium", "floors": 32, "kind": "hotel", "wall": 29},
   {"id": "way/155884151", "name": "Gedung Medan Pemuda", "floors": 7, "kind": "glassTower", "wall": 29},
@@ -49,5 +49,15 @@
   {"id": "way/449662088", "name": "Masjid Jami Peneleh", "floors": 1.6, "kind": "mosque", "wall": 29},
   {"id": "way/449808485", "name": "Rumah H.O.S. Tjokroaminoto", "floors": 1.1, "kind": "veranda", "wall": 29},
   {"id": "way/449629335", "name": "Rumah Kelahiran Bung Karno", "floors": 1.2, "kind": "house", "wall": 29},
-  {"id": "way/1557974133", "name": "Langgar Dukur Kayu", "floors": 1.9, "kind": "house", "wall": 24}
+  {"id": "way/1557974133", "name": "Langgar Dukur Kayu", "floors": 1.9, "kind": "house", "wall": 24},
+  {"id": "way/184885898", "name": "Aria Centra Hotel", "floors": 15, "kind": "slabHotel", "wall": 33},
+  {"id": "way/385461376", "name": "Hotel Bumi, menara", "floors": 20, "kind": "slabHotel", "wall": 29},
+  {"id": "way/184885816", "name": "Bumi Mandiri II", "floors": 13, "kind": "office", "wall": 29},
+  {"id": "way/448451163", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 24},
+  {"id": "way/448451180", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29},
+  {"id": "way/448451164", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29},
+  {"id": "way/448451174", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 24},
+  {"id": "way/448451183", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29},
+  {"id": "way/448451172", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 24},
+  {"id": "way/448451168", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29}
 ]
