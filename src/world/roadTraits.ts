@@ -1,10 +1,13 @@
 import type { RoadClass } from './mapFormat';
 
 export const SIDEWALK_M = 2;
-/** Trotoar pertokoan yang menerus sampai ke dinding toko. */
-const WIDE_WALK_M = 4.5;
-const WIDE_WALKS: ReadonlySet<string> = new Set(['Jalan Tunjungan']);
-export const walkwayM = (street: string) => (WIDE_WALKS.has(street) ? WIDE_WALK_M : SIDEWALK_M);
+/** Trotoar yang sudah dilebarkan, sebagian menerus sampai ke dinding toko. */
+const WIDE_WALKS_M: ReadonlyMap<string, number> = new Map([
+  ['Jalan Tunjungan', 4.5],
+  ['Jalan Jenderal Basuki Rachmat', 3.6],
+  ['Jalan Embong Malang', 3.6],
+]);
+export const walkwayM = (street: string) => WIDE_WALKS_M.get(street) ?? SIDEWALK_M;
 export const KERB_HEIGHT_M = 0.12;
 /** Halaman dan taman di luar trotoar sedikit lebih rendah daripada aspal. */
 export const YARD_HEIGHT_M = -0.08;

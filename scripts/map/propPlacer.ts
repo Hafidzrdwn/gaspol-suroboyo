@@ -26,6 +26,7 @@ const BULK_M: Partial<Record<PropKind, number>> = {
   bin: 0.2,
   barrier: 0.3,
   waterBarrier: 0.3,
+  fence: 0.35,
   planter: 0.15,
 };
 const bulkOf = (kind: PropKind | undefined) => (kind && BULK_M[kind]) ?? 0;
@@ -75,10 +76,10 @@ export class PropPlacer {
     for (const tree of across) this.trees.add(rectOf([tree.at]), tree);
   }
 
-  lamp(p: Point, yaw: number, roadGap: number): void {
+  lamp(p: Point, yaw: number, roadGap: number, form = 0): void {
     if (!this.lights.isApart(p, LAMP_SPACING_M) || !this.all.isApart(p, CLEAR_OF_POST_M)) return;
     if (!this.isFree(p, 0.4, roadGap)) return;
-    this.put('streetLamp', 0, p, yaw, 1);
+    this.put('streetLamp', form, p, yaw, 1);
     this.lights.add(p);
   }
 
@@ -99,6 +100,12 @@ export class PropPlacer {
   /** Pohon tidak menutupi palang iklan dan papan penunjuk. */
   keepInSight(p: Point): void {
     this.signals.add(p);
+  }
+
+  /** Di bawah jembatan penyeberangan tidak ada pohon dan tiang lampu. */
+  keepLow(p: Point): void {
+    this.signals.add(p);
+    this.lights.add(p);
   }
 
   /** Menanam `wanted`, atau jenis lebih ramping yang muat. `roadGap` jarak batang ke tepi aspal. */

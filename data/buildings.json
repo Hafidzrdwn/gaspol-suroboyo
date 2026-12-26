@@ -1,0 +1,16 @@
+[
+  {"id": "way/185022340", "name": "Plaza BRI", "floors": 21, "kind": "banded", "wall": 23},
+  {"id": "way/36049850", "name": "Wisma Intiland", "floors": 12, "kind": "terrace", "wall": 29},
+  {"id": "way/184885815", "name": "Bumi Mandiri I", "floors": 13, "kind": "office", "wall": 29},
+  {"id": "way/184886142", "name": "Graha Pasifik", "floors": 12, "kind": "glassTower", "wall": 29},
+  {"id": "way/382637745", "name": "Bank Jatim", "floors": 5, "kind": "office", "wall": 29},
+  {"id": "way/184586693", "name": "Graha HSBC", "floors": 8, "kind": "office", "wall": 14},
+  {"id": "way/184586683", "name": "Bank Maspion", "floors": 7, "kind": "banded", "wall": 8},
+  {"id": "way/155884288", "name": "Gedung Ekonomi", "floors": 10, "kind": "banded", "wall": 23},
+  {"id": "way/422251188", "name": "Standard Chartered", "floors": 8, "kind": "glassTower", "wall": 29},
+  {"id": "relation/6664927", "name": "Tunjungan Plaza", "floors": 8, "kind": "mall", "wall": 5},
+  {"id": "way/423211954", "name": "Ranch Market", "floors": 3, "kind": "mall", "wall": 29},
+  {"id": "way/184886143", "name": "Gramedia Expo", "floors": 4, "kind": "mall", "wall": 20},
+  {"id": "way/155884039", "name": "Hotel Tunjungan", "floors": 10, "kind": "office", "wall": 28},
+  {"id": "way/184885822", "name": "Crown Prince", "floors": 17, "kind": "hotel", "wall": 29}
+]

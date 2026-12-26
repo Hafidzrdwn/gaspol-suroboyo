@@ -41,7 +41,7 @@ import { addRoads } from './roadMesh';
 import { orderRoads } from './roadOrder';
 import { buildRoadGraph, type RoadGraph } from './roads';
 import { addRoughRoad } from './roughRoad';
-import { addMurals, addShopSigns, chainFronts } from './shopSigns';
+import { addMurals, addShopSigns, chainFronts, officeFronts } from './shopSigns';
 import { tradesByBuilding } from './shopTrades';
 import { type PlacedSignal, placeSignals } from './signals';
 import type { StreetNames } from './streetNames';
@@ -127,7 +127,10 @@ function readWorld(input: AreaInput): World {
   const footprints = parseBuildings(data, zone);
   const graph = withoutIndoorService(buildRoadGraph(data, zone), footprints);
   const roads = new RoadIndex(graph);
-  const ordinary = footprints.filter((building) => !isLandmarkFootprint(building, landmarks));
+  // Landmark yang belum punya model khusus sementara memakai rupa dari `data/buildings.json`.
+  const ordinary = footprints.filter(
+    (building) => building.look !== undefined || !isLandmarkFootprint(building, landmarks),
+  );
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
   const buildings = ordinary
     .filter((building) => !blocked.includes(building))
@@ -161,7 +164,9 @@ function buildMeshes(
   addShopSigns(out, world.buildings, styles, trades);
   for (const barrier of barriers) addBarrier(out, barrier);
   const shops = chainFronts(world.buildings, styles);
-  return { out, planted: addProps(out, { data, signals, names, across, shops, ...world }), chains };
+  const offices = officeFronts(world.buildings, styles);
+  const planted = addProps(out, { data, signals, names, across, shops, offices, ...world });
+  return { out, planted, chains };
 }
 
 function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {

@@ -13,7 +13,7 @@ import { buildPropShape } from './propShapes';
 import type { ReadyChunk } from './readyChunk';
 
 /** Terlihat dari jauh, jadi digambar sampai batas kabut. */
-const TALL: ReadonlySet<string> = new Set(['streetLamp/0', 'flag/0', 'flag/1']);
+const TALL: ReadonlySet<string> = new Set(['streetLamp/0', 'streetLamp/1', 'flag/0', 'flag/1']);
 
 /** Pohon, tiang, dan benda jalan dari data peta. Yang terlihat selalu bisa ditabrak. */
 export class PropField {

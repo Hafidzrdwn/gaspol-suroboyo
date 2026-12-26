@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { BUMP_KINDS } from '../../src/sim/roughRoad';
-import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION, SIGN_MOUNTS } from '../../src/world/mapFormat';
+import { type BufferRef, type ChunkHeader, MAP_FORMAT_VERSION } from '../../src/world/mapFormat';
+import { SIGN_MOUNTS } from '../../src/world/signFormat';
 import type { ChunkDraft } from './chunkMeshes';
 
 const align = (bytes: number) => Math.ceil(bytes / 4) * 4;

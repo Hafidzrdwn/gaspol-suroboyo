@@ -98,5 +98,7 @@
   { "trade": "home", "name": "JUAL ES BATU & GAS", "line": "", "note": "", "look": "cat", "font": "marker", "board": "#eef4f6", "ink": "#123a8a", "accent": "#c5161d" },
   { "trade": "home", "name": "Terima Jahitan", "line": "Permak - Bordir - Seragam", "note": "", "look": "cat", "font": "kaushan", "board": "#f3e4e8", "ink": "#7a1a4a", "accent": "#1b1b1b" },
   { "trade": "home", "name": "DIJUAL / DIKONTRAKKAN", "line": "Tanpa Perantara", "note": "", "look": "putih", "font": "anton", "board": "#fff24d", "ink": "#c5161d", "accent": "#1b1b1b" },
-  { "trade": "home", "name": "Rumah Ketua RT 04", "line": "RW 07", "note": "", "look": "plat", "font": "barlow", "board": "#17683a", "ink": "#ffffff", "accent": "#ffffff" }
+  { "trade": "home", "name": "Rumah Ketua RT 04", "line": "RW 07", "note": "", "look": "plat", "font": "barlow", "board": "#17683a", "ink": "#ffffff", "accent": "#ffffff" },
+  { "trade": "mall", "name": "MAL TUNJUNGAN", "line": "", "note": "", "look": "timbul", "font": "poppins", "board": "#f3efe4", "ink": "#1c2f5c", "accent": "#c79a3b" },
+  { "trade": "mall", "name": "PLASA KALIASIN", "line": "", "note": "", "look": "timbul", "font": "archivo", "board": "#e9e4d8", "ink": "#a3262b", "accent": "#a3262b" }
 ]

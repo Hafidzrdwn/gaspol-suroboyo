@@ -1,5 +1,6 @@
 import { artOf, aspectOf, MENUS } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
+import { districtOf } from './districts';
 import { CORNER_BOLLARDS, type Row, rowsOf } from './furnitureRows';
 import { distance, hash01, insideRings, lerpPoint, signedArea } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
@@ -34,7 +35,7 @@ export class FurniturePlacer {
   line(edge: RoadEdge): void {
     const length = edgeLength(edge);
     for (const side of [1, -1] as const) {
-      if (BIG_ROADS.has(edge.cls) && length > 4 * CORNER_M)
+      if (BIG_ROADS.has(edge.cls) && !districtOf(edge.name) && length > 4 * CORNER_M)
         this.group(edge, side, CORNER_M, CORNER_BOLLARDS, 7);
       for (const [n, row] of rowsOf(edge).entries()) {
         const first = hash01(edge.wayId + edge.from, 200 + n) * row.everyM;

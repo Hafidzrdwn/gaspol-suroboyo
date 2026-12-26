@@ -65,6 +65,27 @@ def billboard(sign, size, rng):
     return image
 
 
+def wide_billboard(sign, size, rng):
+    """Iklan melintang: foto di sisi kanan yang melebur ke warna papan, tulisan di kiri."""
+    w, h = size
+    dark, bright = shades(sign["board"])
+    image = slope(w, h, bright, dark, 70)
+    if sign["photo"]:
+        shot = cover(sign["photo"], round(w * 0.62), h)
+        fade = Image.linear_gradient("L").rotate(90).resize(shot.size).point(lambda v: min(255, round(v * 2.4)))
+        image.paste(shot, (w - shot.width, 0), fade)
+    else:
+        pen = ImageDraw.Draw(image)
+        for i in range(3):
+            left = w * (0.66 + i * 0.12)
+            pen.polygon([(left, h), (left + w * 0.06, h), (left + w * 0.2, 0), (left + w * 0.14, 0)], fill=mix(sign["board"], sign["accent"], 0.4))
+    write(image, sign["title"], sign["font"], (w * 0.04, h * 0.1, w * 0.55, h * 0.66), sign["ink"], rows=2, shade=mix(sign["board"], "#000000", 0.5), drop=6)
+    pen = ImageDraw.Draw(image)
+    pen.rectangle((0, h * 0.78, w, h), fill=solid(sign["accent"]))
+    write(image, sign["line"], "semibold", (w * 0.04, h * 0.81, w * 0.96, h * 0.97), contrast(sign["accent"]))
+    return image
+
+
 CALLS = ("HUB: 08xx-xxxx-xx", "WA SAJA YA", "DATANG LANGSUNG", "TLP. 031-xxxxxx", "TANPA PERANTARA")
 
 

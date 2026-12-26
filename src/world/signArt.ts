@@ -52,6 +52,7 @@ const SHEETS = {
   logo: { count: LOGOS.length, cellW: 512, cellH: 128 },
   chip: { count: CHIPS.length, cellW: 128, cellH: 128 },
   totem: { count: TOTEMS.length, cellW: 160, cellH: 320 },
+  wide: { count: BILLBOARDS.length, cellW: 408, cellH: 204 },
   street: { count: 50, cellW: 204, cellH: 48 },
 } as const satisfies Record<string, Sheet>;
 export type ArtGroup = keyof typeof SHEETS;

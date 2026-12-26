@@ -17,7 +17,7 @@ const isChain = (kind: FacadeKind): kind is ChainKind =>
 
 function frontsOf(
   { rings, height, seed }: Building,
-  { kind, sides, isHeritage }: ReturnType<BuildingStyles['of']>,
+  { kind, sides, district }: ReturnType<BuildingStyles['of']>,
   wanted: readonly WallSide[] = ['front', 'tight'],
 ): Front[] {
   const ring = rings[0]!;
@@ -28,7 +28,7 @@ function frontsOf(
     if (!wanted.includes(side) || length < MIN_FRONT_M) return [];
     const yaw = Math.atan2(a[0] - b[0], b[1] - a[1]);
     return [
-      { edge: i, a, b, length, yaw, height, kind, seed: seed + i, isTight: side === 'tight', isHeritage },
+      { edge: i, a, b, length, yaw, height, kind, seed: seed + i, isTight: side === 'tight', district },
     ];
   });
 }
@@ -39,6 +39,14 @@ export const chainFronts = (buildings: readonly Building[], styles: BuildingStyl
     const style = styles.of(building);
     const { kind } = style;
     return isChain(kind) ? frontsOf(building, style, ['front']).map((front) => ({ front, kind })) : [];
+  });
+
+/** Muka gedung kantor, hotel, dan bank di koridor gedung tinggi. */
+export const officeFronts = (buildings: readonly Building[], styles: BuildingStyles): Front[] =>
+  buildings.flatMap((building) => {
+    const style = styles.of(building);
+    const isTower = !SHOPHOUSES.has(style.kind) && style.kind !== 'house' && style.kind !== 'mall';
+    return style.district === 'boulevard' && isTower ? frontsOf(building, style, ['front']) : [];
   });
 
 /** Papan toko, nama gedung, dan poster di semua dinding yang menghadap jalan. */
@@ -59,7 +67,8 @@ export function addShopSigns(
       else if (front.kind !== 'house') hanger.towerName(front, known);
       else if (random < HOME_SIGN_CHANCE) hanger.homeSign(front);
       const posters = POSTER_CHANCE[front.kind === 'house' ? 'home' : 'business'];
-      if (!front.isHeritage && hash01(front.seed, 7) < posters) hanger.posterRow(front);
+      if (!front.district && hash01(front.seed, 7) < posters) hanger.posterRow(front);
+      if (front.district === 'boulevard' && isShop) hanger.roofBoard(front);
     }
   }
 }

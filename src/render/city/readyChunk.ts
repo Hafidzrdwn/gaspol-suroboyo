@@ -1,6 +1,7 @@
 import { type DecodedChunk, type DecodedProps, decodeChunk } from '../../world/decodeChunk';
-import { CHUNK_SIZE_M, chunkCenter, SIGN_FIELDS } from '../../world/mapFormat';
+import { CHUNK_SIZE_M, chunkCenter } from '../../world/mapFormat';
 import { fromSite, isInSite, type Site } from '../../world/placeSites';
+import { SIGN_FIELDS } from '../../world/signFormat';
 import { SITE_LAYOUTS } from '../../world/siteLayout';
 import { CROWN_M, isTreeKind } from '../../world/treeKinds';
 import type { ChunkRequest } from './chunkReader';

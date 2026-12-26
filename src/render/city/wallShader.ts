@@ -83,7 +83,8 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   vec4 box = isGround && isFront ? uWallLooks[first + 1] : uWallLooks[first];
   if (isDoor) box = vec4(0.32, 0.0, 0.68, 0.72);
   if (isGround && !isFront) box.y = max(box.y, 0.34);
-  float filled = isFront ? glass.w : glass.w * 0.62;
+  // Menara berjendela penuh di semua sisi, gedung kecil hanya di sebagian.
+  float filled = isFront || glass.w > 0.99 ? glass.w : glass.w * 0.62;
   float hasOpening = isGround && isFront ? 1.0 : step(hash21(cell + seed * 2.11 + 19.0), filled);
 
   vec2 metres = vec2(extra.y, ${FLOOR_M.toFixed(1)});

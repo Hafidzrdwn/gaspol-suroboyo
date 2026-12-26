@@ -146,6 +146,37 @@ const LOOKS: Record<FacadeKind, WallLook> = {
     filled: 0.9,
     grime: 0.5,
   },
+  banded: {
+    window: [0, 0.17, 1, 1],
+    ground: [0.02, 0, 0.98, 0.94],
+    groundIs: 'lobby',
+    panes: [2, 2],
+    recessM: 0.05,
+    glass: [0.09, 0.23, 0.33],
+    filled: 1,
+    grime: 0.15,
+  },
+  mall: {
+    window: [0.1, 0.3, 0.9, 0.7],
+    ground: [0.03, 0.02, 0.97, 0.92],
+    groundIs: 'store',
+    panes: [3, 1],
+    recessM: 0.6,
+    glass: [0.42, 0.36, 0.26],
+    filled: 0,
+    grime: 0.35,
+    shelves: 1,
+  },
+  terrace: {
+    window: [0, 0.3, 1, 0.92],
+    ground: [0.02, 0, 0.98, 0.9],
+    groundIs: 'lobby',
+    panes: [3, 1],
+    recessM: 0.4,
+    glass: [0.03, 0.045, 0.05],
+    filled: 1,
+    grime: 0.7,
+  },
 };
 
 export const LOOK_VECTORS = 5;

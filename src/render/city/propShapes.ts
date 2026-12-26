@@ -2,6 +2,7 @@ import { type BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidRules';
 import { box, rod } from '../vehicles/shapes';
+import { boulevardPlanter, fence, paintedBall } from './boulevardShapes';
 import {
   barrier,
   bin,
@@ -18,6 +19,7 @@ import { bench } from './seatShapes';
 import { becak, cart, parkedBike, tent } from './stallShapes';
 
 const POLE = '#5d666d';
+const ORANGE_POLE = '#d2502a';
 const BURIED_M = 0.1;
 const LAMP = '#fff1cf';
 
@@ -48,10 +50,29 @@ export function bendyPost(top: number, foot: number, tip: number, sides: number,
   ];
 }
 
-/** Lengan lampu mengarah ke +X. */
-const streetLamp = () => [
+/** Tiang oranye yang melengkung ke atas jalan, seperti di Basuki Rahmat. */
+const curvedLamp = () => {
+  const bow = [
+    [0.05, 5],
+    [0.3, 5.95],
+    [0.85, 6.65],
+    [1.5, 6.95],
+  ] as const;
+  return [
+    ...bendyPost(5, 0.09, 0.06, 6, ORANGE_POLE),
+    ...bow
+      .slice(1)
+      .map(([x, y], i) => painted(rod([bow[i]![0], bow[i]![1], 0], [x, y, 0], 0.055, 0.045, 5), ORANGE_POLE)),
+  ];
+};
+const straightLamp = () => [
   ...bendyPost(6.6, 0.075, 0.05, 5, POLE),
   painted(rod([0, 6.5, 0], [1.5, 6.95, 0], 0.045, 0.035, 4), POLE),
+];
+
+/** Lengan lampu mengarah ke +X. */
+const streetLamp = (form: number) => [
+  ...(form === 1 ? curvedLamp() : straightLamp()),
   painted(box([0.6, 0.09, 0.2], [1.65, 6.95, 0]), POLE),
   painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
 ];
@@ -73,10 +94,11 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   bench,
   gardenLamp,
   bin,
-  planter,
-  bollard,
+  planter: (form) => (form === 4 ? boulevardPlanter() : planter(form)),
+  bollard: (form) => (form > 1 ? paintedBall(form) : bollard(form)),
   barrier,
   waterBarrier,
+  fence,
   utilityPole,
   cart,
   tent,

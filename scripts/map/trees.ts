@@ -1,5 +1,6 @@
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { TreeKind } from '../../src/world/treeKinds';
+import { districtOf } from './districts';
 import { hash01, insideRings, signedArea } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
 import { MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
@@ -17,6 +18,8 @@ interface Row {
   /** Bagian titik yang ditanami. */
   filled: number;
   mix: Mix;
+  /** Dari tepi aspal ke batangnya. */
+  offsetM?: number;
 }
 
 const AVENUE: Row = {
@@ -59,6 +62,17 @@ const TUNJUNGAN: Row = {
     ['fanPalm', 0.18],
   ],
 };
+/** Basuki Rahmat dan Embong Malang: trembesi tua yang tajuknya bertemu di atas trotoar. */
+const BOULEVARD: Row = {
+  everyM: 7.2,
+  filled: 0.95,
+  offsetM: 2.1,
+  mix: [
+    ['rainTree', 0.6],
+    ['shadeTree', 0.32],
+    ['tabebuya', 0.08],
+  ],
+};
 const PARK: Mix = [
   ['rainTree', 0.42],
   ['shadeTree', 0.28],
@@ -93,7 +107,8 @@ function pickFrom(mix: Mix, random: number): TreeKind {
 
 /** Deretan pohon di kedua trotoar. Jaraknya sengaja tidak persis sama. */
 export function addStreetTrees(edge: RoadEdge, placer: PropPlacer): void {
-  const row = edge.name === 'Jalan Tunjungan' ? TUNJUNGAN : ROWS[edge.cls];
+  const district = districtOf(edge.name);
+  const row = district ? { heritage: TUNJUNGAN, boulevard: BOULEVARD }[district] : ROWS[edge.cls];
   if (!row) return;
   const length = edgeLength(edge);
   for (const side of [1, -1] as const) {
@@ -102,7 +117,11 @@ export function addStreetTrees(edge: RoadEdge, placer: PropPlacer): void {
     for (let n = 0, along = random(0, 4) * row.everyM; along < length; n++, along += row.everyM) {
       if (random(n, 0) > row.filled) continue;
       const shifted = Math.min(length, Math.max(0, along + (random(n, 1) - 0.5) * 2.4));
-      const at = beside(frameAlong(edge.points, shifted), 0, side * (edge.width / 2 + TREE_OFFSET_M));
+      const at = beside(
+        frameAlong(edge.points, shifted),
+        0,
+        side * (edge.width / 2 + (row.offsetM ?? TREE_OFFSET_M)),
+      );
       placer.plant(pickFrom(row.mix, random(n, 2)), at, TREE_ROAD_GAP_M);
     }
   }

@@ -3,10 +3,14 @@ import { hasSidewalk } from '../../src/world/roadTraits';
 import { AdvertPlacer } from './adverts';
 import { parkInFront } from './chainShops';
 import type { ChunkMeshes } from './chunkMeshes';
+import { districtOf } from './districts';
+import { addFences } from './fences';
+import { addFootbridges } from './footbridges';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { FurniturePlacer } from './furniture';
 import { distance, hash01, lerpPoint } from './geometry';
 import { KampungPlacer } from './kampung';
+import { addOfficeYard } from './officeYards';
 import type { OsmData } from './osm';
 import type { Point } from './project';
 import { type Planted, PropPlacer } from './propPlacer';
@@ -16,6 +20,7 @@ import type { Front } from './signHanger';
 import type { StreetNames } from './streetNames';
 import { TrafficSignPlacer } from './trafficSigns';
 import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees } from './trees';
+import { Variety } from './variety';
 import type { FlatArea } from './water';
 
 const LAMP_EVERY_M = 34;
@@ -36,6 +41,8 @@ export interface PropWorld extends OpenLand {
   names: StreetNames;
   /** Dinding depan minimarket, restoran, dan kafe. */
   shops: ReadonlyArray<{ front: Front; kind: ChainKind }>;
+  /** Muka gedung kantor di koridor yang berhalaman. */
+  offices: readonly Front[];
   /** Pohon di petak yang sudah dibangun. */
   across: readonly Planted[];
 }
@@ -95,10 +102,15 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   addTaggedTrees(world.data, placer);
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
   const kampung = new KampungPlacer(out, placer, isFree, graph);
+  addFootbridges(out, world, placer, isFree);
   addSigns(out, world, placer, kampung);
+  const tenants = new Variety();
+  for (const front of world.offices) addOfficeYard(out, front, placer, tenants);
   for (const { front, kind } of world.shops) parkInFront(front, kind, placer);
   for (const edge of walkable) {
-    alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2));
+    const lamp = districtOf(edge.name) === 'boulevard' ? 1 : 0;
+    alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2, lamp));
+    addFences(edge, roads, placer);
     addMedianPlants(edge, roads, placer);
     addStreetTrees(edge, placer);
     if (BUSY.has(edge.cls)) addCones(edge, placer);

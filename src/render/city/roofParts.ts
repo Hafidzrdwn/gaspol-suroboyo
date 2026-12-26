@@ -1,7 +1,8 @@
 import { type FacadeKind, FLOOR_M, unpackStyle } from '../../world/facades';
 import { DECK_FIELDS } from '../../world/mapFormat';
+import { boardArt, cellOf } from '../../world/signArt';
 import { hash } from '../textures/noise';
-import { moved } from './frames';
+import { moved, wrap } from './frames';
 import type { Frame, Sheets } from './partSheet';
 
 /** Atap datar tempat benda berdiri, dalam meter. */
@@ -17,6 +18,15 @@ interface Deck {
 const STEEL = 31;
 const WHITE = 29;
 const TANKS = [30, 30, 10, 31] as const;
+const RED = 17;
+const MAST = { footM: 1.1, pieces: 7, chance: 0.4 } as const;
+/** Garis lampu di tepi mahkota, menyala malam hari. */
+const CROWN_LIGHT = {
+  chance: 0.55,
+  tallM: 0.28,
+  glow: 95,
+  colors: ['ledGold', 'ledSky', 'ledRose'],
+} as const;
 const TALL_FROM_M = 8 * FLOOR_M;
 
 /** Tandon air di atas menara besi pendek. */
@@ -61,8 +71,37 @@ function wideRoof({ trim, metal }: Sheets, { frame, z, radius, tint, random }: D
   }
 }
 
-/** Mahkota menara: bertingkat mengecil, kadang bertiang. */
-function crown({ trim, metal }: Sheets, { frame, z, radius, tint, kind, random }: Deck): void {
+/** Menara antena berangka, belang merah putih seperti di samping Bumi Mandiri. */
+function latticeMast({ metal }: Sheets, frame: Frame, z: number, heightM: number): void {
+  const widthAt = (share: number) => MAST.footM * (1 - 0.72 * share);
+  for (let n = 0; n < MAST.pieces; n++) {
+    const tint = n % 2 === 0 ? RED : WHITE;
+    const half = widthAt(n / MAST.pieces);
+    const [low, high] = [n, n + 1].map((step) => z + (step / MAST.pieces) * heightM) as [number, number];
+    for (const [u, v] of [
+      [-half, -half],
+      [half, -half],
+      [half, half],
+      [-half, half],
+    ] as const)
+      metal.block(frame, { u: [u - 0.06, u + 0.06], v: [v - 0.06, v + 0.06], z: [low, high] }, tint, true);
+    for (const at of [low, (low + high) / 2]) {
+      metal.block(frame, { u: [-half, half], v: [-half, -half + 0.06], z: [at, at + 0.07] }, tint, true);
+      metal.block(frame, { u: [-half, half], v: [half - 0.06, half], z: [at, at + 0.07] }, tint, true);
+    }
+  }
+  metal.block(frame, { u: [-0.05, 0.05], v: [-0.05, 0.05], z: [z + heightM, z + heightM + 3] }, RED, true);
+  metal.drum(
+    moved(frame, widthAt(0.7) + 0.3, 0),
+    0.55,
+    [z + heightM * 0.68, z + heightM * 0.68 + 0.5],
+    WHITE,
+  );
+}
+
+/** Mahkota menara: bertingkat mengecil, kadang berlampu garis atau bertiang. */
+function crown(sheets: Sheets, { frame, z, radius, tint, kind, random }: Deck): void {
+  const { trim, metal, sign } = sheets;
   let [half, low] = [radius * 0.72, z];
   const steps = 1 + Math.floor(random(1) * 3);
   for (let n = 0; n < steps; n++) {
@@ -73,9 +112,16 @@ function crown({ trim, metal }: Sheets, { frame, z, radius, tint, kind, random }
       n % 2 === 0 ? tint : WHITE,
       true,
     );
+    if (n === 0 && random(11) < CROWN_LIGHT.chance) {
+      const color = CROWN_LIGHT.colors[Math.floor(random(12) * CROWN_LIGHT.colors.length)]!;
+      const edge = [-half - 0.02, half + 0.02] as const;
+      const z = [high - CROWN_LIGHT.tallM, high] as const;
+      wrap(sign, frame, { u: edge, v: edge, z }, cellOf(boardArt(color)), { glow: CROWN_LIGHT.glow });
+    }
     [half, low] = [half * 0.68, high];
   }
-  if (kind === 'glassTower' || random(8) < 0.4)
+  if (kind !== 'hotel' && random(10) < MAST.chance) latticeMast(sheets, frame, low, 11 + 7 * random(9));
+  else if (kind === 'glassTower' || random(8) < 0.4)
     metal.block(
       frame,
       { u: [-0.12, 0.12], v: [-0.12, 0.12], z: [low, low + 6 + 6 * random(9)] },
@@ -88,10 +134,16 @@ const WIDE: ReadonlySet<FacadeKind> = new Set([
   'office',
   'hotel',
   'glassTower',
+  'banded',
+  'mall',
+  'terrace',
   'warehouse',
   'minimart',
   'fastfood',
 ]);
+
+/** Puncaknya rata walaupun tinggi. */
+const FLAT_TOPPED: ReadonlySet<FacadeKind> = new Set(['mall', 'terrace']);
 
 /** Benda di semua atap datar satu chunk. */
 export function addRoofParts(decks: Int16Array, sheets: Sheets, farSheets: Sheets): void {
@@ -108,7 +160,7 @@ export function addRoofParts(decks: Int16Array, sheets: Sheets, farSheets: Sheet
       kind,
       random: (salt) => hash(seed, salt, 42),
     };
-    if (deck.z >= TALL_FROM_M) crown(farSheets, deck);
+    if (deck.z >= TALL_FROM_M && !FLAT_TOPPED.has(kind)) crown(farSheets, deck);
     else if (WIDE.has(kind) && deck.radius > 3) wideRoof(sheets, deck);
     else smallRoof(sheets, deck);
   }

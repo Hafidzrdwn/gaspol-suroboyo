@@ -47,6 +47,10 @@ const job = {
     ),
     ...cellsOf('totem', TOTEMS),
     ...cellsOf(
+      'wide',
+      BILLBOARDS.map((ad) => ({ ...ad, look: 'lebar' })),
+    ),
+    ...cellsOf(
       'street',
       streets.map((name) => ({ name })),
     ),

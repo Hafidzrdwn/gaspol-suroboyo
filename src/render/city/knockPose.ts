@@ -22,6 +22,7 @@ const ON_SIDEWALK: ReadonlySet<SolidKind> = new Set([
   'bollard',
   'barrier',
   'waterBarrier',
+  'fence',
   'cart',
   'tent',
   'becak',

@@ -4,6 +4,7 @@ import { hash } from '../textures/noise';
 import { CHAIN_FRONTS } from './chainFronts';
 import { HERITAGE_FRONTS } from './heritageFronts';
 import type { Frame, Sheets } from './partSheet';
+import { cornice, slab, TOWER_FRONTS } from './towerFronts';
 import { columnsOf, eachWall } from './walls';
 
 /** Satu dinding yang menghadap jalan. Ukuran dalam meter. */
@@ -27,32 +28,11 @@ const WHITE = 29;
 const STEEL = 31;
 const AWNINGS = [15, 17, 10, 16] as const;
 const ACCENTS = [15, 16, 17, 31, 29] as const;
-/** Di atas lantai ini ornamen per lantai tidak terbaca dari jalan. */
-const DETAILED_FLOORS = 11;
 /** Di atas papan toko, yang menutupi bagian bawah lantai dua. */
 const AC_ABOVE_FLOOR_M = 1.85;
 
 const pick = <Item>(items: readonly Item[], random: number): Item =>
   items[Math.floor(random * items.length)]!;
-const upperFloors = ({ floors }: Front) =>
-  Array.from({ length: Math.min(floors, DETAILED_FLOORS) - 1 }, (_, i) => i + 1);
-
-function cornice({ frame, sheets, length, height }: Front, rise: number, depth: number, tint = WHITE): void {
-  sheets.trim.block(frame, { u: [0, length], v: [0, depth], z: [height - 0.1, height + rise] }, tint);
-}
-
-function slab({ frame, sheets, length }: Front, z: number, depth: number, thick: number, tint: number): void {
-  sheets.trim.block(frame, { u: [0, length], v: [0, depth], z: [z - thick, z] }, tint);
-}
-
-function entrance({ frame, sheets, length, hasRoom }: Front, tint: number): void {
-  if (!hasRoom || length < 7) return;
-  const half = Math.min(3, length * 0.3);
-  const u = [length / 2 - half, length / 2 + half] as const;
-  sheets.trim.block(frame, { u, v: [0, 1.7], z: [3.2, 3.5] }, tint);
-  for (const at of [u[0] + 0.15, u[1] - 0.15])
-    sheets.metal.block(frame, { u: [at - 0.06, at + 0.06], v: [1.45, 1.57], z: [-0.08, 3.2] }, STEEL, true);
-}
 
 /** Unit luar AC yang menempel di samping jendela. */
 function airConditioners({ frame, sheets, length, columns, floors, random }: Front): void {
@@ -68,6 +48,7 @@ function airConditioners({ frame, sheets, length, columns, floors, random }: Fro
 const DECORATE: Record<FacadeKind, (front: Front) => void> = {
   ...CHAIN_FRONTS,
   ...HERITAGE_FRONTS,
+  ...TOWER_FRONTS,
   house(front) {
     const { frame, sheets, length, hasRoom, random } = front;
     if (hasRoom && random(1) < 0.8)
@@ -102,32 +83,6 @@ const DECORATE: Record<FacadeKind, (front: Front) => void> = {
       sheets.trim.block(frame, { u, v: [0, 0.32], z: [FLOOR_M, height] }, accent);
     if (hasRoom) slab(front, 3.3, 1.1, 0.22, accent);
     airConditioners(front);
-  },
-  office(front) {
-    for (const floor of upperFloors(front)) slab(front, floor * FLOOR_M + 0.1, 0.45, 0.28, front.tint);
-    cornice(front, 0.9, 0.2, front.tint);
-    entrance(front, WHITE);
-  },
-  glassTower(front) {
-    const { frame, sheets, length, height } = front;
-    for (const u of [
-      [0, 0.5],
-      [length - 0.5, length],
-    ] as const)
-      sheets.trim.block(frame, { u, v: [0, 0.35], z: [-0.08, height] }, front.tint);
-    cornice(front, 1.4, 0.35, front.tint);
-    entrance(front, STEEL);
-  },
-  hotel(front) {
-    const { frame, sheets, length } = front;
-    for (const floor of upperFloors(front)) {
-      const z = floor * FLOOR_M;
-      const u = [0.35, length - 0.35] as const;
-      sheets.trim.block(frame, { u, v: [0, 0.95], z: [z - 0.12, z + 0.06] }, front.tint);
-      sheets.metal.block(frame, { u, v: [0.88, 0.94], z: [z + 0.06, z + 1] }, STEEL, true);
-    }
-    cornice(front, 0.8, 0.3);
-    entrance(front, WHITE);
   },
   warehouse(front) {
     const { frame, sheets, length, hasRoom, random } = front;

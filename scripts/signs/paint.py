@@ -22,6 +22,7 @@ SHEETS = {"laptop": (1, 84), "phone": (0.625, 82)}
 AD_LOOKS = {
     "menu": (ad_looks.menu, 0.45),
     "iklan": (ad_looks.billboard, 0.2),
+    "lebar": (ad_looks.wide_billboard, 0.2),
     "tempel": (ad_looks.poster, 0.8),
     "gapura": (ad_looks.gate, 0.6),
     "mural": (ad_looks.mural, 0.75),

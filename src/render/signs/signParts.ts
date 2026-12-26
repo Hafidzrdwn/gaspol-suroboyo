@@ -1,7 +1,8 @@
-import { SIGN_FIELDS, SIGN_MOUNTS, type Sign, type SignMount } from '../../world/mapFormat';
 import { artOf, BILLBOARDS, cellOf } from '../../world/signArt';
+import { SIGN_FIELDS, SIGN_MOUNTS, type Sign, type SignMount } from '../../world/signFormat';
 import { flipped } from '../city/frames';
 import type { Frame, Sheets } from '../city/partSheet';
+import { hangBridge, hangPylon, hangRoofBoard, hangStairs } from './bridgeParts';
 import { hangCable, hangGate, hangLights } from './spanParts';
 
 const STEEL = 31;
@@ -14,7 +15,7 @@ const BLADE_THICK_M = 0.14;
 const PASTED_M = 0.03;
 const BILLBOARD_THICK_M = 0.36;
 /** Terang papan di malam hari, 0 sampai 100. */
-const GLOW: Record<SignMount, number> = {
+export const GLOW: Record<SignMount, number> = {
   board: 42,
   blade: 60,
   banner: 0,
@@ -25,6 +26,10 @@ const GLOW: Record<SignMount, number> = {
   cable: 0,
   lights: 0,
   plate: 16,
+  roof: 80,
+  pylon: 0,
+  bridge: 70,
+  stairs: 0,
 };
 /** Tempelan digambar di atas dinding di belakangnya. */
 const PASTED_ORDER = 24;
@@ -118,6 +123,10 @@ const HANG: Record<SignMount, (hung: Hung) => void> = {
   gate: hangGate,
   cable: hangCable,
   lights: hangLights,
+  roof: hangRoofBoard,
+  pylon: hangPylon,
+  bridge: hangBridge,
+  stairs: hangStairs,
   flat({ sign, frame, z, near }) {
     const u = [-sign.width / 2, sign.width / 2] as const;
     // Tulisan papan penunjuk menempel di muka papan, bukan di dinding.

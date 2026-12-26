@@ -12,6 +12,9 @@ export const FACADE_KINDS = [
   'minimart',
   'fastfood',
   'cafe',
+  'banded',
+  'mall',
+  'terrace',
 ] as const;
 export type FacadeKind = (typeof FACADE_KINDS)[number];
 /** Tempat usaha yang bangunannya mengikuti waralabanya, bukan rukonya. */
@@ -37,6 +40,9 @@ export const BAY_M: Record<FacadeKind, number> = {
   minimart: 3.4,
   fastfood: 3.1,
   cafe: 2.7,
+  banded: 3,
+  mall: 6,
+  terrace: 4,
 };
 
 /** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 1023. */

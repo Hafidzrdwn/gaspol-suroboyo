@@ -1,6 +1,7 @@
 import type { Bump } from '../../src/sim/roughRoad';
-import { chunkCenter, chunkCoord, type MeshLayer, type PropKind, type Sign } from '../../src/world/mapFormat';
+import { chunkCenter, chunkCoord, type MeshLayer, type PropKind } from '../../src/world/mapFormat';
 import { LATERAL_ZERO } from '../../src/world/roadTraits';
+import type { Sign } from '../../src/world/signFormat';
 import type { Point } from './project';
 
 export type Vec3 = readonly [x: number, y: number, z: number];

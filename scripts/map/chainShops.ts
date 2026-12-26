@@ -1,5 +1,6 @@
 import { CHAIN_KINDS, type ChainKind, FLOOR_M } from '../../src/world/facades';
 import type { Building } from './buildings';
+import { districtOf } from './districts';
 import { hash01, rectOf } from './geometry';
 import type { RoadIndex } from './junctions';
 import type { PropPlacer } from './propPlacer';
@@ -10,8 +11,6 @@ import type { Front } from './signHanger';
 const TRADE_OF: Record<ChainKind, Trade> = { fastfood: 'fastfood', minimart: 'store', cafe: 'cafe' };
 /** Mal dan menara tetap memakai mukanya sendiri. */
 const FIT = { minM2: 60, maxM2: 700, maxFloors: 4, roadM: 40 } as const;
-/** Deretan bersejarah, tempat kafe memang menempati gedung lama. */
-const HERITAGE_ROAD = 'Jalan Tunjungan';
 
 /** Gedung yang menurut OSM berisi minimarket, restoran cepat saji, atau kafe. */
 export function chainBuildings(
@@ -27,7 +26,8 @@ export function chainBuildings(
     const { minX, minY, maxX, maxY } = rectOf(rings[0]!);
     const reach = FIT.roadM + Math.max(maxX - minX, maxY - minY) / 2;
     const road = roads.nearest([(minX + maxX) / 2, (minY + maxY) / 2], reach, ({ name }) => name !== '');
-    if (road?.edge.name !== HERITAGE_ROAD) chains.set(building, kind);
+    // Di deretan bersejarah, kafe memang menempati gedung lama.
+    if (districtOf(road?.edge.name ?? '') !== 'heritage') chains.set(building, kind);
   }
   return chains;
 }

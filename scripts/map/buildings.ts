@@ -10,6 +10,7 @@ import {
   simplifyRing,
 } from './geometry';
 import { RoadIndex, type RoadSegment } from './junctions';
+import { KNOWN_BUILDINGS, type KnownLook } from './knownBuildings';
 import { elementId, type OsmData, type OsmElement, ringsOf } from './osm';
 import type { Point, Rect } from './project';
 import type { RoadEdge, RoadGraph } from './roads';
@@ -23,6 +24,8 @@ export interface Building {
   rings: Point[][];
   area: number;
   height: number;
+  /** Hanya untuk gedung di `data/buildings.json`. */
+  look?: KnownLook;
 }
 
 const SIMPLIFY_M = 0.3;
@@ -54,8 +57,10 @@ function toBuildings(element: OsmElement): Building[] {
       .filter((hole) => hole.length > 2);
     const tags = element.tags ?? {};
     const seed = element.id + i;
-    const height = readHeight(tags, area, seed);
-    return [{ id: elementId(element), seed, name: tags.name ?? '', rings: [ring, ...holes], area, height }];
+    const known = KNOWN_BUILDINGS.get(elementId(element));
+    const height = known ? known.floors * FLOOR_M : readHeight(tags, area, seed);
+    const building = { id: elementId(element), seed, name: tags.name ?? '', rings: [ring, ...holes] };
+    return [{ ...building, area, height, ...(known && { look: known.look }) }];
   });
 }
 
