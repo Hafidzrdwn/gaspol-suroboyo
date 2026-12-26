@@ -18,6 +18,8 @@ const RED_FLAG_SHARE = 0.75;
 /** Kain merah putih panjang bermotif gelombang di Pemuda, Yos Sudarso, dan Mustajab. */
 const LONG_FLAG = { form: 2, everyM: 19 } as const;
 const CLEAR_OF_BAMBOO_M = 75;
+/** Teduh atau dipenuhi lapak, jadi tanpa umbul-umbul. */
+const HAS_NO_FLAGS: ReadonlySet<District | undefined> = new Set(['civic', 'garden', 'south', 'flower']);
 const HAS_LONG_FLAGS: ReadonlySet<District | undefined> = new Set(['civic', 'garden']);
 const STREET_BANNER = {
   chance: 0.3,
@@ -50,9 +52,9 @@ export class AdvertPlacer {
     if (district === 'heritage') return;
     if (HAS_LONG_FLAGS.has(district)) this.addLongFlags(edge);
     if (district === 'garden' || district === 'memorial') return;
-    if (BIG_ROADS.has(edge.cls)) {
+    if (BIG_ROADS.has(edge.cls) && district !== 'flower') {
       this.addBillboards(edge);
-      if (!HAS_LONG_FLAGS.has(district) && district !== 'south') this.addFlags(edge);
+      if (!HAS_NO_FLAGS.has(district)) this.addFlags(edge);
     }
     if (edge.width <= STREET_BANNER.maxWidthM && edge.cls !== 'service') this.hangAcross(edge);
     else this.addLowBanners(edge);

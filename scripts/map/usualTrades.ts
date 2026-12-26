@@ -38,6 +38,7 @@ export const USUAL: Record<FacadeKind, readonly Trade[]> = {
   mosque: ['home'],
   slabHotel: ['hotel'],
   oldHouse: ['home'],
+  flowerKiosk: ['florist'],
   hotel: ['hotel'],
   warehouse: ['motor', 'build', 'print'],
   minimart: ['store'],

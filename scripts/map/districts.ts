@@ -6,16 +6,20 @@ export type Odds = Partial<Record<FacadeKind, number>>;
 /**
  * `heritage` pertokoan cagar budaya, `boulevard` koridor gedung kantor, `civic` Pemuda dan sekitarnya,
  * `garden` rumah kantor beratap genteng di depan Balai Kota, `memorial` sekitar Tugu Pahlawan,
- * `oldTown` ruko tua di Bubutan dan sekitarnya, `south` Panglima Sudirman yang teduh dan berisi kantor berhalaman.
+ * `oldTown` ruko tua di Bubutan dan sekitarnya, `south` Panglima Sudirman yang teduh dan berisi kantor berhalaman,
+ * `flower` deretan kios bunga Jalan Kayoon.
  */
-export type District = 'heritage' | 'boulevard' | 'civic' | 'garden' | 'memorial' | 'oldTown' | 'south';
+export type District =
+  'heritage' | 'boulevard' | 'civic' | 'garden' | 'memorial' | 'oldTown' | 'south' | 'flower';
 
+export const FLOWER_STREET = 'Jalan Kayoon';
 const STREETS: ReadonlyMap<string, District> = new Map([
   ['Jalan Tunjungan', 'heritage'],
   ['Jalan Jenderal Basuki Rachmat', 'boulevard'],
   ['Jalan Embong Malang', 'boulevard'],
   ['Jalan Jenderal Urip Sumoharjo', 'boulevard'],
   ['Jalan Panglima Besar Sudirman', 'south'],
+  [FLOWER_STREET, 'flower'],
   ['Jalan Pemuda', 'civic'],
   ['Jalan Yos Sudarso', 'civic'],
   ['Jalan Gubernur Suryo', 'civic'],
@@ -66,6 +70,11 @@ function southOdds(floors: number, area: number): Odds {
   if (floors >= 5) return { office: 5, banded: 2, glassTower: 2 };
   if (area > 600) return { office: 6, colonial: 1 };
   return { house: 5, office: 3, oldHouse: 1.5, newShop: 1 };
+}
+
+function flowerOdds(floors: number, area: number): Odds {
+  if (floors >= 5) return { office: 4, hotel: 2, banded: 2 };
+  return area > 320 ? { office: 4, newShop: 2, oldShop: 1 } : { flowerKiosk: 6, oldShop: 0.6 };
 }
 
 interface DistrictRules {
@@ -150,12 +159,26 @@ export const DISTRICTS: Record<District, DistrictRules> = {
     maxBoardM: 4.4,
     bladeChance: 0.08,
   },
+  flower: {
+    reachM: 26,
+    maxFloors: Number.POSITIVE_INFINITY,
+    odds: flowerOdds,
+    looks: new Set(['lama', 'cat', 'putih', 'garis', 'plat', 'timbul', 'vinil']),
+    absent: new Set(['home', 'mall', 'school', 'motor', 'gold', 'fashion', 'tech']),
+    maxBoardM: 4.2,
+    bladeChance: 0.12,
+  },
 };
+
+/** Usaha yang hanya ada di Kayoon. */
+const LOCAL: ReadonlySet<string> = new Set(['florist', 'market']);
 
 /** Papan yang boleh tampil di kawasan ini, dipersempit ke usaha yang tercatat kalau ada. */
 export function calmBoards(district: District, known?: string): number[] {
   const { looks, absent } = DISTRICTS[district];
   return SHOPS.flatMap(({ trade, look }, i) =>
-    looks.has(look) && (known ? trade === known : !absent.has(trade)) ? [artOf('shop', i)] : [],
+    looks.has(look) && (known ? trade === known : !absent.has(trade) && !LOCAL.has(trade))
+      ? [artOf('shop', i)]
+      : [],
   );
 }

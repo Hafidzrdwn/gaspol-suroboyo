@@ -123,6 +123,17 @@ const SOUTH: TreeRow = {
     ['palm', 0.04],
   ],
 };
+/** Kayoon: peneduh di antara lapak bunga, cukup jarang supaya kiosnya terlihat dari jalan. */
+const FLOWER: TreeRow = {
+  everyM: 10.5,
+  filled: 0.85,
+  offsetM: 1.35,
+  mix: [
+    ['shadeTree', 0.55],
+    ['rainTree', 0.3],
+    ['tabebuya', 0.15],
+  ],
+};
 /** Halaman di balik pagar. */
 const YARD: TreeRow = {
   everyM: 10,
@@ -142,6 +153,7 @@ const DISTRICT_TREES: Record<District, TreeRow> = {
   memorial: MEMORIAL,
   oldTown: OLD_TOWN,
   south: SOUTH,
+  flower: FLOWER,
 };
 export const PARK: Mix = [
   ['rainTree', 0.42],

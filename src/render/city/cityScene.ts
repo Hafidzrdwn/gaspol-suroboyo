@@ -4,6 +4,7 @@ import type { Solid, SolidGrid } from '../../sim/solidProps';
 import { readBumps } from '../../world/bumps';
 import { CHUNK_SIZE_M } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
+import type { BakedModel } from '../../world/modelLoader';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { createBlankSigns, loadSignSheet } from '../signs/signTexture';
@@ -56,12 +57,18 @@ export class CityScene extends Daylight {
   private seconds = 0;
   private hasSurfaces = false;
 
-  constructor(readHours: () => number, lights: readonly SignalLight[], solids: SolidGrid, rough: RoughRoad) {
+  constructor(
+    readHours: () => number,
+    lights: readonly SignalLight[],
+    solids: SolidGrid,
+    rough: RoughRoad,
+    models: ReadonlyMap<string, BakedModel>,
+  ) {
     super(readHours);
     this.rough = rough;
     this.solids = solids;
     this.trees = new TreeField(this.scene, this.uniforms);
-    this.props = new PropField(this.scene, this.uniforms, solids, this.trees);
+    this.props = new PropField(this.scene, this.uniforms, solids, this.trees, models);
     this.signals = new SignalField(this.scene, this.props.solid, solids, lights);
     void this.loadSurfaces();
   }

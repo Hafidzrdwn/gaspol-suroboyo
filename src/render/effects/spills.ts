@@ -19,6 +19,14 @@ export const SPILLS: Partial<Record<SolidKind, readonly Spill[]>> = {
     spill('#4d8a38', 4, [0.2, 0.03, 0.12]),
     spill('#c9307c', 2, [0.07, 0.02, 0.07]),
   ],
+  flowerStall: [
+    spill('#e79aa8', 6, [0.09, 0.03, 0.09]),
+    spill('#f4f1e6', 6, [0.09, 0.03, 0.09]),
+    spill('#8a3f9a', 5, [0.09, 0.03, 0.09]),
+    spill('#4c7a34', 5, [0.24, 0.02, 0.05]),
+    spill('#e6e6e0', 4, [0.24, 0.2, 0.24]),
+  ],
+  flowerBoard: [spill('#f4f1e6', 5, [0.09, 0.03, 0.09]), spill('#b98a4e', 2, [0.5, 0.03, 0.03])],
   bin: [
     spill('#ece8dd', 3, [0.16, 0.02, 0.12]),
     spill('#8a6a45', 2, [0.14, 0.1, 0.12]),

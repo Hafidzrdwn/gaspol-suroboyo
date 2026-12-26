@@ -74,6 +74,7 @@ export class SignHanger {
 
   /** Di kawasan yang tertata, usaha yang tidak tercatat boleh memakai papan tenang mana pun. */
   private artsFor(known: Trade | undefined, { district, kind }: Front, random: number): readonly number[] {
+    if (kind === 'flowerKiosk' || (district === 'flower' && !known)) return this.byTrade.get('florist')!;
     if (!district) return this.byTrade.get(known ?? pick(USUAL[kind], random))!;
     const calm = calmBoards(district, known);
     return calm.length > 0 ? calm : this.byTrade.get(known!)!;
@@ -88,11 +89,8 @@ export class SignHanger {
     for (let n = 0; n < units; n++) {
       const random = (salt: number) => hash01(seed + n * 101, salt);
       const at = (n + 0.5) * unit;
-      const art = this.shops.pick(
-        this.artsFor(trades[n], front, random(1)),
-        lerpPoint(front.a, front.b, at / length),
-        seed,
-      );
+      const middle = lerpPoint(front.a, front.b, at / length);
+      const art = front.sign ?? this.shops.pick(this.artsFor(trades[n], front, random(1)), middle, seed);
       const width = Math.min(
         rules?.maxBoardM ?? BOARD.maxM,
         Math.max(BOARD.minM, unit * (0.78 + 0.16 * random(2))),

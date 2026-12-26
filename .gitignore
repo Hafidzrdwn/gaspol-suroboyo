@@ -21,3 +21,6 @@ dist/
 # Video acuan milik orang lain, hanya disimpan lokal
 /references/
 __pycache__/
+
+# Blender portabel untuk membangun model, hanya disimpan lokal
+/.tools/

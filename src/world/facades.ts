@@ -20,6 +20,7 @@ export const FACADE_KINDS = [
   'mosque',
   'slabHotel',
   'oldHouse',
+  'flowerKiosk',
 ] as const;
 export type FacadeKind = (typeof FACADE_KINDS)[number];
 /** Tempat usaha yang bangunannya mengikuti waralabanya, bukan rukonya. */
@@ -53,6 +54,7 @@ export const BAY_M: Record<FacadeKind, number> = {
   mosque: 3.2,
   slabHotel: 3.1,
   oldHouse: 4.4,
+  flowerKiosk: 2.6,
 };
 
 /** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 511. */

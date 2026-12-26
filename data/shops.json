@@ -108,5 +108,20 @@
   { "trade": "bank", "name": "Bank Mayangkara", "line": "Kantor Cabang Utama", "note": "", "look": "timbul", "font": "archivo", "board": "#f4f1ea", "ink": "#0c6b58", "accent": "#e08a1e" },
   { "trade": "bank", "name": "Bank Kalimas Jaya", "line": "", "note": "", "look": "timbul", "font": "barlow", "board": "#eceff1", "ink": "#123a7a", "accent": "#c8202b" },
   { "trade": "office", "name": "Graha Simpang Pemuda", "line": "Office Building", "note": "", "look": "timbul", "font": "archivo", "board": "#d9d6cd", "ink": "#33373c", "accent": "#8a5a34" },
-  { "trade": "office", "name": "Koperasi Pegawai Kota", "line": "Kantor Pusat", "note": "", "look": "plat", "font": "barlow", "board": "#f6f5ef", "ink": "#17683a", "accent": "#c8a02c" }
+  { "trade": "office", "name": "Koperasi Pegawai Kota", "line": "Kantor Pusat", "note": "", "look": "plat", "font": "barlow", "board": "#f6f5ef", "ink": "#17683a", "accent": "#c8a02c" },
+  {"trade": "florist", "name": "TOKO BUNGA Sekar Kalimas", "line": "Dekorasi Pelaminan - Rias Mobil", "note": "Stand A 4", "look": "lama", "font": "fjalla", "board": "#f6f5ef", "ink": "#b3161b", "accent": "#b3161b"},
+  {"trade": "florist", "name": "Kembang Sore Florist", "line": "Bunga Papan - Buket - Krans", "note": "24 jam", "look": "vinil", "font": "pacifico", "board": "#f3c6d2", "ink": "#8c1240", "accent": "#e0318c"},
+  {"trade": "florist", "name": "TOKO BUNGA Bu Warsini", "line": "Melayani: Pengantin, Duka Cita", "note": "Stand B 11", "look": "lama", "font": "fjalla", "board": "#f1ede0", "ink": "#a3161b", "accent": "#1b1b1b"},
+  {"trade": "florist", "name": "MBAK YUN FLORIST", "line": "Pesan pagi, siang dikirim", "note": "", "look": "garis", "font": "anton", "board": "#fbf9f1", "ink": "#17683a", "accent": "#e0318c"},
+  {"trade": "florist", "name": "Puspa Suroboyo", "line": "Buket Wisuda - Hand Bouquet", "note": "", "look": "timbul", "font": "lobster", "board": "#e9e4d8", "ink": "#7a1a4a", "accent": "#7a1a4a"},
+  {"trade": "florist", "name": "TOKO BUNGA Kenanga 17", "line": "Bunga Papan Mulai 350 Ribu", "note": "Stand B 17", "look": "putih", "font": "alfa", "board": "#fbf9f1", "ink": "#17683a", "accent": "#c5161d"},
+  {"trade": "florist", "name": "Arum Dalu", "line": "Spesialis Sedap Malam & Melati", "note": "", "look": "cat", "font": "kaushan", "board": "#1d4a35", "ink": "#f6ecc8", "accent": "#e8b84a"},
+  {"trade": "florist", "name": "WANGI PAGI FLORIST", "line": "Mawar - Krisan - Aster - Lili", "note": "", "look": "vinil", "font": "chango", "board": "#7b2f8f", "ink": "#ffffff", "accent": "#f2c21a"},
+  {"trade": "florist", "name": "TOKO BUNGA Mekar Rejeki", "line": "Karangan Bunga Segala Acara", "note": "Stand A 9", "look": "cat", "font": "barlow", "board": "#17683a", "ink": "#ffffff", "accent": "#f2c21a"},
+  {"trade": "florist", "name": "Flamboyan Kaliasin", "line": "Florist & Dekorasi", "note": "", "look": "timbul", "font": "abril", "board": "#f3efe4", "ink": "#b3123f", "accent": "#1d6b34"},
+  {"trade": "florist", "name": "JUAL TANAH & PUPUK", "line": "Sekam - Kompos - Pot - Bibit", "note": "", "look": "cat", "font": "marker", "board": "#eef0ea", "ink": "#1b1b1b", "accent": "#17683a"},
+  {"trade": "florist", "name": "GROSIR BUNGA POTONG Cak Di", "line": "Datang subuh, masih segar", "note": "", "look": "putih", "font": "anton", "board": "#fff7d6", "ink": "#b81d20", "accent": "#1f4f9a"},
+  {"trade": "florist", "name": "Dekorasi Bu Narti", "line": "Janur - Pelaminan - Roncean", "note": "", "look": "lama", "font": "fjalla", "board": "#e9e2cf", "ink": "#123a7a", "accent": "#a3161b"},
+  {"trade": "florist", "name": "TANAMAN HIAS Pak Slamet", "line": "Puring - Palem - Anggrek", "note": "", "look": "garis", "font": "bebas", "board": "#eef4e4", "ink": "#17683a", "accent": "#f0b81c"},
+  {"trade": "market", "name": "PASAR BUNGA KAYOON", "line": "Buka 06.00 - 18.00", "note": "", "look": "timbul", "font": "poppins", "board": "#17704a", "ink": "#ffffff", "accent": "#ffffff"}
 ]

@@ -24,6 +24,8 @@ const PITCHES: Partial<Record<FacadeKind, Pitch>> = {
   veranda: { share: 1, maxAreaM2: 700, slope: 0.62, hipShare: 0.55, tints: TINT.tiles },
   /** Tiap petak deret rumah lama Panglima Sudirman punya limasannya sendiri. */
   oldHouse: { share: 1, maxAreaM2: 900, slope: 0.6, hipShare: 1, tints: [14] },
+  /** Seng dan genteng cokelat tua di atas kios Pasar Bunga Kayoon. */
+  flowerKiosk: { share: 0.85, maxAreaM2: 260, slope: 0.32, hipShare: 0.1, tints: [14, 13, 14] },
   mosque: { share: 1, maxAreaM2: 1200, slope: 0.5, hipShare: 1, tints: TINT.orangeTiles },
   oldShop: { share: 0.55, maxAreaM2: 260, slope: 0.5, hipShare: 0.15, tints: TINT.tiles },
   colonial: { share: 0.7, maxAreaM2: 900, slope: 0.6, hipShare: 0.85, tints: TINT.tiles },
@@ -129,7 +131,7 @@ const MIN_DECK_M = 1.2;
 const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial', 'veranda', 'mosque', 'oldHouse']);
 const SKIRT_MAX_M2 = 2400;
 /** Kawasan yang gentengnya tua dan gelap. */
-const WORN: ReadonlySet<District> = new Set(['oldTown', 'south']);
+const WORN: ReadonlySet<District> = new Set(['oldTown', 'south', 'flower']);
 
 export function addRoof(
   out: ChunkMeshes,

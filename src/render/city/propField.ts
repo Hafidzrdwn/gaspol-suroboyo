@@ -3,8 +3,10 @@ import type { Solid, SolidGrid } from '../../sim/solidProps';
 import { isSolidKind, type SolidKind } from '../../sim/solidRules';
 import type { DecodedProps } from '../../world/decodeChunk';
 import { chunkCenter } from '../../world/mapFormat';
+import type { BakedModel } from '../../world/modelLoader';
 import { isTreeKind } from '../../world/treeKinds';
 import type { TreeField } from '../trees/treeField';
+import { bakedShape } from './bakedShape';
 import { gapToChunk } from './chunkMesh';
 import { solidMatrix } from './knockPose';
 import { type Layer, PropLayers } from './propLayers';
@@ -23,6 +25,7 @@ const REACH: Readonly<Record<string, number>> = {
   'fence/3': 0.6,
   'fence/4': 0.6,
   'fence/5': 0.6,
+  flowerStall: 0.62,
 };
 /** Terlihat dari jauh, jadi digambar sampai batas kabut. */
 const TALL: ReadonlySet<string> = new Set([
@@ -47,8 +50,16 @@ export class PropField {
   private readonly scene: Scene;
   private readonly solids: SolidGrid;
   private readonly trees: TreeField;
+  private readonly models: ReadonlyMap<string, BakedModel>;
 
-  constructor(scene: Scene, uniforms: PropUniforms, solids: SolidGrid, trees: TreeField) {
+  constructor(
+    scene: Scene,
+    uniforms: PropUniforms,
+    solids: SolidGrid,
+    trees: TreeField,
+    models: ReadonlyMap<string, BakedModel>,
+  ) {
+    this.models = models;
     this.trees = trees;
     this.scene = scene;
     this.solids = solids;
@@ -125,7 +136,8 @@ export class PropField {
   private layersOf(kind: SolidKind, form: number): PropLayers | null {
     const found = this.kinds.get(`${kind}/${form}`);
     if (found !== undefined) return found;
-    const shape = buildPropShape(kind, form);
+    const model = this.models.get(`${kind}/${form}`);
+    const shape = model ? bakedShape(model) : buildPropShape(kind, form);
     const layers: Layer[] = shape ? [{ geometry: shape, material: this.solid }] : [];
     if (kind === 'streetLamp') layers.push({ geometry: createPoolShape(), material: this.pool });
     const made = shape && new PropLayers(this.scene, layers);

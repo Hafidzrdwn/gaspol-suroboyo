@@ -42,14 +42,15 @@ const LENGTH_BYTES = 4;
 
 export async function openGspl<Header extends { version: number }>(
   compressed: BlobPart,
+  version = MAP_FORMAT_VERSION,
 ): Promise<Gspl<Header>> {
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
   const bytes = await new Response(stream).arrayBuffer();
   const headerLength = new DataView(bytes).getUint32(0, true);
   const text = new TextDecoder().decode(new Uint8Array(bytes, LENGTH_BYTES, headerLength));
   const header = JSON.parse(text) as Header;
-  if (header.version !== MAP_FORMAT_VERSION) {
-    throw new Error(`Format peta versi ${header.version}, yang didukung ${MAP_FORMAT_VERSION}`);
+  if (header.version !== version) {
+    throw new Error(`Format berkas versi ${header.version}, yang didukung ${version}`);
   }
   const dataStart = Math.ceil((LENGTH_BYTES + headerLength) / 4) * 4;
   return { header, bytes, dataStart };

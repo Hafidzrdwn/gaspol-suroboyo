@@ -53,6 +53,31 @@ vec3 stockedShelf(vec2 at, vec2 blur, float chance) {
   return mix(pack * item * (0.7 + 0.5 * hash21(brand + 3.0)), vec3(0.1), board);
 }
 
+// Bunga potong di balik kaca: gerombol kuntum yang besar dan letaknya tidak rata, daun, lalu kertasnya.
+vec3 flowerDisplay(vec2 at, vec2 blur, vec3 room, float chance) {
+  vec2 size = vec2(0.34, 0.6);
+  vec2 grid = at / size + vec2(0.5 * mod(floor(at.y / size.y), 2.0) + chance, 0.0);
+  vec2 cell = floor(grid) + floor(chance * 61.0) * 7.0;
+  float hue = hash21(cell);
+  float reach = 0.13 + 0.05 * hash21(cell + 3.1);
+  vec2 from = (fract(grid) - vec2(0.42 + 0.16 * hash21(cell + 9.7), 0.62 + 0.1 * hash21(cell + 5.3))) * size;
+  vec3 petal = mix(vec3(0.7, 0.24, 0.32), vec3(0.26, 0.06, 0.34), step(0.26, hue));
+  petal = mix(petal, vec3(0.8, 0.78, 0.64), step(0.42, hue));
+  petal = mix(petal, vec3(0.72, 0.4, 0.04), step(0.68, hue));
+  petal = mix(petal, vec3(0.45, 0.015, 0.03), step(0.84, hue));
+  vec2 bud = at / 0.055 + vec2(0.5 * mod(floor(at.y / 0.055), 2.0), 0.0);
+  float pick = hash21(floor(bud) + cell);
+  float round = 1.0 - smoothstep(0.2, 0.62, length(fract(bud) - 0.5));
+  vec3 head = mix(petal * (0.5 + 0.7 * pick), vec3(0.07, 0.14, 0.035), step(0.8, pick)) * (0.45 + 0.75 * round);
+  float ragged = reach * (0.8 + 0.3 * pick);
+  float bloom = 1.0 - smoothstep(ragged - blur.x, ragged + 0.012 + blur.x, length(from * vec2(1.0, 1.2)));
+  float wrap = step(abs(from.x), 0.035 + 0.36 * (from.y + 0.36)) * step(from.y, 0.0) * step(-0.36, from.y);
+  vec3 sheet = mix(vec3(0.5, 0.48, 0.42), petal * 0.7 + 0.16, step(0.5, fract(hue * 9.0)));
+  vec3 tone = mix(room * 0.3, sheet * (0.75 + 0.35 * step(0.0, from.x)), wrap);
+  tone = mix(tone, head, bloom);
+  return mix(tone, mix(room * 0.45, petal, 0.4), smoothstep(0.08, 0.22, blur.x));
+}
+
 // Meja kasir dan sandaran kursi di bawah, lampu gantung di atasnya.
 vec3 diningRoom(vec2 at, vec2 blur, vec3 room, vec3 light) {
   float seat = step(at.y, 0.62 + 0.4 * step(0.6, hash21(vec2(floor(at.x / 1.1), 5.0))));
@@ -65,7 +90,7 @@ vec3 diningRoom(vec2 at, vec2 blur, vec3 room, vec3 light) {
 // Bagian dalam toko yang terang di balik kaca lebar.
 Opening storeGlass(vec2 at, vec2 size, vec2 blur, vec3 light, float shelves, float chance) {
   vec3 room = light * (0.42 + 0.7 * smoothstep(0.2, size.y, at.y));
-  vec3 tone = shelves > 0.5 ? mix(room, stockedShelf(at, blur, chance), step(at.y, 1.44)) : diningRoom(at, blur, room, light);
+  vec3 tone = shelves > 1.5 ? mix(room, flowerDisplay(at, blur, room, chance), step(at.y, 1.74)) : shelves > 0.5 ? mix(room, stockedShelf(at, blur, chance), step(at.y, 1.44)) : diningRoom(at, blur, room, light);
   tone = mix(tone, light * 2.2, insideBox(vec2(fract(at.x / 1.3), at.y), vec2(0.12, size.y - 0.3), vec2(0.88, size.y - 0.2), blur));
   float bars = mullions(at, size, vec2(2.0, 1.0), blur);
   return Opening(0.42 * (1.0 - bars), mix(tone, vec3(0.2, 0.2, 0.19), bars));

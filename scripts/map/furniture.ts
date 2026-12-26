@@ -66,8 +66,13 @@ export class FurniturePlacer {
     );
   }
 
-  private place({ p, heading }: KerbSpot, { kind, gapM, wallM, turn = 0 }: Row, form: number): void {
+  private place(
+    { p, heading }: KerbSpot,
+    { kind, gapM, wallM, nearWallM, turn = 0 }: Row,
+    form: number,
+  ): void {
     if (!this.placer.canStand(p, gapM - 0.12, wallM, kind)) return;
+    if (nearWallM && this.placer.canStand(p, gapM - 0.12, nearWallM, kind)) return;
     const toRoad = heading - HALF_TURN;
     this.placer.stand(kind, form, p, toRoad + turn);
     if (kind === 'tent') this.hangCloths(p, toRoad);

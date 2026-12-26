@@ -3,7 +3,7 @@ import { bambooBase } from './bambooMonument';
 import { blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
 import { withGardenHeight } from './districtSearch';
 import { rectOf } from './geometry';
-import { fillGangs } from './infill';
+import { fillEmptyLots } from './infill';
 import { RoadIndex } from './junctions';
 import { isLandmarkFootprint, resolveLandmarks } from './landmarks';
 import { growBounds, type Point, projectBounds, type Rect } from './project';
@@ -61,7 +61,7 @@ export function readWorld(input: AreaInput): World {
     .filter(({ rings }) => !isInAny(middleOf(rings[0]!), mounds))
     .map((building) => withGardenHeight(building, roads));
   const open = [...water, ...parks, ...parsePitches(data, zone), ...mounds];
-  const infill = fillGangs({ zone, graph, roads, built: [...footprints, ...mapped], open });
+  const infill = fillEmptyLots({ zone, graph, roads, built: [...footprints, ...mapped], open });
   const buildings = [...mapped, ...infill];
   return { spans, mounds, zone, graph, roads, landmarks, buildings, blocked, water, parks };
 }

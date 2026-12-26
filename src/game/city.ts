@@ -8,6 +8,7 @@ import { RoughRoad } from '../sim/roughRoad';
 import { SolidGrid } from '../sim/solidProps';
 import { ChunkStreamer } from '../world/chunkStreamer';
 import { type CityMap, loadCityMap } from '../world/mapLoader';
+import { loadModels } from '../world/modelLoader';
 import { isInSite, placeSites, type Site } from '../world/placeSites';
 import type { RoadHit } from '../world/roadIndex';
 import { hasSidewalk, KERB_HEIGHT_M, walkwayM, YARD_HEIGHT_M } from '../world/roadTraits';
@@ -102,10 +103,13 @@ function driveWorld(
 export async function loadCity(onProgress: (share: number) => void, last: Pose | null): Promise<City> {
   // Pohon dibuat di worker selama peta diunduh.
   const nursery = raiseTrees();
-  const map = await loadCityMap((share) => onProgress(share * MAP_SHARE));
+  const [map, models] = await Promise.all([
+    loadCityMap((share) => onProgress(share * MAP_SHARE)),
+    loadModels(),
+  ]);
   const solids = new SolidGrid();
   const rough = new RoughRoad();
-  const scene = new CityScene(() => worldClock.hours(), map.signals, solids, rough);
+  const scene = new CityScene(() => worldClock.hours(), map.signals, solids, rough, models);
   // Tanpa gambar pun papan tetap ada, hanya polos.
   scene.loadSigns().catch(() => undefined);
   const start = startOf(map);

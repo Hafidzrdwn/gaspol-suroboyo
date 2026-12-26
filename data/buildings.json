@@ -59,5 +59,8 @@
   {"id": "way/448451174", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 24},
   {"id": "way/448451183", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29},
   {"id": "way/448451172", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 24},
-  {"id": "way/448451168", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29}
+  {"id": "way/448451168", "name": "Rumah lama Panglima Sudirman", "floors": 1.35, "kind": "oldHouse", "wall": 29},
+  {"id": "way/448466263", "name": "Pasar Bunga Kayoon", "floors": 2, "kind": "colonial", "wall": 29, "sign": "PASAR BUNGA KAYOON"},
+  {"id": "way/448463870", "name": "Pasar Bunga Kayoon", "floors": 2, "kind": "colonial", "wall": 29, "sign": "PASAR BUNGA KAYOON"},
+  {"id": "way/448463879", "name": "Pasar Bunga Kayoon", "floors": 2, "kind": "colonial", "wall": 29, "sign": "PASAR BUNGA KAYOON"}
 ]

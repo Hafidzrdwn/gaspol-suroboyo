@@ -7,6 +7,7 @@ import type { ChunkMeshes } from './chunkMeshes';
 import type { Wall } from './colliders';
 import { type District, districtOf } from './districts';
 import { addFences } from './fences';
+import { addMarketBoard } from './flowerStreet';
 import { addFootbridges } from './footbridges';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { FurniturePlacer } from './furniture';
@@ -122,6 +123,7 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   const walkable = graph.edges.filter(({ cls }) => hasSidewalk(cls));
   const kampung = new KampungPlacer(out, placer, isFree, graph);
   addFootbridges(out, world, placer, isFree);
+  addMarketBoard(out, placer);
   addSigns(out, world, placer, kampung);
   const tenants = new Variety();
   for (const front of world.offices) addOfficeYard(out, front, placer, tenants);

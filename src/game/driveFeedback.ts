@@ -37,6 +37,8 @@ const MADE_OF: Partial<Record<SolidKind, Material>> = {
   cart: 'wood',
   tent: 'wood',
   bench: 'wood',
+  flowerStall: 'plastic',
+  flowerBoard: 'wood',
   barrier: 'concrete',
   bollard: 'concrete',
 };

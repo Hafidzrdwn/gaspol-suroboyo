@@ -19,7 +19,8 @@
     "size": "tsx scripts/check-size.ts",
     "map:fetch": "tsx --env-file-if-exists=.env scripts/map/fetchOsm.ts",
     "map:build": "tsx scripts/map/buildMap.ts",
-    "signs:build": "tsx scripts/signs/bakeSigns.ts"
+    "signs:build": "tsx scripts/signs/bakeSigns.ts",
+    "models:build": "tsx scripts/models/buildModels.ts"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^5.3.1",

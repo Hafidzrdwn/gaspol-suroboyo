@@ -4,6 +4,7 @@ import { hash } from '../textures/noise';
 import { CHAIN_FRONTS } from './chainFronts';
 import { HERITAGE_FRONTS } from './heritageFronts';
 import { HOME_FRONTS } from './homeFronts';
+import { flowerKiosk } from './kioskFronts';
 import type { Frame, Sheets } from './partSheet';
 import { cornice, slab, TOWER_FRONTS } from './towerFronts';
 import { columnsOf, eachWall } from './walls';
@@ -51,6 +52,7 @@ const DECORATE: Record<FacadeKind, (front: Front) => void> = {
   ...HERITAGE_FRONTS,
   ...HOME_FRONTS,
   ...TOWER_FRONTS,
+  flowerKiosk,
   oldShop(front) {
     const { frame, sheets, length, height, hasRoom, random } = front;
     cornice(front, 0.35, 0.22);

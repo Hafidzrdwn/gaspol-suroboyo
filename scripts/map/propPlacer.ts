@@ -30,6 +30,8 @@ const BULK_M: Partial<Record<PropKind, number>> = {
   yardWall: 0.35,
   planter: 0.15,
   tomb: 0.9,
+  flowerStall: 0.62,
+  flowerBoard: 0.6,
 };
 const bulkOf = (kind: PropKind | undefined) => (kind && BULK_M[kind]) ?? 0;
 

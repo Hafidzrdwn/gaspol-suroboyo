@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { insideRings } from './geometry';
-import { fillGangs } from './infill';
+import { fillEmptyLots } from './infill';
 import { RoadIndex } from './junctions';
 import type { Point } from './project';
 import type { RoadEdge } from './roads';
@@ -33,7 +33,7 @@ const square = (x: number, y: number, size: number): Point[] => [
 const fill = (edge: RoadEdge, open: Point[][] = []) => {
   const graph = { edges: [edge], nodes: new Map() };
   const built = [{ rings: [square(-10, 2, 12)] }];
-  return fillGangs({ zone: ZONE, graph, roads: new RoadIndex(graph), built, open: open.map(flatArea) });
+  return fillEmptyLots({ zone: ZONE, graph, roads: new RoadIndex(graph), built, open: open.map(flatArea) });
 };
 
 test('rumah pengisi berderet di kedua sisi gang tanpa menyentuh jalan, gedung, atau tetangganya', () => {
@@ -52,4 +52,11 @@ test('lapangan dan jalan besar tidak ditutupi rumah pengisi', () => {
   const field = square(-60, 1, 120);
   expect(fill(lane, [field]).every(({ rings }) => rings[0]!.every(([, y]) => y < 0))).toBe(true);
   expect(fill({ ...lane, cls: 'secondary' })).toEqual([]);
+});
+
+test('Jalan Kayoon berderet kios bunga di kedua sisi, di belakang trotoarnya', () => {
+  const kiosks = fill({ ...lane, cls: 'secondary', name: 'Jalan Kayoon', width: 6.4 });
+  expect(kiosks.length).toBeGreaterThan(25);
+  expect(kiosks.every(({ look }) => look?.kind === 'flowerKiosk')).toBe(true);
+  expect(kiosks.every(({ rings }) => rings[0]!.every(([, y]) => Math.abs(y) > 6.2))).toBe(true);
 });

@@ -97,8 +97,8 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
       const root = `${MAP_ROOT}/${id}`;
       const [manifest, graph, colliders] = await Promise.all([
         track(fetchJson<MapManifest>(`${id}/manifest.json`)),
-        track(fetchBytes(`${root}/graph.gspl`).then(openGspl<GraphHeader>)),
-        track(fetchBytes(`${root}/colliders.gspl`).then(openGspl<ColliderHeader>)),
+        track(fetchBytes(`${root}/graph.gspl`).then((bytes) => openGspl<GraphHeader>(bytes))),
+        track(fetchBytes(`${root}/colliders.gspl`).then((bytes) => openGspl<ColliderHeader>(bytes))),
       ]);
       const chunks = manifest.chunks.map(([cx, cy]) => {
         const url = `${root}/${chunkFile(cx, cy)}`;
