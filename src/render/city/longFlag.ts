@@ -28,7 +28,7 @@ function cloth(points: ReadonlyArray<readonly [number, number]>, layer: number, 
     for (const [i, [x, y]] of points.entries())
       i === 0 ? shape.moveTo(x * side, y) : shape.lineTo(x * side, y);
     const flat = new ShapeGeometry(shape).rotateY(side === 1 ? 0 : Math.PI);
-    const geometry = painted(flat.translate(0, 0, side * layer * LAYER_M), color);
+    const geometry = painted(flat.translate(0, 0, side * layer * LAYER_M), color, color, 0, 0.5);
     const [position, traits] = [geometry.getAttribute('position'), geometry.getAttribute('traits')];
     for (let i = 0; i < position.count; i++)
       traits.setX(i, (Math.max(0, position.getX(i)) / CLOTH.wide) * SWAY_M);

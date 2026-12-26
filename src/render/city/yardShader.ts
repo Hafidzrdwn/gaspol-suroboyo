@@ -29,6 +29,7 @@ void paintYard(inout CitySurface city, Spot place) {
   float wild = smoothstep(0.6, 0.74, softNoise(place.at * 0.045 + 3.0) * 0.72 + softNoise(place.at * 0.9) * 0.28);
   paintGrass(city, place);
   city.tone = mix(tone, city.tone, wild);
+  city.gloss = 0.28 * cover.r * (1.0 - wild);
   city.bump = mix(vec3(cover.g - 0.5, 0.0, cover.b - 0.5) * 0.6, city.bump, wild);
 }
 `;

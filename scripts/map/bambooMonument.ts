@@ -1,3 +1,4 @@
+import { BAMBOO_BASE_M, BAMBOO_AT as SITE } from '../../src/world/monuments';
 import { type ChunkMeshes, QUAD_INDEX, type Vec3 } from './chunkMeshes';
 import { inRect, triangulate } from './geometry';
 import { LEVEL_M } from './palette';
@@ -5,8 +6,7 @@ import type { Point, Rect } from './project';
 import { beside } from './roadLine';
 import { type FlatArea, flatArea } from './water';
 
-/** Letak Tugu Bambu Runcing di OSM: pulau di antara dua jalur Panglima Sudirman. */
-export const BAMBOO_AT: Point = [266, -966];
+export const BAMBOO_AT: Point = [...SITE];
 const SIDES = 14;
 const GOLD = 16;
 const JOINT = 39;
@@ -24,7 +24,7 @@ type Trunk = (typeof TRUNKS)[number];
 /** Ruas bambu dan gelang di antaranya. */
 const NODE = { everyM: 2.5, highM: 0.16, outM: 0.06 } as const;
 const PLINTH = [
-  { radiusM: 5, low: LEVEL_M.ground, high: 0.4 },
+  { radiusM: BAMBOO_BASE_M, low: LEVEL_M.ground, high: 0.4 },
   { radiusM: 4.4, low: 0.4, high: 0.62 },
 ] as const;
 /** Bagian dalam batang yang gelap, sebagai bagian dari jari-jarinya. */

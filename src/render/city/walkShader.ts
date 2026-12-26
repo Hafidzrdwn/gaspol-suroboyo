@@ -51,6 +51,8 @@ void paintTiles(inout CitySurface city, vec2 place, Spot way, vec4 tile, vec2 bl
   float guide = step(style, 0.5) * step(2.5, vRoad.y) * insideBox(vec2(way.at.x, 0.5), vec2(0.6, 0.0), vec2(0.9, 1.0), vec2(blur.x, 0.01));
   city.tone = mix(city.tone, vec3(0.65, 0.36, 0.045), guide * 0.85);
   city.tone *= (0.4 + 1.2 * tile.r) * (0.82 + 0.3 * stain);
+  city.gloss = 0.75 * tile.r * (1.0 - 0.5 * stain);
+  city.rough = 0.38;
   dent(city, tile, 0.6);
 }
 
@@ -61,11 +63,13 @@ void paintSlabs(inout CitySurface city, vec2 place, Spot way, vec4 slab, vec2 bl
   float guide = insideBox(vec2(way.at.x, 0.5), vec2(1.62, 0.0), vec2(1.98, 1.0), vec2(blur.x, 0.01));
   float rib = 0.75 + 0.5 * seam(toNearest(way.at.x, 0.09), 0.035, blur.x);
   city.tone = mix(city.tone, vec3(0.085, 0.087, 0.09) * rib, guide);
+  city.gloss = slab.r * (1.0 - 0.5 * stain) * (1.0 - 0.7 * guide);
+  city.rough = 0.3;
   dent(city, slab, 0.5);
   vec2 lid = vec2(way.at.x - 1.15, toNearest(way.at.y + 4.0, 17.0));
   float cover = insideBox(lid, vec2(-0.34), vec2(0.34), blur);
   float ring = seam(toNearest(length(lid) + 0.03 * sin(atan(lid.y, lid.x) * 8.0), 0.11), 0.045, blur.x);
   city.tone = mix(city.tone, vec3(0.05, 0.044, 0.04) * (0.7 + 0.9 * ring), cover);
-  city.gloss = max(city.gloss, 0.4 * cover);
+  city.gloss = max(city.gloss, 0.6 * cover);
 }
 `;

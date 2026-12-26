@@ -20,8 +20,10 @@ export const LOOK = {
   hole: 15,
 } as const;
 
+export const layerOf = (layer: SurfaceLayer) => Object.keys(SURFACE_TILE_M).indexOf(layer).toFixed(1);
+
 export const sampleOf = (layer: SurfaceLayer, at: string) => {
   const tile = SURFACE_TILE_M[layer].toFixed(1);
-  const n = Object.keys(SURFACE_TILE_M).indexOf(layer).toFixed(1);
+  const n = layerOf(layer);
   return `textureGrad(uSurfaces, vec3(${at}.at / ${tile}, ${n}), ${at}.dx / ${tile}, ${at}.dy / ${tile})`;
 };

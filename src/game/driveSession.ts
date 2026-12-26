@@ -34,6 +34,8 @@ export interface DriveWorld {
   visit?(x: number, y: number, seconds: number): void;
   /** Mengatur seberapa jauh dunia dimuat. */
   setReach?(chunkRadius: number): void;
+  /** Benar selama bagian dunia di sekitar pemain masih diunduh atau disiapkan. */
+  isLoading?(): boolean;
 }
 
 /** Keadaan yang digambar, hasil interpolasi dua langkah sim. */

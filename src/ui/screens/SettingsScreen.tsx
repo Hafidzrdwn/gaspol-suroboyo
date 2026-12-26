@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
-import type { QualityMode } from '../../game/graphics';
 import { changeSettings, eraseAll, settings } from '../../game/saveGame';
+import type { FpsMode, QualityMode } from '../../game/tierPicker';
 import type { TimeChoice } from '../../game/worldClock';
 import { lastDevice } from '../../input/driverInput';
 import type { Shifting } from '../../platform/saveSchema';
@@ -21,10 +21,12 @@ const TIMES: Record<TimeChoice, string> = {
 };
 const QUALITIES: Record<QualityMode, string> = {
   auto: 'Otomatis',
-  low: 'Hemat',
+  low: 'Rendah',
   medium: 'Sedang',
   high: 'Tinggi',
+  ultra: 'Ultra',
 };
+const FPS: Record<FpsMode, string> = { auto: 'Otomatis', 30: '30', 60: '60' };
 
 function DrivingSettings() {
   const { shifting, cameraShake, vibration, wearAndFuel } = settings.value;
@@ -86,8 +88,37 @@ function DataSettings() {
   );
 }
 
+function GraphicsSettings() {
+  // Mengganti pilihan menghapus hasil lama, jadi Otomatis mencari ulang.
+  const { quality, fps, detected } = settings.value;
+  return (
+    <section class={styles.group}>
+      <h3>Grafis</h3>
+      <Choice
+        label="Kualitas"
+        value={quality}
+        options={QUALITIES}
+        onChange={(next) => changeSettings({ quality: next, detected: null })}
+      />
+      {quality === 'auto' && (
+        <p>
+          {detected
+            ? `Otomatis (${QUALITIES[detected.tier]}, ${detected.fps} FPS)`
+            : 'Kualitas dicari di layar judul dalam beberapa detik.'}
+        </p>
+      )}
+      <Choice
+        label="FPS"
+        value={fps}
+        options={FPS}
+        onChange={(next) => changeSettings({ fps: next, detected: null })}
+      />
+    </section>
+  );
+}
+
 export function SettingsScreen() {
-  const { time, quality } = settings.value;
+  const { time } = settings.value;
   return (
     <Panel title="Pengaturan" onClose={closePanel}>
       <DrivingSettings />
@@ -101,15 +132,7 @@ export function SettingsScreen() {
           onChange={(next) => changeSettings({ time: next })}
         />
       </section>
-      <section class={styles.group}>
-        <h3>Grafis</h3>
-        <Choice
-          label="Kualitas"
-          value={quality}
-          options={QUALITIES}
-          onChange={(next) => changeSettings({ quality: next })}
-        />
-      </section>
+      <GraphicsSettings />
       <DataSettings />
     </Panel>
   );

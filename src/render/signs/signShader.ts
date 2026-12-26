@@ -7,5 +7,7 @@ void paintSign(inout CitySurface city, Spot way, vec3 place, float glow) {
   float dust = softNoise(vec2(place.x + place.z, place.y) * vec2(1.3, 0.5));
   city.tone = paint * (0.8 + 0.2 * dust);
   city.glow = paint * glow * uLamps;
+  city.gloss = 0.5;
+  city.rough = 0.42;
 }
 `;

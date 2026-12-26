@@ -1,5 +1,6 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { coatMaterial } from './finish';
 import type { Vec3 } from './shapes';
 
 export type Pane = 'front' | 'rear' | 'left' | 'right';
@@ -16,6 +17,8 @@ export interface PanePlace {
 
 const GLASS = '#26333d';
 const CRACK = '#e3edf0';
+/** Pantulannya lebih kuat dari kaca asli, karena ruang di baliknya tidak digambar. */
+const GLASS_COAT = { rough: 0.04, mirror: 0.14 } as const;
 const RAYS = 11;
 const RINGS = [0.22, 0.45, 0.72] as const;
 const LINE_M = 0.011;
@@ -61,7 +64,11 @@ export function crackShape({ center, across, up, radiusM, lineM = LINE_M }: Pane
 const tinted = (geometry: BufferGeometry, hex: string) => {
   const { r, g, b } = new Color(hex);
   const colors = Array.from({ length: geometry.getAttribute('position').count }, () => [r, g, b]).flat();
-  return geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  const count = colors.length / 3;
+  const coats = Array.from({ length: count }, () => [GLASS_COAT.rough, GLASS_COAT.mirror]).flat();
+  return geometry
+    .setAttribute('color', new Float32BufferAttribute(colors, 3))
+    .setAttribute('coat', new Float32BufferAttribute(coats, 2));
 };
 
 /** Kaca dan retaknya satu mesh, jadi retak tidak menambah draw call. Yang belum retak diciutkan. */
@@ -80,11 +87,7 @@ export class CrackedGlass {
       this.cracks.set(pane, { start, shape });
       start += shape.length / 3;
     }
-    const material = new MeshLambertMaterial({
-      vertexColors: true,
-      emissive: GLASS,
-      emissiveIntensity: 0.25,
-    });
+    const material = coatMaterial({ emissive: GLASS, emissiveIntensity: 0.25 });
     const [x, y, z] = offset;
     this.mesh = new Mesh(mergeGeometries(parts).translate(-x, -y, -z), material);
     this.mend();

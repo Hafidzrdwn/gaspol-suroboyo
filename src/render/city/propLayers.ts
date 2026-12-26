@@ -1,4 +1,5 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Matrix4, type Scene, Vector3 } from 'three';
+import { PLAYER_ONLY_LAYER } from '../layers';
 import { type Hull, hullOf } from './knockPose';
 
 const GROWTH = 1.5;
@@ -15,6 +16,7 @@ export interface Layer {
 export class PropLayers {
   private meshes: InstancedMesh[] = [];
   private readonly scene: Scene;
+  private readonly isSmall: boolean;
   private readonly layers: readonly Layer[];
   private readonly placed = new Map<string, Float32Array>();
   private dirty = false;
@@ -22,7 +24,9 @@ export class PropLayers {
   private reachM = Infinity;
   private readonly seenFrom = new Vector3();
 
-  constructor(scene: Scene, layers: readonly Layer[]) {
+  /** `isSmall` untuk benda yang tidak perlu tampak di spion. */
+  constructor(scene: Scene, layers: readonly Layer[], isSmall = false) {
+    this.isSmall = isSmall;
     this.scene = scene;
     this.layers = layers;
   }
@@ -98,6 +102,7 @@ export class PropLayers {
     this.meshes = this.layers.map(({ geometry, material }) => {
       const mesh = new InstancedMesh(geometry, material, Math.ceil(count * GROWTH));
       mesh.frustumCulled = false;
+      if (this.isSmall) mesh.layers.set(PLAYER_ONLY_LAYER);
       return mesh;
     });
     for (const mesh of this.meshes) mesh.instanceMatrix = this.meshes[0]!.instanceMatrix;

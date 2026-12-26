@@ -2,6 +2,8 @@ export const STEP_S = 1 / 120;
 const MAX_FRAME_S = 0.1;
 
 export interface LoopHooks {
+  /** Frame yang datang lebih cepat dari ini dilewati. Sim tetap mengejar waktunya. */
+  readonly shortestFrameMs: number;
   /** Dipanggil sekali per frame sebelum langkah sim. Mengembalikan detik yang dijalankan sim. */
   beforeSteps(frameSeconds: number): number;
   step(): void;
@@ -16,6 +18,7 @@ export function startLoop(hooks: LoopHooks): () => void {
   let request = 0;
   const frame = (now: number) => {
     request = requestAnimationFrame(frame);
+    if (now - last < hooks.shortestFrameMs) return;
     const seconds = Math.min(MAX_FRAME_S, Math.max(0, (now - last) / 1000));
     last = now;
     for (pending += hooks.beforeSteps(seconds); pending >= STEP_S; pending -= STEP_S) hooks.step();

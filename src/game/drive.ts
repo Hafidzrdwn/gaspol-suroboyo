@@ -11,6 +11,7 @@ import { DriveFeedback } from './driveFeedback';
 import { DriveSession, type DriveWorld, type Pose } from './driveSession';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
+import { settings } from './saveGame';
 import { emptyReading, publishTelemetry, readInstruments } from './telemetry';
 import { VEHICLES, type VehicleEntry } from './vehicles';
 
@@ -26,6 +27,8 @@ export class Drive implements LoopHooks {
   vehicle: VehicleEntry = VEHICLES[0]!;
   /** Lama rata-rata satu langkah sim pada frame terakhir. */
   stepMs = 0;
+  /** Jumlah gambar sejak dibuka, untuk panel debug. */
+  framesDrawn = 0;
   readonly scene: Daylight;
   readonly graphics: Graphics;
   readonly feedback = new DriveFeedback();
@@ -66,14 +69,20 @@ export class Drive implements LoopHooks {
       condition: this.session.state.condition,
       down: 0,
     };
-    this.graphics = new Graphics((quality, pixelRatio) => {
+    const gl = this.view.renderer.getContext() as WebGL2RenderingContext;
+    this.graphics = new Graphics(gl, settings.peek().detected, (quality, pixelRatio) => {
       this.view.setMaxPixelRatio(pixelRatio);
+      this.view.setBloom(quality.bloom && scene.effects.bloom);
       this.scene.setQuality(quality);
       this.stage.setQuality(quality);
       world.setReach?.(quality.chunkRadius);
     });
     this.stage.snap(this.session.visual);
     this.stopLoop = startLoop(this);
+  }
+
+  get shortestFrameMs(): number {
+    return this.graphics.shortestFrameMs;
   }
 
   setPhase(phase: Phase): void {
@@ -84,6 +93,7 @@ export class Drive implements LoopHooks {
     if (phase === 'title') this.tour.start(visual);
     this.phase = phase;
     this.hasDriven ||= phase === 'drive';
+    if (phase === 'drive') this.graphics.startDriving();
     this.input.setDriving(phase === 'drive');
     if (phase !== 'drive') this.feedback.quiet();
   }
@@ -106,7 +116,10 @@ export class Drive implements LoopHooks {
   }
 
   beforeSteps(frameSeconds: number): number {
-    if (!this.covered) this.graphics.watch(frameSeconds);
+    this.framesDrawn++;
+    // Selama kota dimuat, frame tersendat bukan karena kualitasnya.
+    if (!this.covered && this.phase !== 'pause' && !this.session.world.isLoading?.())
+      this.graphics.watch(frameSeconds, this.phase === 'title');
     this.input.update(frameSeconds);
     this.answerRequests();
     this.simSeconds = this.feedback.begin(frameSeconds);

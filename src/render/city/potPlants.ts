@@ -37,7 +37,7 @@ function frond([x, y, z]: Vec, turn: number, reach: number, rise: number, width:
   });
   const leaf = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
   const up = Array.from({ length: points.length / 3 }, () => [c * 0.3, 0.92, s * 0.3]).flat();
-  return painted(leaf.setAttribute('normal', new Float32BufferAttribute(up, 3)), PALM, PALM_TIP);
+  return painted(leaf.setAttribute('normal', new Float32BufferAttribute(up, 3)), PALM, PALM_TIP, 0, 0.9);
 }
 
 const crown = (at: Vec, count: number, reach: number, rise: number, width: number, salt: number) =>

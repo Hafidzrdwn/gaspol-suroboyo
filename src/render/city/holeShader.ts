@@ -32,7 +32,8 @@ void paintHole(inout CitySurface city, Spot place, vec2 way) {
   vec3 crumbs = city.tone * (0.62 + 0.8 * (fine.r - 0.5));
   city.tone = mix(crumbs, gravel, deep);
   city.glass = 0.7 * water;
-  city.gloss = 0.2;
-  dent(city, fine, 1.0);
+  city.gloss = 0.2 + water;
+  city.rough = mix(0.62, 0.12, water);
+  dent(city, fine, 1.0 - 0.9 * water);
 }
 `;

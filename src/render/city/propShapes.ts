@@ -30,8 +30,11 @@ const BURIED_M = 0.1;
 const LAMP = '#fff1cf';
 const GANG_LAMP = 4;
 
-/** Warna rata, atau menanjak dari `low` ke `high` menurut tinggi. `glow` menyala di malam hari. */
-export function painted(source: BufferGeometry, low: string, high = low, glow = 0): BufferGeometry {
+/**
+ * Warna rata, atau menanjak dari `low` ke `high` menurut tinggi. `glow` menyala di malam hari, dan `thin`
+ * 0 sampai 1 meneruskan cahaya matahari dari belakang.
+ */
+export function painted(source: BufferGeometry, low: string, high = low, glow = 0, thin = 0): BufferGeometry {
   const geometry = source.index ? source.toNonIndexed() : source;
   geometry.deleteAttribute('uv');
   geometry.computeBoundingBox();
@@ -43,8 +46,8 @@ export function painted(source: BufferGeometry, low: string, high = low, glow = 
     mixed.lerpColors(from, to, (position.getY(i) - min.y) / (max.y - min.y || 1));
     colors.push(mixed.r, mixed.g, mixed.b);
   }
-  const traits = Array.from({ length: position.count }, () => [0, glow]).flat();
-  geometry.setAttribute('traits', new Float32BufferAttribute(traits, 2));
+  const traits = Array.from({ length: position.count }, () => [0, glow, thin]).flat();
+  geometry.setAttribute('traits', new Float32BufferAttribute(traits, 3));
   return geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
 }
 

@@ -1,14 +1,15 @@
 import { type Bone, type Object3D, SphereGeometry, Vector3 } from 'three';
+import { glossy, matte } from './finish';
 import type { RigBuilder } from './rig';
 import { box, loft, mirrored, rod, type Vec3 } from './shapes';
 
-const JACKET = '#2b4a5e';
-const JACKET_TRIM = '#e9e4d6';
-const TROUSERS = '#2a2d33';
-const SHOES = '#d9dbdc';
-const GLOVES = '#191b1e';
-const HELMET = '#ffc233';
-const VISOR = '#14181d';
+const JACKET = matte('#2b4a5e');
+const JACKET_TRIM = matte('#e9e4d6');
+const TROUSERS = matte('#2a2d33');
+const SHOES = matte('#d9dbdc', 0.75);
+const GLOVES = matte('#191b1e');
+const HELMET = glossy('#ffc233');
+const VISOR = glossy('#14181d');
 
 export interface RiderPose {
   hip: Vec3;

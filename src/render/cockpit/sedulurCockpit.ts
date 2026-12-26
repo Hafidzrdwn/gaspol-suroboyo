@@ -1,19 +1,20 @@
 import { type Bone, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, TorusGeometry, Vector3 } from 'three';
 import { crackShape } from '../vehicles/crackedGlass';
+import { glossy, matte, metal } from '../vehicles/finish';
 import { disposeTree, RigBuilder } from '../vehicles/rig';
 import { box, loft, rod, type Vec3 } from '../vehicles/shapes';
 import type { Cockpit } from './cockpit';
 import { addHand, addSleeve } from './hands';
 import { addInstrumentPanel } from './instrumentPanel';
-import { attachMirrors, mirrorGlass } from './mirrors';
+import { attachMirrors, mirrorGlass, type RearView } from './mirrorGlass';
 
 /** Letak mata di badan kendaraan, kursi kanan. */
 export const SEDULUR_EYE: Vec3 = [-0.15, 1.2, 0.36];
-const DASH = '#2a2e33';
-const DASH_TOP = '#1d2024';
-const RUBBER = '#141619';
-const METAL = '#8d949b';
-const JACKET = '#2b4a5e';
+const DASH = matte('#2a2e33', 0.7);
+const DASH_TOP = matte('#1d2024');
+const RUBBER = matte('#141619', 0.75);
+const METAL = metal('#8d949b');
+const JACKET = matte('#2b4a5e');
 const WHEEL_AT: Vec3 = [0.5, -0.315, 0];
 const WHEEL_RADIUS_M = 0.178;
 /** Setir rebah ke arah pengemudi. */
@@ -81,7 +82,7 @@ function addDashboard(rig: RigBuilder, body: Bone): void {
   const lifts = [0, 0, 0.005, 0.03, 0.03, 0.005, 0];
   rig.add(body, DASH, loft(hood.map((z, i) => dashRing(z, lifts[i]!))));
   rig.add(body, DASH_TOP, box([0.02, 0.085, 0.2], [0.622, -0.35, -0.48]));
-  rig.add(body, '#3c6e8c', box([0.004, 0.068, 0.17], [0.611, -0.35, -0.48]));
+  rig.add(body, glossy('#3c6e8c'), box([0.004, 0.068, 0.17], [0.611, -0.35, -0.48]));
   for (const z of [-0.95, -0.72, -0.27, 0.36]) {
     rig.add(body, RUBBER, box([0.02, 0.05, 0.11], [0.613, -0.33, z]));
     rig.add(body, METAL, box([0.006, 0.005, 0.1], [0.602, -0.33, z]));
@@ -115,7 +116,7 @@ function addFrame(rig: RigBuilder, body: Bone): void {
   );
 }
 
-export function buildSedulurCockpit(paint: string): Cockpit {
+export function buildSedulurCockpit(paint: string, rear: RearView): Cockpit {
   const rig = new RigBuilder();
   const body = rig.addBone([0, 0, 0]);
   const steering = rig.addBone(WHEEL_AT, body);
@@ -133,7 +134,7 @@ export function buildSedulurCockpit(paint: string): Cockpit {
     addSleeve(rig, body, hand, [0.08, -0.5, 0.3 * side], JACKET);
   }
   rig.build().setPaint(paint);
-  attachMirrors(body, [mirrorGlass(new PlaneGeometry(0.21, 0.052, 1, 4), [0.5, 0.27, -0.36], 0, 0)]);
+  attachMirrors(body, [mirrorGlass(new PlaneGeometry(0.21, 0.052), [0.5, 0.27, -0.36])], rear);
   const crackLook = new MeshBasicMaterial({ color: '#dfe8ea', transparent: true, opacity: 0.6 });
   const cracks = new Mesh(crackShape(CRACK_AT), crackLook);
   body.add(cracks);

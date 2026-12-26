@@ -14,11 +14,9 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Dents } from './dents';
+import { coatMaterial, coatOf, type Finish } from './finish';
 import { type Loose, LooseParts } from './looseParts';
 import type { Vec3 } from './shapes';
-
-/** Warna tetap, atau cat yang bisa diganti pemain dengan pengali terang. */
-export type Finish = string | { paint: number };
 
 /** Bagian yang ikut dua tulang, misalnya lengan dari bahu ke setang. */
 export interface Blend {
@@ -80,10 +78,11 @@ export class RigBuilder {
   add(bone: Bone, finish: Finish, shape: BufferGeometry, blend?: Blend): this {
     const geometry = plain(shape);
     const position = geometry.getAttribute('position');
-    const color = new Color(typeof finish === 'string' ? finish : '#ffffff');
-    const shade = typeof finish === 'string' ? 0 : finish.paint;
+    const { shade, rough, mirror, ...coat } = coatOf(finish);
+    const color = new Color(coat.color);
     const { count } = position;
     const colors = new Float32Array(count * 3);
+    const coats = new Float32Array(count * 2);
     const indices = new Uint16Array(count * 4);
     const weights = new Float32Array(count * 4);
     const p = new Vector3();
@@ -92,6 +91,7 @@ export class RigBuilder {
     for (let i = 0; i < count; i++) {
       const share = blend ? blend.weight(p.fromBufferAttribute(position, i)) : 0;
       color.toArray(colors, i * 3);
+      coats.set([rough, mirror], i * 2);
       indices[i * 4] = main;
       indices[i * 4 + 1] = other;
       weights[i * 4] = 1 - share;
@@ -99,6 +99,7 @@ export class RigBuilder {
       this.shades.push(shade);
     }
     geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    geometry.setAttribute('coat', new BufferAttribute(coats, 2));
     geometry.setAttribute('skinIndex', new BufferAttribute(indices, 4));
     geometry.setAttribute('skinWeight', new BufferAttribute(weights, 4));
     this.parts.push(geometry);
@@ -106,8 +107,7 @@ export class RigBuilder {
   }
 
   build() {
-    const material = new MeshLambertMaterial({ vertexColors: true });
-    const mesh = new SkinnedMesh(mergeGeometries(this.parts), material);
+    const mesh = new SkinnedMesh(mergeGeometries(this.parts), coatMaterial());
     this.root.updateMatrixWorld(true);
     this.root.add(mesh);
     mesh.bind(new Skeleton(this.bones));

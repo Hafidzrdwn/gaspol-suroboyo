@@ -1,8 +1,9 @@
-import type { QualityMode } from '../game/graphics';
+import type { Detected, FpsMode, QualityMode } from '../game/tierPicker';
 import type { TimeChoice } from '../game/worldClock';
 import type { InputDevice } from '../input/inputSource';
 import type { TouchLayout } from '../input/touch/touchInput';
 import { CAMERA_MODES, type CameraMode } from '../render/camera/cameraModes';
+import { TIERS } from '../render/quality';
 import type { Condition, VehicleClass } from '../sim/types';
 import { prefersStillness } from './stillness';
 
@@ -19,6 +20,9 @@ export interface Settings {
   touchMirrored: boolean;
   time: TimeChoice;
   quality: QualityMode;
+  fps: FpsMode;
+  /** Hasil terakhir pencarian otomatis, supaya pembukaan berikutnya langsung tepat. */
+  detected: Detected | null;
   /** Bensin berkurang, benturan merusak, dan motor bisa jatuh. */
   wearAndFuel: boolean;
   hintsDone: boolean;
@@ -66,6 +70,12 @@ function readShifting(value: unknown): Record<InputDevice, Shifting> {
   return { keyboard: read('keyboard'), gamepad: read('gamepad'), touch: read('touch') };
 }
 
+function readDetected(value: unknown): Detected | null {
+  const { tier, fps } = fieldsOf(value);
+  const known = TIERS.find((name) => name === tier);
+  return known && (fps === 30 || fps === 60) ? { tier: known, fps } : null;
+}
+
 function readSettings(value: unknown): Settings {
   const fields = fieldsOf(value);
   const [shifting, camera] = [fieldsOf(fields.shifting), fieldsOf(fields.camera)];
@@ -81,7 +91,9 @@ function readSettings(value: unknown): Settings {
     touchScale: numberOr(fields.touchScale, 1, TOUCH_SCALE.min, TOUCH_SCALE.max),
     touchMirrored: booleanOr(fields.touchMirrored, false),
     time: oneOf(fields.time, ['auto', 'subuh', 'siang', 'sore', 'malam'], 'auto'),
-    quality: oneOf(fields.quality, ['auto', 'low', 'medium', 'high'], 'auto'),
+    quality: oneOf(fields.quality, ['auto', ...TIERS], 'auto'),
+    fps: oneOf(fields.fps, ['auto', '30', '60'], 'auto'),
+    detected: readDetected(fields.detected),
     wearAndFuel: booleanOr(fields.wearAndFuel, true),
     hintsDone: booleanOr(fields.hintsDone, false),
   };

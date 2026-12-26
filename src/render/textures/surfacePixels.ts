@@ -1,8 +1,9 @@
 import { metal, plaster, rooftile } from './buildingPatterns';
+import { clouds } from './cloudPattern';
 import { SIZE } from './noise';
 import { asphalt, concrete, cracks, kerb, type Pattern, paving, slabs, tiles } from './surfacePatterns';
 
-/** Urutan lapisan tekstur beserta panjang satu ulangannya di dunia. */
+/** Urutan lapisan tekstur beserta panjang satu ulangannya di dunia. Awan dibaca kubah langit. */
 export const SURFACE_TILE_M = {
   asphalt: 3,
   concrete: 4,
@@ -14,6 +15,7 @@ export const SURFACE_TILE_M = {
   plaster: 4,
   rooftile: 2,
   metal: 2,
+  clouds: 1,
 } as const;
 export type SurfaceLayer = keyof typeof SURFACE_TILE_M;
 
@@ -28,6 +30,7 @@ const PAINTERS: Record<SurfaceLayer, () => Pattern> = {
   plaster,
   rooftile,
   metal,
+  clouds,
 };
 const SLOPE = 1.4;
 const toByte = (value: number) => Math.min(255, Math.max(0, Math.round(value * 255)));

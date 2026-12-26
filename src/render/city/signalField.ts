@@ -4,6 +4,7 @@ import { type SignalColor, signalColor } from '../../sim/signals';
 import type { Solid, SolidGrid } from '../../sim/solidProps';
 import type { SignalLight } from '../../world/mapLoader';
 import { solidMatrix } from './knockPose';
+import type { LampUniforms } from './lampGlow';
 import { PropLayers } from './propLayers';
 import { createLensMaterial, LENS_ROWS, signalLenses, signalPole } from './signalShape';
 
@@ -28,6 +29,7 @@ class SignalGroup {
     material: Material,
     solids: SolidGrid,
     lights: readonly SignalLight[],
+    uniforms: LampUniforms,
     hasArm: boolean,
   ) {
     this.key = hasArm ? KEYS.arm : KEYS.plain;
@@ -37,7 +39,7 @@ class SignalGroup {
     const lenses = mergeGeometries(signalLenses(hasArm)).setAttribute('lit', this.lit);
     this.layers = new PropLayers(scene, [
       { geometry: mergeGeometries(signalPole(hasArm)), material },
-      { geometry: lenses, material: createLensMaterial() },
+      { geometry: lenses, material: createLensMaterial(uniforms) },
     ]);
     const placed = this.lights.map(
       ({ x, y, yaw }, index): Solid => ({
@@ -80,8 +82,16 @@ class SignalGroup {
 export class SignalField {
   private readonly groups: SignalGroup[];
 
-  constructor(scene: Scene, material: Material, solids: SolidGrid, lights: readonly SignalLight[]) {
-    this.groups = [false, true].map((hasArm) => new SignalGroup(scene, material, solids, lights, hasArm));
+  constructor(
+    scene: Scene,
+    material: Material,
+    solids: SolidGrid,
+    lights: readonly SignalLight[],
+    uniforms: LampUniforms,
+  ) {
+    this.groups = [false, true].map(
+      (hasArm) => new SignalGroup(scene, material, solids, lights, uniforms, hasArm),
+    );
   }
 
   move(solid: Solid): void {

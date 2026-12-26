@@ -1,6 +1,9 @@
+import { BAMBOO_AT, BAMBOO_BASE_M } from '../../world/monuments';
 import { LATERAL_ZERO } from '../../world/roadTraits';
 import { ATLAS } from '../../world/signArt';
+import { SHINE_HEAD } from '../shine';
 import { SIGN_HEAD } from '../signs/signShader';
+import { GLASS_HEAD } from './glassShader';
 import { LOOK } from './looks';
 import { CELL_SCALE, LOOK_STEP, RANK_STEP } from './packChunk';
 import { PALETTE } from './palette';
@@ -40,14 +43,15 @@ export const VERTEX_DEPTH = /* glsl */ `
 gl_Position.z -= floor(detail.z / ${RANK_STEP}.0) * ${DEPTH_PER_RANK} * gl_Position.w;
 `;
 
+const [FLOOD_X, FLOOD_Y] = BAMBOO_AT;
+
 export const FRAGMENT_HEAD = /* glsl */ `
+#define FLOOD_AT vec2(${FLOOD_X.toFixed(1)}, ${(-FLOOD_Y).toFixed(1)})
+#define FLOOD_M ${BAMBOO_BASE_M.toFixed(1)}
 uniform float uGrounding;
 uniform float uAsphalt;
 uniform float uSheen;
 uniform float uLamps;
-uniform vec3 uSkyTop;
-uniform vec3 uSkyBottom;
-uniform vec3 uLight;
 uniform vec3 uToLight;
 varying vec3 vTone;
 varying vec3 vPlace;
@@ -59,6 +63,7 @@ struct CitySurface {
   vec3 glow;
   float glass;
   float gloss;
+  float rough;
   vec3 bump;
 };
 
@@ -79,6 +84,15 @@ float softNoise(vec2 p) {
   );
 }
 
+// Sorot kuning dari bawah ke batang Bambu Runcing, paling terang di dekat alasnya.
+vec3 floodlit(vec3 tone, vec3 outward) {
+  float near = 1.0 - smoothstep(FLOOD_M * 0.9, FLOOD_M, distance(vPlace.xz, FLOOD_AT));
+  float up = smoothstep(0.2, 1.2, vPlace.y) * (0.4 + 0.75 * exp(-0.09 * vPlace.y));
+  // Batang yang saling membelakangi sorot tetap terpisah oleh bayangannya.
+  float facing = 0.3 + 0.7 * max(0.0, dot(outward.xz, normalize(vPlace.xz - FLOOD_AT + 1e-3)));
+  return tone * vec3(1.0, 0.7, 0.28) * near * up * facing * uLamps * 2.4;
+}
+
 float insideBox(vec2 f, vec2 low, vec2 high, vec2 blur) {
   vec2 edge = smoothstep(low - blur, low + blur, f) * (1.0 - smoothstep(high - blur, high + blur, f));
   return edge.x * edge.y;
@@ -87,6 +101,8 @@ float insideBox(vec2 f, vec2 low, vec2 high, vec2 blur) {
 ${ROAD_HEAD}
 ${WALL_HEAD}
 ${SIGN_HEAD}
+${SHINE_HEAD}
+${GLASS_HEAD}
 // Tepi luar peta bayangan memudar, jadi batasnya tidak terlihat bergeser bersama pemain.
 float shadowFade(vec4 coord) {
   vec2 fromCenter = abs(coord.xy * 2.0 - 1.0);
@@ -98,7 +114,7 @@ export const FRAGMENT_COLOR = /* glsl */ `
 #include <color_fragment>
 Spot place = Spot(vPlace.xz, dFdx(vPlace.xz), dFdy(vPlace.xz));
 Spot way = Spot(vDetail.xy, dFdx(vDetail.xy), dFdy(vDetail.xy));
-CitySurface city = CitySurface(vTone, vec3(0.0), 0.0, 0.0, vec3(0.0));
+CitySurface city = CitySurface(vTone, vec3(0.0), 0.0, 0.0, 0.65, vec3(0.0));
 vec3 placeDx = dFdx(vPlace);
 vec3 placeDy = dFdy(vPlace);
 bool isBuilt = vDetail.w > ${LOOK.grass}.5 && vDetail.w < ${LOOK.metal}.5;
@@ -112,6 +128,7 @@ if (vDetail.w > ${LOOK.yard}.5 && vDetail.w < ${LOOK.sign}.5) {
 } else if (vDetail.w > 0.5 && uAsphalt > 0.5) {
   paintGround(city, vDetail.w, place, way, vPlace.y);
 }
+if (uLamps > 0.0) city.glow += floodlit(city.tone, normalize((vec4(vNormal, 0.0) * viewMatrix).xyz));
 diffuseColor.rgb *= city.tone;
 `;
 
@@ -129,9 +146,15 @@ if (uSheen > 0.5 && city.glass + city.gloss > 0.0) {
   vec3 toEye = normalize(vViewPosition);
   float graze = 1.0 - clamp(dot(normal, toEye), 0.0, 1.0);
   vec3 bounce = (vec4(reflect(-toEye, normal), 0.0) * viewMatrix).xyz;
-  vec3 seen = mix(uSkyBottom, uSkyTop, clamp(bounce.y * 1.6, 0.0, 1.0));
-  seen += uLight * pow(max(dot(bounce, uToLight), 0.0), 24.0);
-  float share = city.glass * (0.1 + 0.6 * pow(graze, 3.0)) + city.gloss * 0.22 * pow(graze, 6.0);
-  totalEmissiveRadiance += seen * share;
+  if (city.glass > 0.0)
+    totalEmissiveRadiance += seenInGlass(bounce) * city.glass * (0.1 + 0.62 * pow(graze, 3.0));
+  float sheen = min(city.gloss, 1.0) * (1.0 - city.glass) * 0.2 * pow(graze, 6.0);
+  totalEmissiveRadiance += airColor(vec3(bounce.x, max(bounce.y, 0.0), bounce.z)) * sheen;
 }
+`;
+
+/** Disisipkan setelah cahaya dihitung, saat `directLight` berisi matahari yang sudah dibayangi. */
+export const FRAGMENT_SHINE = /* glsl */ `
+if (uShine > 0.5 && city.gloss > 0.0)
+  totalEmissiveRadiance += directLight.color * city.gloss * sunSpot(normal, geometryViewDir, city.rough);
 `;

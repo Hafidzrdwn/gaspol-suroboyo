@@ -1,12 +1,23 @@
-import { type BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, MeshBasicMaterial } from 'three';
+import {
+  BufferGeometry,
+  CircleGeometry,
+  Color,
+  CustomBlending,
+  MeshBasicMaterial,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+} from 'three';
 import type { SignalColor } from '../../sim/signals';
+import { attributesOf, HALO_FRAGMENT, HALO_VERTEX, haloQuads } from '../halo';
 import { box, rod, type Vec3 } from '../vehicles/shapes';
+import type { LampUniforms } from './lampGlow';
 import { bendyPost, painted } from './propShapes';
 
 /** Urutan lensa dari atas ke bawah. */
 export const LENS_ROWS: readonly SignalColor[] = ['red', 'yellow', 'green'];
 const LENS_COLOR: Record<SignalColor, string> = { red: '#ff3322', yellow: '#ffb81f', green: '#23e07a' };
 const LENS_GAP_M = 0.31;
+const HALO_M = 0.75;
 const POLE = '#6b7378';
 const HEAD = '#1d2226';
 const BAND = '#d9a21b';
@@ -50,32 +61,82 @@ export function signalPole(hasArm: boolean): BufferGeometry[] {
   ];
 }
 
-/** Lensa dengan nomor barisnya, supaya materialnya tahu mana yang menyala. */
+/** Lensa dengan nomor barisnya dan bidang pendar di depannya. Materialnya memilih baris yang menyala. */
 export function signalLenses(hasArm: boolean): BufferGeometry[] {
   return headsOf(hasArm).flatMap(([x, y, z]) =>
-    LENS_ROWS.map((color, row) => {
-      const lens = new CircleGeometry(0.115, 12).rotateY(Math.PI / 2);
-      const { count } = lens.translate(x + 0.09, y + LENS_GAP_M * (1 - row), z).getAttribute('position');
+    LENS_ROWS.flatMap((color, row) => {
+      const at: Vec3 = [x + 0.09, y + LENS_GAP_M * (1 - row), z];
+      const lens = new CircleGeometry(0.115, 12)
+        .rotateY(Math.PI / 2)
+        .translate(...at)
+        .toNonIndexed();
+      const { position, corner, halo } = haloQuads([{ at, sizeM: HALO_M }]);
       const { r, g, b } = new Color(LENS_COLOR[color]);
-      const colors = Array.from({ length: count }, () => [r, g, b]).flat();
-      const rows = Array.from({ length: count }, () => row);
-      return lens
-        .setAttribute('color', new Float32BufferAttribute(colors, 3))
-        .setAttribute('row', new Float32BufferAttribute(rows, 1));
+      const lensCount = lens.getAttribute('position').count;
+      const count = lensCount + halo.length;
+      const blank = (size: number) => Array.from({ length: lensCount * size }, () => 0);
+      return attributesOf(new BufferGeometry(), {
+        position: [[...lens.getAttribute('position').array, ...position], 3],
+        corner: [[...blank(2), ...corner], 2],
+        halo: [[...blank(1), ...halo], 1],
+        color: [Array.from({ length: count }, () => [r, g, b]).flat(), 3],
+        row: [Array.from({ length: count }, () => row), 1],
+      });
     }),
   );
 }
 
-/** Lensa menyala tanpa terpengaruh cahaya sekitar. Yang padam tinggal warna redupnya. */
-export function createLensMaterial(): MeshBasicMaterial {
-  const material = new MeshBasicMaterial({ vertexColors: true });
+const LENS_VERTEX = /* glsl */ `
+#include <project_vertex>
+vSpread = corner;
+vHalo = step(0.001, halo);
+if (vHalo > 0.5) {
+  float facing = dot(normalize((modelViewMatrix * instanceMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz), normalize(-mvPosition.xyz));
+  vPower = smoothstep(0.0, 0.5, facing) * (0.3 + 0.7 * uLamps) * uHalos * smoothstep(320.0, 60.0, -mvPosition.z);
+  gl_Position = projectionMatrix * faceEye(mvPosition, corner, halo * step(abs(row - lit), 0.5));
+}
+`;
+
+/**
+ * Lensa menyala tanpa terpengaruh cahaya sekitar. Yang padam tinggal warna redupnya. Pendarnya beralfa
+ * nol, jadi campuran yang sama menutup untuk lensa dan menambah untuk pendar.
+ */
+export function createLensMaterial(uniforms: Pick<LampUniforms, 'uLamps' | 'uHalos'>): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcAlphaFactor,
+  });
   material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uLamps: uniforms.uLamps, uHalos: uniforms.uHalos });
     shader.vertexShader = `
       attribute float row;
       attribute float lit;
-      ${shader.vertexShader.replace(
-        '#include <color_vertex>',
-        '#include <color_vertex>\nvColor.rgb *= abs(row - lit) < 0.5 ? 1.6 : 0.1;',
+      attribute float halo;
+      attribute vec2 corner;
+      uniform float uLamps;
+      uniform float uHalos;
+      varying vec2 vSpread;
+      varying float vHalo;
+      varying float vPower;
+      ${HALO_VERTEX}
+      ${shader.vertexShader
+        .replace(
+          '#include <color_vertex>',
+          '#include <color_vertex>\nvColor.rgb *= abs(row - lit) < 0.5 ? 1.6 : 0.1;',
+        )
+        .replace('#include <project_vertex>', LENS_VERTEX)}`;
+    shader.fragmentShader = `
+      varying vec2 vSpread;
+      varying float vHalo;
+      varying float vPower;
+      ${HALO_FRAGMENT}
+      ${shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        'if (vHalo > 0.5) gl_FragColor = vec4(onScreen(vColor.rgb * vPower * haloAt(vSpread)), 0.0);',
       )}`;
   };
   return material;

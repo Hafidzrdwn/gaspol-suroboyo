@@ -9,8 +9,9 @@ import type { TreeField } from '../trees/treeField';
 import { bakedShape } from './bakedShape';
 import { gapToChunk } from './chunkMesh';
 import { solidMatrix } from './knockPose';
+import { createGlowShape, createLampGlow, isLampKind } from './lampGlow';
 import { type Layer, PropLayers } from './propLayers';
-import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUniforms } from './propMaterial';
+import { createPropMaterial, type PropUniforms } from './propMaterial';
 import { buildPropShape } from './propShapes';
 import type { ReadyChunk } from './readyChunk';
 
@@ -44,7 +45,7 @@ export class PropField {
   /** Titik tengah tiap chunk yang dimuat, dan mana saja yang belum tertutup kabut. */
   private readonly centers = new Map<string, readonly [x: number, y: number]>();
   private readonly shown = new Set<string>();
-  private readonly pool: Material;
+  private readonly glow: Material;
   /** `null` untuk tiang papan, yang digambar bersama papannya di mesh chunk. */
   private readonly kinds = new Map<string, PropLayers | null>();
   private readonly scene: Scene;
@@ -64,7 +65,7 @@ export class PropField {
     this.scene = scene;
     this.solids = solids;
     this.solid = createPropMaterial(uniforms);
-    this.pool = createPoolMaterial(uniforms);
+    this.glow = createLampGlow(uniforms);
   }
 
   add(key: string, chunk: ReadyChunk): void {
@@ -107,7 +108,7 @@ export class PropField {
       if (isNear) this.shown.add(key);
       else this.shown.delete(key);
     }
-    this.pool.visible = lampsOn;
+    this.glow.visible = lampsOn;
     for (const [key, layers] of this.kinds)
       layers?.flush(
         this.shown,
@@ -139,8 +140,9 @@ export class PropField {
     const model = this.models.get(`${kind}/${form}`);
     const shape = model ? bakedShape(model) : buildPropShape(kind, form);
     const layers: Layer[] = shape ? [{ geometry: shape, material: this.solid }] : [];
-    if (kind === 'streetLamp') layers.push({ geometry: createPoolShape(), material: this.pool });
-    const made = shape && new PropLayers(this.scene, layers);
+    if (shape && isLampKind(kind))
+      layers.push({ geometry: createGlowShape(kind, shape), material: this.glow });
+    const made = shape && new PropLayers(this.scene, layers, !TALL.has(`${kind}/${form}`));
     this.kinds.set(`${kind}/${form}`, made);
     return made;
   }

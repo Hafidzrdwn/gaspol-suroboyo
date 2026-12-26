@@ -1,9 +1,10 @@
 import type { Bone } from 'three';
+import { metal } from './finish';
 import type { RigBuilder } from './rig';
 import { box, loft, mirrored, rod, slab } from './shapes';
 
 const DARK = '#23262b';
-const METAL = '#8d949b';
+const METAL = metal('#8d949b');
 const FENDER_POINTS = 8;
 
 /** Batok, gagang, tuas rem, dan spion. */

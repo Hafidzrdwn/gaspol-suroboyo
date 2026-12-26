@@ -129,7 +129,7 @@ function cloth(inset: number, thick: number, color: string): BufferGeometry[] {
   const back = outline(outlineOf.map(([x, y]) => [-x, y] as const));
   const faces = [front, back.rotateY(Math.PI).translate(0, 0, -thick)];
   return faces.map((face) => {
-    const geometry = painted(face, color);
+    const geometry = painted(face, color, color, 0, 0.5);
     const [position, traits] = [geometry.getAttribute('position'), geometry.getAttribute('traits')];
     for (let i = 0; i < position.count; i++) traits.setX(i, (position.getX(i) / 0.66) * FLAG_SWAY_M);
     return geometry;

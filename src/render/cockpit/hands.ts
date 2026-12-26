@@ -1,5 +1,6 @@
 import { type Bone, type BufferGeometry, Matrix4, Vector3 } from 'three';
-import type { Finish, RigBuilder } from '../vehicles/rig';
+import { type Finish, matte } from '../vehicles/finish';
+import type { RigBuilder } from '../vehicles/rig';
 import { loft, rod, type Vec3 } from '../vehicles/shapes';
 
 /**
@@ -22,9 +23,9 @@ export interface Hand {
   wristAt: Vec3;
 }
 
-const GLOVE = '#24272c';
-const PALM = '#191b1f';
-const KNUCKLE: Finish = { paint: 0.62 };
+const GLOVE = matte('#24272c', 0.8);
+const PALM = matte('#191b1f');
+const KNUCKLE: Finish = { paint: 0.62, rough: 0.85 };
 const FINGER_SPACING_M = 0.0215;
 const FINGER_RADIUS_M = 0.0112;
 const WRIST: Vec3 = [-0.088, 0.006, -0.004];
@@ -101,12 +102,12 @@ function flipFaces(geometry: BufferGeometry): BufferGeometry {
 }
 
 /** Lengan jaket dari luar layar ke pergelangan. Pangkalnya diam, ujungnya ikut tangan. */
-export function addSleeve(rig: RigBuilder, body: Bone, hand: Hand, elbow: Vec3, color: string): void {
+export function addSleeve(rig: RigBuilder, body: Bone, hand: Hand, elbow: Vec3, cloth: Finish): void {
   const [end, start] = [new Vector3(...hand.wristAt), new Vector3(...elbow)];
   const axis = end.clone().sub(start);
   const share = (p: Vector3) => p.sub(start).dot(axis) / axis.lengthSq();
   const blend = { bone: hand.wrist, weight: (p: Vector3) => Math.min(1, Math.max(0, share(p))) };
   const middle = start.clone().lerp(end, 0.55).toArray();
-  rig.add(body, color, rod(elbow, middle, 0.075, 0.058, 9), blend);
-  rig.add(body, color, rod(middle, start.clone().lerp(end, 0.9).toArray(), 0.058, 0.045, 9), blend);
+  rig.add(body, cloth, rod(elbow, middle, 0.075, 0.058, 9), blend);
+  rig.add(body, cloth, rod(middle, start.clone().lerp(end, 0.9).toArray(), 0.058, 0.045, 9), blend);
 }

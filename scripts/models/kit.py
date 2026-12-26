@@ -12,7 +12,7 @@ import bpy
 from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 MM = 1000
 AO_RAYS = 40
 AO_REACH_M = 0.55
@@ -41,7 +41,7 @@ class Part:
     """Potongan mesh dengan satu warna per titik.
 
     `smooth` membuat lekuknya halus. `airy` membelokkan arah bidang ke langit, supaya daun dan kelopak
-    tipis tetap terang dari belakang seperti ditembus cahaya.
+    tipis tetap terang dari belakang, dan sejauh itu pula ia meneruskan cahaya matahari.
     """
 
     def __init__(self, verts, faces, colors, smooth=False, airy=0.0):
@@ -119,7 +119,7 @@ def lettering(text, font, width, height, color, center):
 
 
 def _corners(part):
-    """Titik siap gambar: letak, arah, warna, titik contoh, dan peka tidaknya terhadap gelap di sudut."""
+    """Titik siap gambar: letak, arah, warna, titik contoh, dan seberapa lembar ia meneruskan cahaya."""
     normals = [Vector() for _ in part.verts]
     flats = []
     for face in part.faces:
@@ -129,12 +129,11 @@ def _corners(part):
         for i in face:
             normals[i] += flat
     sky = Vector((0, 0, 1))
-    thin = 1 - 0.75 * part.airy
     points, index = [], []
     if part.smooth:
         for at, normal, color in zip(part.verts, normals, part.colors):
             way = normal.normalized() if normal.length > 1e-12 else sky
-            points.append((at, way.lerp(sky, part.airy).normalized(), color, at, thin))
+            points.append((at, way.lerp(sky, part.airy).normalized(), color, at, part.airy))
         for face in part.faces:
             index += [i for n in range(1, len(face) - 1) for i in (face[0], face[n], face[n + 1])]
         return points, index
@@ -143,7 +142,7 @@ def _corners(part):
         middle = sum((part.verts[i] for i in face), Vector()) / len(face)
         # Titik contoh digeser ke tengah bidang supaya tidak tepat di rusuk.
         way = flat.lerp(sky, part.airy).normalized()
-        points += [(part.verts[i], way, part.colors[i], part.verts[i].lerp(middle, 0.18), thin) for i in face]
+        points += [(part.verts[i], way, part.colors[i], part.verts[i].lerp(middle, 0.18), part.airy) for i in face]
         index += [first + i for n in range(1, len(face) - 1) for i in (0, n, n + 1)]
     return points, index
 
@@ -171,14 +170,15 @@ def bake(parts):
     tree = BVHTree.FromPolygons(solid, faces)
     rays = _sky_rays()
     baked = []
-    for at, way, color, probe, thin in points:
+    for at, way, color, probe, airy in points:
         turn = Vector((0, 0, 1)).rotation_difference(way).to_matrix()
         hidden = 0.0
         for ray in rays:
             far = tree.ray_cast(probe + way * AO_LIFT_M, turn @ ray, AO_REACH_M)[3]
             if far is not None:
                 hidden += 1 - far / AO_REACH_M
-        baked.append((at, way, shade(color, 1 - (1 - AO_DARKEST) * min(1, 1.35 * thin * hidden / AO_RAYS))))
+        closed = min(1, 1.35 * (1 - 0.75 * airy) * hidden / AO_RAYS)
+        baked.append((at, way, shade(color, 1 - (1 - AO_DARKEST) * closed), airy))
     return baked, index
 
 
@@ -196,9 +196,9 @@ def write(path, models):
     for name, (points, index) in models.items():
         head.append({
             "name": name,
-            "position": add("h", [round(c * MM) for at, _, _ in points for c in at]),
-            "normal": add("b", [round(c * 127) for _, way, _ in points for c in (*way, 0)]),
-            "color": add("B", [round(c * 255) for _, _, color in points for c in (*color, 0)]),
+            "position": add("h", [round(c * MM) for at, *_ in points for c in at]),
+            "normal": add("b", [round(c * 127) for _, way, _, airy in points for c in (*way, min(1, 1.6 * airy))]),
+            "color": add("B", [round(c * 255) for _, _, color, _ in points for c in (*color, 0)]),
             "index": add("H", index),
         })
         print(f"  {name:<16} {len(index) // 3} segitiga, {len(points)} titik")

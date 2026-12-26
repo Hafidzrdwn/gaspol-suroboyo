@@ -1,5 +1,6 @@
 import type { Bone } from 'three';
 import { DENT, splitPanels } from './dents';
+import { matte, metal } from './finish';
 import { addRider, type RiderPose } from './rider';
 import { attach, disposeTree, lampMaterial, RigBuilder } from './rig';
 import { addFork, addHandlebar } from './semanggiSteering';
@@ -10,8 +11,8 @@ import { addWheel, type WheelSize } from './wheel';
 const AXLE_X = 0.63;
 const WHEEL: WheelSize = { radius: 0.27, width: 0.1, rimRadius: 0.17, spokes: 5 };
 const DARK = '#23262b';
-const SEAT = '#17191c';
-const METAL = '#8d949b';
+const SEAT = matte('#17191c', 0.7);
+const METAL = metal('#8d949b');
 const PLATE = '#f4f7f6';
 const NOSE_VENT_OUTLINE = [
   [0.44, 0.44],

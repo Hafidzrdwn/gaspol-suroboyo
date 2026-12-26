@@ -3,6 +3,8 @@ import { hash } from '../textures/noise';
 import { painted } from './propShapes';
 
 const DEEP = '#2c5526';
+/** Perdu rapat lebih sedikit meneruskan cahaya daripada selembar daun. */
+const THIN = 0.7;
 
 /** Rimbun dari daun lepas yang menghadap ke segala arah. `bloom` mewarnai pucuk luarnya. */
 export function bush(y: number, size: number, leaf: string, bloom = leaf, leaves = 64): BufferGeometry[] {
@@ -34,6 +36,12 @@ export function bush(y: number, size: number, leaf: string, bloom = leaf, leaves
       const foliage = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
       // Cahaya jatuh seperti pada tajuk bulat, bukan per helai.
       const normals = points.map((value, n) => (n % 3 === 1 ? value - y + size * 0.5 : value) / size);
-      return painted(foliage.setAttribute('normal', new Float32BufferAttribute(normals, 3)), color);
+      return painted(
+        foliage.setAttribute('normal', new Float32BufferAttribute(normals, 3)),
+        color,
+        color,
+        0,
+        THIN,
+      );
     });
 }

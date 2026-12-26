@@ -37,6 +37,7 @@ float rainMarks(vec2 at, float grime) {
 void paintPlaster(inout CitySurface city, Face face, float grime) {
   vec4 coat = ${sampleOf('plaster', 'face.spot')};
   city.tone *= (0.55 + 0.9 * coat.r) * rainMarks(face.spot.at, grime);
+  city.gloss = 0.14 * coat.r;
   bulge(city, face, coat, 0.35);
 }
 
@@ -48,6 +49,8 @@ void paintRooftile(inout CitySurface city, Face face) {
   float grey = dot(city.tone, vec3(0.3, 0.55, 0.15));
   city.tone = mix(city.tone, vec3(1.35, 1.0, 0.78) * grey, 0.45) * mix(1.0, 0.72 + 0.5 * piece, 1.0 - smoothstep(0.1, 0.5, length(face.spot.dx) + length(face.spot.dy)));
   city.tone = mix(city.tone, vec3(0.06, 0.062, 0.045), 0.62 * moss) * (0.25 + 1.25 * tile.r);
+  city.gloss = 0.4 * tile.r * (1.0 - moss);
+  city.rough = 0.5;
   bulge(city, face, tile, 1.1);
 }
 
@@ -55,7 +58,8 @@ void paintMetal(inout CitySurface city, Face face) {
   vec4 sheet = ${sampleOf('metal', 'face.spot')};
   float rust = smoothstep(0.62, 0.9, softNoise(face.spot.at * 0.7 + 3.0) * 0.7 + (1.0 - sheet.a) * 0.5);
   city.tone = mix(city.tone, vec3(0.17, 0.075, 0.035), 0.7 * rust) * (0.45 + 1.1 * sheet.r);
-  city.gloss = 0.5 * (1.0 - rust);
+  city.gloss = 0.9 * (1.0 - rust);
+  city.rough = 0.36 + 0.3 * rust;
   bulge(city, face, sheet, 0.7);
 }
 
@@ -150,6 +154,10 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   if (isStore) lit = opening.tone * uLamps;
   city.glow = mix(vec3(0.13, 0.087, 0.048) * cover * uLamps, lit * isPane * edge, sharp);
   city.glass = mix(0.6 * cover, isGlass, sharp);
+  city.gloss = mix(city.gloss, 1.2, city.glass);
+  city.rough = mix(city.rough, 0.16, city.glass);
+  // Tiap lembar kaca sedikit miring sendiri, jadi pantulannya tidak menyambung rata.
+  city.bump += isGlass * sharp * 0.035 * (face.along * (chance - 0.5) + face.up * (mood - 0.5));
 }
 
 void paintBuilt(inout CitySurface city, float look, Spot place, vec3 dx, vec3 dy, Spot way, vec3 outward, float style) {

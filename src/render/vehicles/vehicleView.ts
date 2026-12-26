@@ -1,10 +1,12 @@
-import { type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
+import { type BufferGeometry, type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
 import { placeInScene } from '../coords';
 import type { VehicleMotion } from '../motion';
+import type { Daylight } from '../sky/daylight';
 import { BLOB_OPACITY, createBlobShadow } from './blobShadow';
 import { type Fall, FallPose } from './fallPose';
+import { LampHalo } from './lampHalo';
 import type { VehicleModel } from './vehicleModel';
 
 interface Sway {
@@ -51,8 +53,12 @@ export class VehicleView {
   readonly model: VehicleModel;
   private readonly spec: VehicleSpec;
   private readonly shadow: Mesh;
+  private readonly halo: LampHalo;
   private readonly restHeight: number;
   private readonly fall: FallPose | null;
+  private readonly solids: Array<Mesh<BufferGeometry, Material>> = [];
+  private hasSunShadow = false;
+  private isSeen = true;
   private shownBody = 1;
   private spin = 0;
 
@@ -64,8 +70,12 @@ export class VehicleView {
     model.root.rotation.order = 'YXZ';
     for (const { node } of model.wheels) node.rotation.order = 'YXZ';
     model.root.traverse((node) => {
-      if (node instanceof Mesh) node.castShadow = node.receiveShadow = true;
+      if (!(node instanceof Mesh)) return;
+      node.castShadow = node.receiveShadow = true;
+      this.solids.push(node);
     });
+    this.halo = new LampHalo(model);
+    model.body.add(this.halo.mesh);
     model.root.add(this.shadow);
     this.fall = model.rider && new FallPose(model, model.rider);
   }
@@ -88,9 +98,24 @@ export class VehicleView {
 
   setSunShadow(on: boolean): void {
     (this.shadow.material as Material).opacity = on ? BLOB_OPACITY.withSun : BLOB_OPACITY.alone;
+    this.hasSunShadow = on;
+    this.setSeen(this.isSeen);
   }
 
-  update(motion: VehicleMotion, braking: boolean, lamps: number, dt: number): void {
+  /** Dari kokpit, kendaraan sendiri tidak digambar tapi bayangannya tetap jatuh di aspal. */
+  setSeen(on: boolean): void {
+    this.isSeen = on;
+    this.model.root.visible = on || this.hasSunShadow;
+    this.shadow.visible = on;
+    for (const { material } of this.solids) material.colorWrite = material.depthWrite = on;
+  }
+
+  update(
+    motion: VehicleMotion,
+    braking: boolean,
+    { lamps, effects }: Pick<Daylight, 'lamps' | 'effects'>,
+    dt: number,
+  ): void {
     const { root, wheels, body, steering, fork, brakeLights, headlights } = this.model;
     const isBike = this.spec.cls === 'bike';
     placeInScene(root, motion.x, motion.y, motion.yaw);
@@ -115,6 +140,8 @@ export class VehicleView {
     body.rotation.x = this.roll.value;
     body.position.y = this.restHeight;
     setGlow(brakeLights, braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, lamps));
+    const hasHalo = this.isSeen && effects.halos;
+    this.halo.set(hasHalo ? lamps : 0, hasHalo && braking);
     setGlow(headlights, MathUtils.lerp(HEAD_GLOW.off, HEAD_GLOW.lamps, lamps));
   }
 

@@ -1,10 +1,14 @@
-export type QualityTier = 'low' | 'medium' | 'high';
+export const TIERS = ['low', 'medium', 'high', 'ultra'] as const;
+export type QualityTier = (typeof TIERS)[number];
 
 export interface Quality {
   chunkRadius: number;
   maxPixelRatio: number;
-  /** Benda yang membuat bayangan sungguhan. Lingkaran gelap di bawah kendaraan selalu ada. */
-  shadow: 'none' | 'vehicle' | 'city';
+  /**
+   * Benda yang membuat bayangan sungguhan. Lingkaran gelap di bawah kendaraan selalu ada. `cascade` sama
+   * dengan `city`, tapi dua lapis jarak.
+   */
+  shadow: 'none' | 'vehicle' | 'city' | 'cascade';
   fogFarM: number;
   /** Pohon memakai model penuh sampai `treeFullM`, model sederhana sampai `treeSimpleM`, lalu gambar datar. */
   treeFullM: number;
@@ -15,6 +19,12 @@ export interface Quality {
   propsM: number;
   /** Pantulan langit di kaca dan aspal. */
   sheen: boolean;
+  /** Peta lingkungan dari langit untuk cat dan kaca kendaraan. */
+  skyMirror: boolean;
+  /** Spion yang menggambar jalan di belakang. */
+  mirrors: boolean;
+  /** Pendar layar penuh dan berkas cahaya. Di HP tidak pernah dipakai. */
+  bloom: boolean;
   sway: boolean;
   particles: number;
   /** Pecahan benda dan bodi yang tergambar bersamaan. */
@@ -32,6 +42,9 @@ export const QUALITY: Record<QualityTier, Quality> = {
     partsM: 30,
     propsM: 60,
     sheen: false,
+    skyMirror: false,
+    mirrors: false,
+    bloom: false,
     sway: false,
     particles: 20,
     debris: 28,
@@ -46,6 +59,9 @@ export const QUALITY: Record<QualityTier, Quality> = {
     partsM: 90,
     propsM: 100,
     sheen: true,
+    skyMirror: true,
+    mirrors: false,
+    bloom: false,
     sway: true,
     particles: 40,
     debris: 44,
@@ -60,22 +76,51 @@ export const QUALITY: Record<QualityTier, Quality> = {
     partsM: 200,
     propsM: 170,
     sheen: true,
+    skyMirror: true,
+    mirrors: true,
+    bloom: false,
     sway: true,
     particles: 60,
     debris: 64,
   },
+  ultra: {
+    chunkRadius: 4,
+    maxPixelRatio: 2,
+    shadow: 'cascade',
+    fogFarM: 1050,
+    treeFullM: 130,
+    treeSimpleM: 260,
+    partsM: 300,
+    propsM: 240,
+    sheen: true,
+    skyMirror: true,
+    mirrors: true,
+    bloom: true,
+    sway: true,
+    particles: 80,
+    debris: 80,
+  },
 };
 
-/** Sakelar panel debug untuk mengukur biaya tiap efek. */
+/** Sakelar panel debug untuk mengukur biaya tiap teknik. */
 export const allEffects = () => ({
   light: true,
   haze: true,
+  clouds: true,
+  glare: true,
   grounding: true,
   asphalt: true,
   sheen: true,
+  gloss: true,
+  rim: true,
   sway: true,
   leafShade: true,
   shadow: true,
+  softShadow: true,
+  skyMirror: true,
+  mirrors: true,
+  halos: true,
+  bloom: true,
   particles: true,
 });
 export type Effects = ReturnType<typeof allEffects>;

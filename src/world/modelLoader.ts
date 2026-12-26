@@ -3,7 +3,7 @@ import type { BufferRef } from './mapFormat';
 import { fetchBytes } from './mapLoader';
 
 /** Sama dengan `FORMAT_VERSION` di `scripts/models/kit.py`. */
-const MODEL_FORMAT_VERSION = 1;
+const MODEL_FORMAT_VERSION = 2;
 const MODELS_URL = '/models/props.gspl';
 
 interface ModelHeader {
@@ -14,7 +14,7 @@ interface ModelHeader {
 /** Bentuk buatan Blender. Letak dalam milimeter dan sumbunya sama dengan sim. */
 export interface BakedModel {
   position: Int16Array;
-  /** Empat angka per titik, yang keempat selalu 0. */
+  /** Arah, lalu setipis apa lembarnya: 0 padat, 127 kelopak yang ditembus cahaya. */
   normal: Int8Array;
   /** Merah, hijau, biru (sRGB), lalu terang di malam hari. */
   color: Uint8Array;

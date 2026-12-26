@@ -6,10 +6,11 @@ import {
   type Vector2,
   type Vector3,
 } from 'three';
+import { SHINE_HEAD, type ShineUniforms } from '../shine';
 import { FLAT_CELL_PX, FLAT_COLUMNS, SIDE_VIEWS, VIEWS } from './flattenTree';
 import { LEAF_CUTOFF } from './growTrees';
 
-export interface TreeUniforms {
+export interface TreeUniforms extends ShineUniforms {
   uTime: IUniform<number>;
   uSway: IUniform<number>;
   uEye: IUniform<Vector3>;
@@ -34,10 +35,9 @@ if (grain >= vShown.x || grain < vShown.y) discard;
 /** Daun meneruskan sebagian cahaya matahari dari belakang. */
 const SEE_THROUGH = /* glsl */ `
 #include <lights_fragment_begin>
-#if NUM_DIR_LIGHTS > 0
-float behind = max(0.0, dot(-normal, directionalLights[0].direction));
-reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * directionalLights[0].color
-  * vec3(1.1, 1.15, 0.6) * (0.12 + 0.42 * behind) * vLeaf;
+#ifdef SUNLIGHT
+reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * SUNLIGHT.color
+  * throughLeaf(normal, geometryViewDir, SUNLIGHT.direction) * vLeaf;
 #endif
 `;
 const SHARED_VARYINGS = /* glsl */ `
@@ -86,6 +86,7 @@ export function createTreeMaterial(
         .replace('#include <begin_vertex>', `${SWAY}\nvShown = ${shown};`)}`;
     // Lembar daun memakai arah tajuknya, jadi sisi belakangnya tidak dibalik.
     shader.fragmentShader = `${SHARED_VARYINGS}${shader.fragmentShader
+      .replace('void main() {', `${SHINE_HEAD}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${DITHER}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize(vNormal);')
       .replace('#include <lights_fragment_begin>', SEE_THROUGH)}`;
@@ -152,6 +153,7 @@ export function createFlatMaterial(
       varying vec3 vTint;
       ${SHARED_VARYINGS}
       ${shader.fragmentShader
+        .replace('void main() {', `${SHINE_HEAD}\nvoid main() {`)
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vTint;')
         .replace('#include <alphatest_fragment>', `${DITHER}\n#include <alphatest_fragment>`)
         .replace('#include <lights_fragment_begin>', SEE_THROUGH)}`;

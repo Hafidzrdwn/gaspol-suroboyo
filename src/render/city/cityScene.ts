@@ -9,7 +9,7 @@ import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import { createBlankSigns, loadSignSheet } from '../signs/signTexture';
 import { Daylight } from '../sky/daylight';
-import { createBlankSurfaces, createSurfaces } from '../textures/surfaceTexture';
+import { createSurfaces } from '../textures/surfaceTexture';
 import type { Nursery } from '../trees/growTrees';
 import { TreeField } from '../trees/treeField';
 import type { TreeUniforms } from '../trees/treeMaterials';
@@ -25,7 +25,7 @@ const FOG_MARGIN_M = 12;
 /** Kabut dihitung dari kedalaman, jadi tepi layar baru tertutup sedikit lebih jauh. */
 const BEYOND_FOG = 1.2;
 /** Bayangan daun palsu mulai di tempat bayangan sungguhan memudar. */
-const REAL_SHADE_M = { from: 60, to: 78 } as const;
+const REAL_SHADE_M = { city: [60, 78], cascade: [120, 146] } as const;
 const LEAF_SHADE = 0.8;
 
 export class CityScene extends Daylight {
@@ -34,18 +34,19 @@ export class CityScene extends Daylight {
     uAsphalt: { value: 1 },
     uSheen: { value: 1 },
     uLamps: { value: 0 },
-    uSkyTop: { value: this.colors.top },
-    uSkyBottom: { value: this.colors.bottom },
-    uLight: { value: this.colors.light },
     uToLight: { value: this.toLight },
-    uSurfaces: { value: createBlankSurfaces() },
+    uSurfaces: this.surfaces,
     uSigns: { value: createBlankSigns() },
-    uTime: { value: 0 },
+    uTime: this.time,
     uSway: { value: 1 },
     uFogFar: { value: 1 },
+    uHalos: { value: 1 },
     uEye: { value: new Vector3() },
     uTreeFar: { value: new Vector2(1, 2) },
     uShade: { value: new Vector3() },
+    uToShine: { value: this.toShine },
+    uShine: { value: 1 },
+    uRim: { value: 1 },
   };
   private readonly material = createCityMaterial(this.uniforms);
   private readonly meshes = new Map<string, ChunkMesh>();
@@ -55,7 +56,6 @@ export class CityScene extends Daylight {
   private readonly props: PropField;
   private readonly signals: SignalField;
   private seconds = 0;
-  private hasSurfaces = false;
 
   constructor(
     readHours: () => number,
@@ -69,13 +69,13 @@ export class CityScene extends Daylight {
     this.solids = solids;
     this.trees = new TreeField(this.scene, this.uniforms);
     this.props = new PropField(this.scene, this.uniforms, solids, this.trees, models);
-    this.signals = new SignalField(this.scene, this.props.solid, solids, lights);
+    this.signals = new SignalField(this.scene, this.props.solid, solids, lights, this.uniforms);
     void this.loadSurfaces();
   }
 
   private async loadSurfaces(): Promise<void> {
     const { texture, tookMs } = await createSurfaces();
-    this.uniforms.uSurfaces.value = texture;
+    this.surfaces.value = texture;
     this.hasSurfaces = true;
     this.surfacesMs = Math.round(tookMs);
   }
@@ -131,10 +131,12 @@ export class CityScene extends Daylight {
     uniforms.uGrounding.value = Number(effects.grounding);
     uniforms.uAsphalt.value = Number(effects.asphalt && this.hasSurfaces);
     uniforms.uSheen.value = Number(effects.sheen && quality.sheen);
+    uniforms.uShine.value = Number(effects.gloss && quality.sheen);
+    uniforms.uRim.value = Number(effects.rim);
+    uniforms.uHalos.value = Number(effects.halos);
     uniforms.uSway.value = Number(effects.sway && quality.sway);
     uniforms.uLamps.value = this.lamps;
     uniforms.uFogFar.value = this.fogFarM;
-    uniforms.uTime.value += dt;
     uniforms.uEye.value.copy(camera.position);
     const hiddenM = this.fogFarM * BEYOND_FOG;
     for (const mesh of this.meshes.values()) mesh.show(camera.position, quality.partsM, hiddenM);
@@ -149,8 +151,10 @@ export class CityScene extends Daylight {
   private updateLeafShade(): void {
     const direct = this.sun.intensity * Math.max(0, this.toLight.y);
     const share = this.effects.leafShade ? (LEAF_SHADE * direct) / (direct + this.sky.intensity) : 0;
-    const isReal = this.castsShadow && this.effects.shadow;
-    this.uniforms.uShade.value.set(isReal ? REAL_SHADE_M.from : -2, isReal ? REAL_SHADE_M.to : -1, share);
+    const { shadow } = this.quality;
+    const isReal = this.effects.shadow && (shadow === 'city' || shadow === 'cascade');
+    const [from, to] = isReal ? REAL_SHADE_M[shadow] : [-2, -1];
+    this.uniforms.uShade.value.set(from, to, share);
   }
 
   private readonly move = (solid: Solid): void => {
@@ -164,6 +168,6 @@ export class CityScene extends Daylight {
   }
 
   private get castsShadow(): boolean {
-    return this.quality.shadow === 'city';
+    return this.quality.shadow === 'city' || this.quality.shadow === 'cascade';
   }
 }

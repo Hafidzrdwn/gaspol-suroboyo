@@ -1,4 +1,5 @@
 import { type Bone, LatheGeometry, Vector2 } from 'three';
+import { matte, metal } from './finish';
 import type { RigBuilder } from './rig';
 import { box, type Vec3 } from './shapes';
 
@@ -9,8 +10,8 @@ export interface WheelSize {
   spokes: number;
 }
 
-const TIRE = '#1d1f22';
-const RIM = '#c3c8cc';
+const TIRE = matte('#1d1f22');
+const RIM = metal('#c3c8cc');
 const HUB = '#3a3f45';
 const SEGMENTS = 18;
 

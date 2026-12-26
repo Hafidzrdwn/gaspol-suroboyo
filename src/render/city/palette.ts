@@ -2,7 +2,7 @@ import { Color } from 'three';
 
 /** Urutannya mengikuti nomor `tint` di data peta. */
 const PALETTE_HEX = [
-  '#4A4E54',
+  '#5D5F62',
   '#B9B2A6',
   '#F3EFE4',
   '#8FA36B',

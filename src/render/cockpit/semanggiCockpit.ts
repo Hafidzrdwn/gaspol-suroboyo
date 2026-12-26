@@ -1,22 +1,25 @@
 import { type Bone, CircleGeometry, Matrix4, Vector3 } from 'three';
+import { type Finish, matte, metal } from '../vehicles/finish';
 import { disposeTree, RigBuilder } from '../vehicles/rig';
 import { box, loft, mirrored, rod, type Vec3 } from '../vehicles/shapes';
 import type { Cockpit } from './cockpit';
 import { addHand, addSleeve, type Hand } from './hands';
 import { addInstrumentPanel } from './instrumentPanel';
-import { attachMirrors, mirrorGlass } from './mirrors';
+import { attachMirrors, mirrorGlass, type RearView } from './mirrorGlass';
 
 /** Letak mata di badan kendaraan. */
 export const SEMANGGI_EYE: Vec3 = [0.02, 1.55, 0];
 const DARK = '#1e2125';
-const RUBBER = '#141619';
-const METAL = '#a3aab0';
-const JACKET = '#2b4a5e';
+const RUBBER = matte('#141619', 0.8);
+const METAL = metal('#a3aab0');
+const JACKET = matte('#2b4a5e');
 const STEER_AXIS = new Vector3(-0.42, 0.91, 0).normalize();
 const STEER_AT: Vec3 = [0.5, -0.27, 0];
 const GRIP: Vec3 = [0.415, -0.225, 0.275];
 const LEVER_PIVOT: Vec3 = [0.468, -0.215, 0.175];
 const MIRROR: Vec3 = [0.5, -0.045, 0.325];
+/** Tiap spion melihat sisinya sendiri dari pemandangan belakang. */
+const MIRROR_SHARE = 0.45;
 const THROTTLE_TWIST_RAD = 0.5;
 const LEVER_PULL_RAD = 0.15;
 const FINGER_PULL_RAD = 0.24;
@@ -25,8 +28,8 @@ const sided = ([x, y, z]: Vec3, side: number): Vec3 => [x, y, z * side];
 
 function addBar(rig: RigBuilder, steering: Bone, side: 1 | -1): void {
   const [x, y] = GRIP;
-  const tube = (color: string, a: Vec3, b: Vec3, ra: number, rb = ra, sides = 8) =>
-    rig.add(steering, color, rod(sided(a, side), sided(b, side), ra, rb, sides));
+  const tube = (finish: Finish, a: Vec3, b: Vec3, ra: number, rb = ra, sides = 8) =>
+    rig.add(steering, finish, rod(sided(a, side), sided(b, side), ra, rb, sides));
   tube(DARK, [0.47, -0.235, 0.08], [x + 0.012, y, 0.2], 0.02);
   tube(RUBBER, [x + 0.01, y, 0.2], [x, y, 0.345], 0.0185, 0.0185, 10);
   tube(METAL, [x, y, 0.345], [x - 0.002, y, 0.366], 0.02, 0.016, 10);
@@ -57,7 +60,9 @@ function mirrorOn(rig: RigBuilder, steering: Bone, side: 1 | -1) {
       return [at, y + Math.sin(angle) * 0.042 * scale, side * z + Math.cos(angle) * 0.07 * scale];
     });
   rig.add(steering, DARK, loft([ring(x, 1), ring(x + 0.014, 0.95), ring(x + 0.034, 0.55)]));
-  return mirrorGlass(new CircleGeometry(0.063, 20).scale(1, 0.56, 1), [x - 0.0015, y, side * z], 0, 0);
+  const glass = new CircleGeometry(0.063, 20).scale(1, 0.56, 1);
+  const [from, to] = side === 1 ? [1 - MIRROR_SHARE, 1] : [0, MIRROR_SHARE];
+  return mirrorGlass(glass, [x - 0.0015, y, side * z], from, to);
 }
 
 /** Batok setang yang membingkai panel, dan tameng yang tetap diam di belakangnya. */
@@ -86,7 +91,7 @@ function addShells(rig: RigBuilder, body: Bone, steering: Bone): void {
   rig.add(body, { paint: 0.92 }, loft(shield));
 }
 
-export function buildSemanggiCockpit(paint: string): Cockpit {
+export function buildSemanggiCockpit(paint: string, rear: RearView): Cockpit {
   const rig = new RigBuilder();
   const body = rig.addBone([0, 0, 0]);
   const steering = rig.addBone(STEER_AT, body);
@@ -106,7 +111,7 @@ export function buildSemanggiCockpit(paint: string): Cockpit {
     box([0.03, 0.092, 0.176], [0.01, 0, 0]).rotateZ(-0.72).translate(0.4735, -0.1545, 0),
   );
   rig.build().setPaint(paint);
-  attachMirrors(steering, [left.glass, right.glass]);
+  attachMirrors(steering, [left.glass, right.glass], rear);
   const panel = addInstrumentPanel(steering, [0.469, -0.1505, 0], 0.16, 0.72);
   return {
     root: rig.root,

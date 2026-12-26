@@ -50,6 +50,10 @@ export class ChunkStreamer<Chunk> {
     return this.shown.size;
   }
 
+  get isBusy(): boolean {
+    return this.filling || this.loading.size + this.ready.size > 0;
+  }
+
   /** Dipanggil tiap frame dengan posisi pemain. */
   update(x: number, y: number): void {
     if (this.filling) return;

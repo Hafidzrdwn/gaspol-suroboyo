@@ -93,6 +93,7 @@ function driveWorld(
     setReach(chunkRadius) {
       streamer.radius = chunkRadius;
     },
+    isLoading: () => streamer.isBusy,
   };
 }
 
