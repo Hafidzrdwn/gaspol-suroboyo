@@ -3,6 +3,7 @@ import { type FacadeKind, FLOOR_M } from '../../world/facades';
 import { hash } from '../textures/noise';
 import { CHAIN_FRONTS } from './chainFronts';
 import { HERITAGE_FRONTS } from './heritageFronts';
+import { HOME_FRONTS } from './homeFronts';
 import type { Frame, Sheets } from './partSheet';
 import { cornice, slab, TOWER_FRONTS } from './towerFronts';
 import { columnsOf, eachWall } from './walls';
@@ -48,19 +49,8 @@ function airConditioners({ frame, sheets, length, columns, floors, random }: Fro
 const DECORATE: Record<FacadeKind, (front: Front) => void> = {
   ...CHAIN_FRONTS,
   ...HERITAGE_FRONTS,
+  ...HOME_FRONTS,
   ...TOWER_FRONTS,
-  house(front) {
-    const { frame, sheets, length, hasRoom, random } = front;
-    if (hasRoom && random(1) < 0.8)
-      sheets.metal.awning(
-        frame,
-        [0.2, Math.max(1, length - 0.2)],
-        1.25,
-        2.45,
-        2.85,
-        pick([12, 13, 14, 10], random(2)),
-      );
-  },
   oldShop(front) {
     const { frame, sheets, length, height, hasRoom, random } = front;
     cornice(front, 0.35, 0.22);

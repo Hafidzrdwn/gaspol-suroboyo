@@ -5,6 +5,7 @@ export const SIGN_FIELDS = 9;
  * dua tiang, `billboard` di atas tiang besar, `guide` di lengan tiang, `flat` hanya gambarnya, `gate` di atas gapura,
  * `cable` dan `lights` rentangan kabel dengan `height` sebagai lengkungannya. `roof` iklan di tepi atap, `pylon`
  * rangka papan bertumpuk, `bridge` jembatan penyeberangan, dan `stairs` tangganya dengan `width` sebagai panjangnya.
+ * `bunting` bendera segitiga merah putih yang melintang di gang, dengan `height` sebagai lengkungannya.
  */
 export const SIGN_MOUNTS = [
   'board',
@@ -21,6 +22,7 @@ export const SIGN_MOUNTS = [
   'pylon',
   'bridge',
   'stairs',
+  'bunting',
 ] as const;
 export type SignMount = (typeof SIGN_MOUNTS)[number];
 

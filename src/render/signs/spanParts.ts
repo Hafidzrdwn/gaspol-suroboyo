@@ -76,6 +76,23 @@ export function hangCable({ sign, frame, near }: Hung): void {
     strand(near.metal, { sign, frame }, sign.z - drop, 6, thick);
 }
 
+const PENNANT = { everyM: 0.36, dropM: 0.27, red: 17, white: 29 } as const;
+
+/** Bendera segitiga merah putih berselang-seling pada tali yang melintang di gang. */
+export function hangBunting({ sign, frame, near }: Hung): void {
+  strand(near.metal, { sign, frame }, sign.z, 4, 0.015);
+  const count = Math.floor(sign.width / PENNANT.everyM);
+  for (let i = 0; i < count; i++) {
+    const share = (i + 0.5) / count;
+    const at = (share - 0.5) * sign.width;
+    const z = hangAt(share, sign.z, sign.height);
+    const half = PENNANT.everyM * 0.42;
+    const tip = [at, 0, z - PENNANT.dropM];
+    const corners = [tip, [at + half, 0, z], [at - half, 0, z], tip];
+    near.trim.cloth(frame, corners, i % 2 ? PENNANT.white : PENNANT.red);
+  }
+}
+
 const BULB_EVERY_M = 0.9;
 const BULB_M = 0.045;
 const BULB_GLOW = 210;

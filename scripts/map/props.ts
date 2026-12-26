@@ -9,7 +9,9 @@ import { addFences } from './fences';
 import { addFootbridges } from './footbridges';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { FurniturePlacer } from './furniture';
+import { addGangFences } from './gangFences';
 import { distance, hash01, lerpPoint } from './geometry';
+import { addGraveyard, isGraveyard } from './graveyard';
 import { KampungPlacer } from './kampung';
 import { addMemorialPark, isAtMemorial, isMemorial } from './memorialPark';
 import { addOfficeYard } from './officeYards';
@@ -125,6 +127,7 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
     addStreetTrees(edge, placer);
     if (BUSY.has(edge.cls)) addCones(edge, placer);
   }
+  for (const park of parks) if (isGraveyard(park)) addGraveyard(park, placer);
   parks.forEach((park, i) => {
     if (isMemorial(park)) addMemorialPark(park, placer);
     else addParkTrees(park, i, placer);
@@ -134,9 +137,10 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
     addYardTrees(edge, placer);
   }
   addShoreRails(world.shores, roads, placer);
+  for (const edge of graph.edges) addGangFences(edge, placer);
   // Perabot mengisi ruang yang tersisa di antara tiang dan pohon.
   const furniture = new FurniturePlacer(out, placer, roads);
   for (const edge of graph.edges) furniture.line(edge);
-  for (const park of parks) furniture.park(park);
+  for (const park of parks) if (!isGraveyard(park)) furniture.park(park);
   return placer.planted;
 }

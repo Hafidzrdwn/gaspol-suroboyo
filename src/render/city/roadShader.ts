@@ -101,6 +101,24 @@ void paintAsphalt(inout CitySurface city, Spot place, vec2 way, vec2 blur) {
   dent(city, fine, 0.5);
 }
 
+// Gang Peneleh: tutup got beton berderet di tengah, paving kelabu di kiri kanannya, lumut di sela.
+void paintDrainLane(inout CitySurface city, Spot place, Spot way, vec2 blur) {
+  vec4 brick = ${sampleOf('paving', 'way')};
+  vec4 fine = ${sampleOf('concrete', 'place')};
+  float across = abs(way.at.x);
+  float isSlab = 1.0 - smoothstep(0.46, 0.46 + blur.x, across);
+  float cover = hash21(vec2(floor(way.at.y / 1.15), 3.0));
+  float joint = max(seam(toNearest(way.at.y, 1.15), 0.045, blur.y), seam(across - 0.46, 0.05, blur.x));
+  float damp = softNoise(place.at * 0.6) * 0.6 + softNoise(place.at * 2.6) * 0.4;
+  vec3 slab = city.tone * (0.72 + 0.4 * cover) * (0.5 + fine.r);
+  vec3 paver = city.tone * vec3(0.8, 0.78, 0.76) * (0.35 + 1.3 * brick.r);
+  city.tone = mix(paver, slab, isSlab) * (1.0 - 0.65 * joint);
+  float edge = smoothstep(vRoad.x * 0.6, vRoad.x, across);
+  city.tone = mix(city.tone, vec3(0.055, 0.066, 0.036), 0.7 * smoothstep(0.5, 0.8, damp + 0.25 * edge));
+  city.gloss = 0.25;
+  dent(city, mix(brick, fine, isSlab), 0.7);
+}
+
 void paintConcrete(inout CitySurface city, Spot place, vec2 way, vec2 blur) {
   vec4 fine = ${sampleOf('concrete', 'place')};
   float slab = hash21(floor(vec2(way.x / 30.0, way.y / 5.0)) + 3.0);
@@ -166,7 +184,10 @@ ${HOLE_HEAD}
 void paintGround(inout CitySurface city, float look, Spot place, Spot way, float height) {
   vec2 blur = abs(way.dx) + abs(way.dy);
   if (look < ${LOOK.asphalt}.5) paintAsphalt(city, place, way.at, blur);
-  else if (look < ${LOOK.concrete}.5) paintConcrete(city, place, way.at, blur);
+  else if (look < ${LOOK.concrete}.5) {
+    if (vRoad.x > 0.5 && vRoad.x < 1.3) paintDrainLane(city, place, way, blur);
+    else paintConcrete(city, place, way.at, blur);
+  }
   else if (look < ${LOOK.paving}.5) paintPaving(city, place.at, way);
   else if (look < ${LOOK.tiles}.5) paintTiles(city, place.at, way, ${sampleOf('tiles', 'way')}, blur);
   else if (look < ${LOOK.patterned}.5) paintSlabs(city, place.at, way, ${sampleOf('patterned', 'way')}, blur);

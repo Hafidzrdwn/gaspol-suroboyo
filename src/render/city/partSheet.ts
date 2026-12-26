@@ -106,6 +106,11 @@ export class PartSheet {
       [to[0], 0, to[1] + thick],
       [from[0], 0, from[1] + thick],
     ];
+    this.cloth(frame, corners, tint);
+  }
+
+  /** Lembaran tipis yang terlihat dari dua sisi. */
+  cloth(frame: Frame, corners: ReadonlyArray<readonly number[]>, tint: number): void {
     this.face(frame, [0, 1, 0], corners, tint);
     this.face(frame, [0, -1, 0], corners.toReversed(), tint);
   }
@@ -125,22 +130,10 @@ export class PartSheet {
     });
     for (const [i, [cx, cy]] of rim.entries()) {
       const [nx, ny] = rim[(i + 1) % sides]!;
-      const [a, b] = [
-        [cx * radius, cy * radius],
-        [nx * radius, ny * radius],
-      ] as const;
-      const middle = [(cx + nx) / 2, (cy + ny) / 2, 0];
-      this.face(
-        frame,
-        middle,
-        [
-          [...b, z[0]],
-          [...a, z[0]],
-          [...a, z[1]],
-          [...b, z[1]],
-        ],
-        tint,
-      );
+      const a = [cx * radius, cy * radius];
+      const b = [nx * radius, ny * radius];
+      const wall = [b, a, a, b].map((p, n) => [...p, z[n < 2 ? 0 : 1]!]);
+      this.face(frame, [(cx + nx) / 2, (cy + ny) / 2, 0], wall, tint);
       if (i % 2 === 0) {
         const [fx, fy] = rim[(i + 2) % sides]!;
         const top = [[0, 0], [fx * radius, fy * radius], b, a].map((p) => [...p, z[1]]);

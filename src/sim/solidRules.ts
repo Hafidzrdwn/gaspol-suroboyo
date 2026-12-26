@@ -25,7 +25,8 @@ export type SolidKind =
   | 'cart'
   | 'tent'
   | 'becak'
-  | 'parkedBike';
+  | 'parkedBike'
+  | 'tomb';
 
 /** Rebah di tempat, terpental dan berguling, atau pecah berkeping-keping. */
 export type Breakage = 'topple' | 'tumble' | 'shatter';
@@ -75,6 +76,7 @@ export const SOLID_RULES: Record<SolidKind, SolidRule> = {
   tent: { radiusM: 1.1, toppleNs: 3000, tips: 'ahead' },
   becak: { radiusM: 0.65, toppleNs: 1800, breaks: 'tumble', carry: 0.4, tips: 'side' },
   parkedBike: { radiusM: 0.42, toppleNs: 1500, breaks: 'tumble', carry: 0.4, tips: 'side' },
+  tomb: { radiusM: 0.75, toppleNs: Number.POSITIVE_INFINITY },
 };
 export const isSolidKind = (kind: string): kind is SolidKind => kind in SOLID_RULES;
 export const breakageOf = (kind: SolidKind): Breakage => SOLID_RULES[kind].breaks ?? 'topple';

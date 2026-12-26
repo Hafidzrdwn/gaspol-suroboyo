@@ -1,4 +1,4 @@
-/** Tipe gedung. Urutannya tersimpan di data peta, jadi yang baru ditambah di belakang. Paling banyak 16. */
+/** Tipe gedung. Urutannya tersimpan di data peta, jadi yang baru ditambah di belakang. Paling banyak 32. */
 export const FACADE_KINDS = [
   'house',
   'oldShop',
@@ -16,6 +16,8 @@ export const FACADE_KINDS = [
   'mall',
   'terrace',
   'finned',
+  'veranda',
+  'mosque',
 ] as const;
 export type FacadeKind = (typeof FACADE_KINDS)[number];
 /** Tempat usaha yang bangunannya mengikuti waralabanya, bukan rukonya. */
@@ -45,12 +47,14 @@ export const BAY_M: Record<FacadeKind, number> = {
   mall: 6,
   terrace: 4,
   finned: 1.9,
+  veranda: 2.3,
+  mosque: 3.2,
 };
 
-/** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 1023. */
-export const SIDE_STEP = 16;
-export const SEED_STEP = 64;
-export const SEEDS = 1024;
+/** Letak tiap ciri di angka 16 bit: tipe, lalu sisi, lalu benih 0 sampai 511. */
+export const SIDE_STEP = 32;
+export const SEED_STEP = 128;
+export const SEEDS = 512;
 
 export interface WallStyle {
   kind: FacadeKind;

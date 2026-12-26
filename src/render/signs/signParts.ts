@@ -3,7 +3,7 @@ import { SIGN_FIELDS, SIGN_MOUNTS, type Sign, type SignMount } from '../../world
 import { flipped } from '../city/frames';
 import type { Frame, Sheets } from '../city/partSheet';
 import { hangBridge, hangPylon, hangRoofBoard, hangStairs } from './bridgeParts';
-import { hangCable, hangGate, hangLights } from './spanParts';
+import { hangBunting, hangCable, hangGate, hangLights } from './spanParts';
 
 const STEEL = 31;
 const WHITE = 29;
@@ -30,6 +30,7 @@ export const GLOW: Record<SignMount, number> = {
   pylon: 0,
   bridge: 70,
   stairs: 0,
+  bunting: 0,
 };
 /** Tempelan digambar di atas dinding di belakangnya. */
 const PASTED_ORDER = 24;
@@ -127,6 +128,7 @@ const HANG: Record<SignMount, (hung: Hung) => void> = {
   pylon: hangPylon,
   bridge: hangBridge,
   stairs: hangStairs,
+  bunting: hangBunting,
   flat({ sign, frame, z, near }) {
     const u = [-sign.width / 2, sign.width / 2] as const;
     // Tulisan papan penunjuk menempel di muka papan, bukan di dinding.

@@ -39,6 +39,10 @@ export const parseParks = (data: OsmData, zone: Rect): FlatArea[] =>
     })
     .flatMap((e) => toFlatAreas(e, zone));
 
+/** Lapangan olahraga tidak digambar, tapi tidak boleh ditutupi rumah. */
+export const parsePitches = (data: OsmData, zone: Rect): FlatArea[] =>
+  data.elements.filter((e) => e.tags?.leisure === 'pitch').flatMap((e) => toFlatAreas(e, zone));
+
 export const isInAny = (p: Point, areas: readonly FlatArea[]) =>
   areas.some(({ rings, rect }) => inRect(p, rect) && insideRings(p, rings));
 

@@ -19,6 +19,8 @@ interface Pitch {
 /** Tipe yang tidak ada di sini selalu beratap datar. */
 const PITCHES: Partial<Record<FacadeKind, Pitch>> = {
   house: { share: 0.95, maxAreaM2: 400, slope: 0.55, hipShare: 0.4, tints: TINT.tiles },
+  veranda: { share: 1, maxAreaM2: 700, slope: 0.62, hipShare: 0.55, tints: TINT.tiles },
+  mosque: { share: 1, maxAreaM2: 1200, slope: 0.5, hipShare: 1, tints: TINT.orangeTiles },
   oldShop: { share: 0.55, maxAreaM2: 260, slope: 0.5, hipShare: 0.15, tints: TINT.tiles },
   colonial: { share: 0.7, maxAreaM2: 900, slope: 0.6, hipShare: 0.85, tints: TINT.tiles },
   warehouse: { share: 1, maxAreaM2: 6000, slope: 0.22, hipShare: 0, tints: TINT.sheets },
@@ -153,7 +155,7 @@ function widestSpot(rings: ReadonlyArray<readonly Point[]>): { at: Point; radius
 
 const MIN_DECK_M = 1.2;
 /** Tapak rumit yang masih pantas beratap genteng. */
-const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial']);
+const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial', 'veranda', 'mosque']);
 const SKIRT_MAX_M2 = 2400;
 
 export function addRoof(

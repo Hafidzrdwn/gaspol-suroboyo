@@ -21,7 +21,8 @@ export interface BuildingStyle {
 
 /** Warna yang cocok untuk tiap tipe, sebagai nomor palet. */
 const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
-  house: [5, 6, 8, 26, 27, 28, 29],
+  /** Kebanyakan putih dan krem kusam. Hijau, biru, dan merah muda pucat hanya sesekali. */
+  house: [29, 29, 5, 5, 11, 11, 28, 24, 22, 26, 27, 8],
   oldShop: [5, 6, 7, 8, 26, 27],
   newShop: [7, 11, 27, 28, 29],
   colonial: [5, 6, 29],
@@ -32,6 +33,8 @@ const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
   mall: [5, 29],
   terrace: [29],
   finned: [22, 11, 29],
+  veranda: [29, 29, 24, 5],
+  mosque: [29],
   hotel: [5, 8, 11, 29],
   warehouse: [7, 10, 20],
   minimart: [29],
@@ -39,6 +42,8 @@ const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
   cafe: [20, 9, 5],
 };
 const QUIET: ReadonlySet<RoadClass> = new Set(['residential', 'living_street', 'service', 'unclassified']);
+/** Kampung yang di foto masih banyak rumah lama berteras pilar. */
+const OLD_KAMPUNG = /Peneleh|Plampitan|Seketeng|Pandean|Jagalan|Polak|Grogol/;
 const ROAD_SEARCH_M = 40;
 const NEIGHBOR_GAP_M = 3;
 const BIG_M2 = 600;
@@ -52,7 +57,8 @@ function oddsFor({ area, height }: Building, road: { cls: RoadClass; name: strin
   if (area > BIG_M2 && floors === 1) return { warehouse: 6, office: 1 };
   if (area > BIG_M2 || floors >= 5) return { office: 6, artDeco: 2, newShop: 2, colonial: 1 };
   if (!road || QUIET.has(road.cls)) {
-    if (area < MEDIUM_M2) return { house: 14, oldShop: 2, newShop: 1 };
+    const veranda = floors > 1 ? 0 : OLD_KAMPUNG.test(road?.name ?? '') ? 8 : 1.5;
+    if (area < MEDIUM_M2) return { house: 14, veranda, oldShop: 1.2, newShop: 0.4 };
     return { house: 6, oldShop: 3, newShop: 2, warehouse: floors === 1 ? 2 : 0 };
   }
   return { oldShop: 5, newShop: 5, artDeco: 1.5, colonial: 1.5, house: area < MEDIUM_M2 ? 1.5 : 0 };

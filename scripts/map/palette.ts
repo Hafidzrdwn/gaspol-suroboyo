@@ -7,7 +7,7 @@ export const TINT = {
   grass: 3,
   water: 4,
   /** Genteng dan seng. */
-  tiles: [12, 13, 14, 38],
+  tiles: [13, 38, 38, 36, 14],
   /** Genteng oranye rumah kantor di sekitar Balai Kota. */
   orangeTiles: [38, 38, 12],
   sheets: [10, 15, 17],

@@ -9,8 +9,9 @@ import type { Trade } from './shopTrades';
 import { type Front, MURAL, SignHanger } from './signHanger';
 
 const SHOPHOUSES: ReadonlySet<FacadeKind> = new Set(['oldShop', 'newShop', 'colonial', 'artDeco']);
+const HOMES: ReadonlySet<FacadeKind> = new Set(['house', 'veranda', 'mosque']);
 const HOME_SIGN_CHANCE = 0.2;
-const POSTER_CHANCE = { home: 0.1, business: 0.32 } as const;
+const POSTER_CHANCE = { home: 0.04, business: 0.32 } as const;
 const MIN_FRONT_M = 2.6;
 
 const isOfficeRow = (district: District | undefined) => district === 'boulevard' || district === 'civic';
@@ -48,7 +49,7 @@ export const chainFronts = (buildings: readonly Building[], styles: BuildingStyl
 export const officeFronts = (buildings: readonly Building[], styles: BuildingStyles): Front[] =>
   buildings.flatMap((building) => {
     const style = styles.of(building);
-    const isTower = !SHOPHOUSES.has(style.kind) && style.kind !== 'house' && style.kind !== 'mall';
+    const isTower = !SHOPHOUSES.has(style.kind) && !HOMES.has(style.kind) && style.kind !== 'mall';
     return isOfficeRow(style.district) && isTower ? frontsOf(building, style, ['front']) : [];
   });
 
@@ -67,9 +68,9 @@ export function addShopSigns(
       const random = hash01(front.seed, 5);
       const isShop = SHOPHOUSES.has(front.kind) || (front.kind === 'house' && known.length > 0);
       if (isShop) hanger.shopfront(front, known);
-      else if (front.kind !== 'house') hanger.towerName(front, known);
-      else if (random < HOME_SIGN_CHANCE) hanger.homeSign(front);
-      const posters = POSTER_CHANCE[front.kind === 'house' ? 'home' : 'business'];
+      else if (!HOMES.has(front.kind)) hanger.towerName(front, known);
+      else if (front.kind === 'house' && random < HOME_SIGN_CHANCE) hanger.homeSign(front);
+      const posters = POSTER_CHANCE[HOMES.has(front.kind) ? 'home' : 'business'];
       if (!front.district && hash01(front.seed, 7) < posters) hanger.posterRow(front);
       if (isOfficeRow(front.district) && isShop) hanger.roofBoard(front);
     }

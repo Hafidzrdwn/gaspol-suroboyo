@@ -82,9 +82,14 @@ const LANE: readonly Row[] = [
   { kind: 'gardenLamp', forms: [1], everyM: 34, chance: 0.4, gapM: 0.4, wallM: 0.2 },
   { kind: 'planter', forms: [3, 3, 2], everyM: 8, chance: 0.45, gapM: 0.5, wallM: 0.3 },
 ];
+/** Gang kampung: pot berderet hampir tanpa sela di kedua tepi, motor diparkir sejajar dinding. */
 const KAMPUNG: readonly Row[] = [
-  { kind: 'gardenLamp', forms: [1], everyM: 24, chance: 0.6, gapM: 0.35, wallM: 0.15 },
-  { kind: 'planter', forms: [1], everyM: 4.5, chance: 0.5, gapM: 0.35, wallM: 0.25 },
+  { kind: 'streetLamp', forms: [4], everyM: 27, chance: 0.6, gapM: 0.3, wallM: 0.12 },
+  { kind: 'gardenLamp', forms: [1], everyM: 61, chance: 0.35, gapM: 0.35, wallM: 0.15 },
+  { ...BIKES, everyM: 17, chance: 0.4, count: [1, 2], stepM: 1.9, gapM: 0.5, wallM: 0.3, turn: HALF_TURN },
+  { kind: 'bench', forms: [3], everyM: 43, chance: 0.4, gapM: 0.5, wallM: 0.35 },
+  { kind: 'bin', forms: [2], everyM: 23, chance: 0.5, gapM: 0.42, wallM: 0.25 },
+  { kind: 'planter', forms: [6, 7, 8, 5, 7, 6, 1], everyM: 1.75, chance: 0.78, gapM: 0.45, wallM: 0.24 },
 ];
 /** Jl. Tunjungan: lentera antik, patok besi, bangku, dan pot berjajar. */
 const TUNJUNGAN: readonly Row[] = [

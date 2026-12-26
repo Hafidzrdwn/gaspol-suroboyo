@@ -1,4 +1,5 @@
 import { FACADE_KINDS, FLOOR_M, SEED_STEP, SIDE_STEP } from '../../world/facades';
+import { HOME_HEAD } from './homeShader';
 import { sampleOf } from './looks';
 import { OPENING_HEAD } from './openingShader';
 import { LOOK_VECTORS } from './wallLooks';
@@ -41,8 +42,12 @@ void paintPlaster(inout CitySurface city, Face face, float grime) {
 
 void paintRooftile(inout CitySurface city, Face face) {
   vec4 tile = ${sampleOf('rooftile', 'face.spot')};
-  float moss = smoothstep(0.5, 0.85, softNoise(face.spot.at * 0.5) * 0.6 + softNoise(face.spot.at * 2.3) * 0.4);
-  city.tone = mix(city.tone, vec3(0.07, 0.075, 0.05), 0.55 * moss) * (0.3 + 1.4 * tile.r);
+  float moss = smoothstep(0.42, 0.8, softNoise(face.spot.at * 0.5) * 0.6 + softNoise(face.spot.at * 2.3) * 0.4);
+  // Genteng tua: warnanya berbeda tiap keping, pudar, dan menghitam di lekuknya.
+  float piece = hash21(floor(face.spot.at / vec2(0.24, 0.3)));
+  float grey = dot(city.tone, vec3(0.3, 0.55, 0.15));
+  city.tone = mix(city.tone, vec3(1.35, 1.0, 0.78) * grey, 0.45) * mix(1.0, 0.72 + 0.5 * piece, 1.0 - smoothstep(0.1, 0.5, length(face.spot.dx) + length(face.spot.dy)));
+  city.tone = mix(city.tone, vec3(0.06, 0.062, 0.045), 0.62 * moss) * (0.25 + 1.25 * tile.r);
   bulge(city, face, tile, 1.1);
 }
 
@@ -55,6 +60,7 @@ void paintMetal(inout CitySurface city, Face face) {
 }
 
 ${OPENING_HEAD}
+${HOME_HEAD}
 void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float style) {
   int first = int(mod(style, ${SIDE_STEP}.0)) * ${LOOK_VECTORS};
   float side = mod(floor(style / ${SIDE_STEP}.0), 4.0);
@@ -68,6 +74,13 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   city.tone *= mix(vec3(0.84, 0.86, 0.88), vec3(1.05, 1.02, 0.96), shade);
   vec3 bare = city.tone;
   paintPlaster(city, face, extra.x * (0.5 + 0.5 * hash21(vec2(seed, 5.0))));
+  // Usia dinding dan peluang daun jendela berbagi satu angka.
+  float aged = floor(extra.w + 0.001);
+  float shutters = min(1.0, 2.0 * (extra.w - aged));
+  if (aged > 0.5) {
+    vec2 grain = abs(face.spot.dx) + abs(face.spot.dy);
+    weatherHome(city, face.spot.at, grain, way.at.y * ${FLOOR_M.toFixed(1)}, seed, step(1.5, aged));
+  }
   vec2 cells = way.at;
   if (side < 0.5 || cells.x + way.dx.x + way.dy.x == 0.0) return;
 
@@ -76,7 +89,8 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   float chance = hash21(cell + seed * 1.37);
   float mood = hash21(cell + seed * 1.37 + 71.0);
   bool isGround = cell.y < 0.5;
-  bool isFront = side > 1.5;
+  // Masjid berjendela lengkung di semua sisinya.
+  bool isFront = side > 1.5 || aged > 1.5;
   float use = isGround && isFront ? shape.w : 0.0;
   bool isStore = use > 4.5;
   bool isDoor = use > 3.5 && !isStore && chance > 0.55;
@@ -91,6 +105,7 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   vec2 blur = abs(way.dx) + abs(way.dy);
   vec2 size = (box.zw - box.xy) * metres;
   float edge = insideBox(f, box.xy, box.zw, blur) * hasOpening;
+  if (aged > 1.5) edge *= archMask(f, box, blur);
   float sharp = 1.0 - smoothstep(0.25, 0.6, max(blur.x, blur.y));
 
   // Titik di kaca yang terlihat menembus bukaan, jadi kedalamannya bergeser sesuai arah pandang.
@@ -107,7 +122,12 @@ void paintWall(inout CitySurface city, Spot way, Face face, vec3 outward, float 
   vec2 fine = blur * metres;
   vec3 paint = mix(vec3(0.2, 0.27, 0.3), mix(vec3(0.32, 0.31, 0.28), vec3(0.08, 0.2, 0.17), step(0.75, shade)), step(0.35, shade));
   Opening opening;
-  if (isDoor) opening = doorway(at, size, fine, mood);
+  if (aged > 0.5) {
+    vec3 joinery = aged > 1.5 ? vec3(0.3, 0.2, 0.09) : joineryPaint(seed);
+    float hasLeaves = step(hash21(vec2(seed, 23.0)), shutters) * step(0.5, use);
+    if (isDoor) opening = homeDoor(at, size, fine, joinery);
+    else opening = homeWindow(inside, at, size, fine, joinery, hasLeaves, chance);
+  } else if (isDoor) opening = doorway(at, size, fine, mood);
   else if (isStore) opening = storeGlass(at, size, fine, glass.rgb, extra.z, chance);
   else if (use > 0.5 && use < 1.5) opening = shopFront(inside, at, fine, chance, paint);
   else if (use > 1.5 && use < 2.5) opening = shopFront(inside, at, fine, chance * 0.55, paint);

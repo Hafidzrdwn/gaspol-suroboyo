@@ -14,8 +14,10 @@ import {
   utilityPole,
   waterBarrier,
 } from './furnitureShapes';
+import { bambooBench, gangBins, gangFence, gooseneck, tomb } from './gangShapes';
 import { longFlag } from './longFlag';
 import { flag, roadSign } from './postShapes';
+import { isPotForm, potPlant } from './potPlants';
 import { KINK_M } from './propMaterial';
 import { scrollLamp } from './scrollLamp';
 import { bench } from './seatShapes';
@@ -26,6 +28,7 @@ const SILVER = '#a9b1b5';
 const ORANGE_POLE = '#d2502a';
 const BURIED_M = 0.1;
 const LAMP = '#fff1cf';
+const GANG_LAMP = 4;
 
 /** Warna rata, atau menanjak dari `low` ke `high` menurut tinggi. `glow` menyala di malam hari. */
 export function painted(source: BufferGeometry, low: string, high = low, glow = 0): BufferGeometry {
@@ -101,11 +104,14 @@ const straightLamp = () => [
 ];
 
 /** Lengan lampu mengarah ke +X. */
-const streetLamp = (form: number) => [
-  ...LAMP_POSTS[form]!(),
-  painted(box([0.6, 0.09, 0.2], [1.65, 6.95, 0]), POLE),
-  painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
-];
+const streetLamp = (form: number) =>
+  form === GANG_LAMP
+    ? gooseneck()
+    : [
+        ...LAMP_POSTS[form]!(),
+        painted(box([0.6, 0.09, 0.2], [1.65, 6.95, 0]), POLE),
+        painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
+      ];
 
 const cone = (form: number) => (form === 1 ? stickCone() : pointedCone());
 
@@ -121,20 +127,21 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   cone,
   roadSign,
   flag: (form) => (form === 2 ? longFlag() : flag(form)),
-  bench,
+  bench: (form) => (form === 3 ? bambooBench() : bench(form)),
   gardenLamp,
-  bin,
-  planter: (form) => (form === 4 ? boulevardPlanter() : planter(form)),
+  bin: (form) => (form === 2 ? gangBins() : bin(form)),
+  planter: (form) => (isPotForm(form) ? potPlant(form) : form === 4 ? boulevardPlanter() : planter(form)),
   bollard: (form) => (form > 1 ? paintedBall(form) : bollard(form)),
   barrier,
   waterBarrier,
-  fence: (form) => (form === 2 ? riverRail() : fence(form)),
+  fence: (form) => (form > 2 ? gangFence(form) : form === 2 ? riverRail() : fence(form)),
   yardWall,
   utilityPole,
   cart,
   tent,
   becak,
   parkedBike,
+  tomb,
 };
 
 /** `null` untuk jenis yang digambar di tempat lain. */

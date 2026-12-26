@@ -2,13 +2,14 @@ import type { AreaBuild, AreaInput } from './assembleArea';
 import { blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
 import { withGardenHeight } from './districtSearch';
 import { rectOf } from './geometry';
+import { fillGangs } from './infill';
 import { RoadIndex } from './junctions';
 import { isLandmarkFootprint, resolveLandmarks } from './landmarks';
 import { growBounds, type Point, projectBounds, type Rect } from './project';
 import { type Railway, readRailway } from './railway';
 import { buildRoadGraph } from './roads';
 import { trimToRoads } from './trimToRoads';
-import { type FlatArea, isInAny, parseParks, parseWater } from './water';
+import { type FlatArea, isInAny, parseParks, parsePitches, parseWater } from './water';
 
 const MARGIN_M = 60;
 
@@ -50,11 +51,14 @@ export function readWorld(input: AreaInput): World {
   const water = parseWater(data, zone);
   const { spans, mounds } = readRailway(data, zone, roads, water);
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
-  const buildings = ordinary
+  const parks = parseParks(data, zone);
+  const mapped = ordinary
     .filter((building) => !blocked.includes(building))
     .flatMap((building) => trimToRoads(building, roads))
     .filter(({ rings }) => !isInAny(middleOf(rings[0]!), mounds))
     .map((building) => withGardenHeight(building, roads));
-  const parks = parseParks(data, zone);
+  const open = [...water, ...parks, ...parsePitches(data, zone), ...mounds];
+  const infill = fillGangs({ zone, graph, roads, built: [...footprints, ...mapped], open });
+  const buildings = [...mapped, ...infill];
   return { spans, mounds, zone, graph, roads, landmarks, buildings, blocked, water, parks };
 }

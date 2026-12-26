@@ -45,5 +45,9 @@
   {"id": "way/472252317", "name": "PELNI, sayap utara", "floors": 2, "kind": "finned", "wall": 38},
   {"id": "way/35600960", "name": "Museum Sepuluh Nopember", "floors": 1, "kind": "finned", "wall": 22},
   {"id": "way/155883810", "name": "BG Junction", "floors": 6, "kind": "mall", "wall": 29, "sign": "MAL BUBUTAN", "at": [-930, 420]},
-  {"id": "way/35972445", "name": "Pasar Turi", "floors": 7, "kind": "office", "wall": 40, "sign": "PASAR TURI"}
+  {"id": "way/35972445", "name": "Pasar Turi", "floors": 7, "kind": "office", "wall": 40, "sign": "PASAR TURI"},
+  {"id": "way/449662088", "name": "Masjid Jami Peneleh", "floors": 1.6, "kind": "mosque", "wall": 29},
+  {"id": "way/449808485", "name": "Rumah H.O.S. Tjokroaminoto", "floors": 1.1, "kind": "veranda", "wall": 29},
+  {"id": "way/449629335", "name": "Rumah Kelahiran Bung Karno", "floors": 1.2, "kind": "house", "wall": 29},
+  {"id": "way/1557974133", "name": "Langgar Dukur Kayu", "floors": 1.9, "kind": "house", "wall": 24}
 ]

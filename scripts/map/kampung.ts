@@ -26,6 +26,8 @@ const POLE = {
 } as const;
 const MAX_WIRES = 2;
 const GATE = { chance: 0.6, behindM: 3.2, gapM: 0.5, maxRoadM: 7, apartM: 45, minRoadM: 24, z: 4.6 } as const;
+/** Rentetan bendera segitiga merah putih di sebagian gang. */
+const BUNTING = { chance: 0.3, everyM: 3.2, most: 7, reachM: 0.7, z: 3.9, sagM: 0.35, minRoadM: 30 } as const;
 const LIGHTS = { street: 'Jalan Tunjungan', everyM: 15, gapM: 0.75, z: 7.2, sagM: 0.5, motifs: 4 } as const;
 /** Skala tiang tipis terhadap tiang palang iklan. */
 const THIN_POLE = 0.2;
@@ -51,6 +53,7 @@ export class KampungPlacer {
 
   line(edge: RoadEdge): void {
     if (GANG.has(edge.cls)) this.addGates(edge);
+    if (edge.cls === 'living_street') this.addBunting(edge);
     if (WIRED.has(edge.cls) || districtOf(edge) === 'oldTown') this.addPoles(edge);
     if (edge.name === LIGHTS.street) this.addLights(edge);
   }
@@ -80,7 +83,14 @@ export class KampungPlacer {
     for (const other of near.slice(0, MAX_WIRES)) this.span(p, other, 'cable', POLE.wireZ, POLE.sagM);
   }
 
-  private span(a: Point, b: Point, mount: 'cable' | 'lights', z: number, sag: number, art = 0): void {
+  private span(
+    a: Point,
+    b: Point,
+    mount: 'cable' | 'lights' | 'bunting',
+    z: number,
+    sag: number,
+    art = 0,
+  ): void {
     const [x, y] = lerpPoint(a, b, 0.5);
     const yaw = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
     this.out.addSign({ x, y, z, yaw, width: distance(a, b), height: sag, art, mount, poleAside: 0 });
@@ -116,6 +126,19 @@ export class KampungPlacer {
         mount: 'gate',
         poleAside: 0,
       });
+    }
+  }
+
+  private addBunting(edge: RoadEdge): void {
+    const length = edgeLength(edge);
+    if (length < BUNTING.minRoadM || hash01(edge.wayId, 91) > BUNTING.chance) return;
+    const first = 6 + hash01(edge.wayId, 92) * (length - BUNTING.minRoadM + 6);
+    for (let n = 0; n < BUNTING.most; n++) {
+      const along = first + n * BUNTING.everyM;
+      if (along > length - 4) return;
+      const frame = frameAlong(edge.points, along);
+      const reach = edge.width / 2 + BUNTING.reachM;
+      this.span(beside(frame, 0, -reach), beside(frame, 0, reach), 'bunting', BUNTING.z, BUNTING.sagM);
     }
   }
 

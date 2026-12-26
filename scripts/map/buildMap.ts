@@ -54,7 +54,7 @@ function report(build: AreaBuild): void {
 ${manifest.id}
   Jalan            ${graph.edges.length} sisi, ${kilometres.toFixed(1)} km, ${(mainGraphShare(graph) * 100).toFixed(1)}% di graf utama
   Gedung           ${buildings.length}, dibuang karena dilewati jalan ${blocked.length} (${named.join(', ') || 'tanpa nama'})
-  Gedung sintetis  0
+  Rumah pengisi    ${buildings.filter(({ id }) => id.startsWith('infill/')).length}
   Dinding          ${walls.length} ruas
   Lampu merah      ${signals.length} persimpangan, ${approaches.filter(({ pole }) => pole).length} tiang untuk ${approaches.length} arah datang
   Chunk            ${manifest.chunks.length}

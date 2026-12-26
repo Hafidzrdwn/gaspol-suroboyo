@@ -12,6 +12,18 @@ import { createPoolMaterial, createPoolShape, createPropMaterial, type PropUnifo
 import { buildPropShape } from './propShapes';
 import type { ReadyChunk } from './readyChunk';
 
+/** Jarak gambar terhadap `propsM`. Pot dan pagar gang sangat banyak, dan di gang sempit yang jauh tertutup. */
+const REACH: Readonly<Record<string, number>> = {
+  utilityPole: 2,
+  'streetLamp/4': 2,
+  'planter/5': 0.5,
+  'planter/6': 0.5,
+  'planter/7': 0.5,
+  'planter/8': 0.5,
+  'fence/3': 0.6,
+  'fence/4': 0.6,
+  'fence/5': 0.6,
+};
 /** Terlihat dari jauh, jadi digambar sampai batas kabut. */
 const TALL: ReadonlySet<string> = new Set([
   'streetLamp/0',
@@ -90,7 +102,7 @@ export class PropField {
         this.shown,
         isRegrouped,
         eye,
-        TALL.has(key) ? farM : key.startsWith('utilityPole') ? 2 * propsM : propsM,
+        TALL.has(key) ? farM : propsM * (REACH[key] ?? REACH[key.split('/')[0]!] ?? 1),
       );
   }
 

@@ -2,13 +2,12 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { hash } from '../textures/noise';
 import { painted } from './propShapes';
 
-const LEAVES = 64;
 const DEEP = '#2c5526';
 
 /** Rimbun dari daun lepas yang menghadap ke segala arah. `bloom` mewarnai pucuk luarnya. */
-export function bush(y: number, size: number, leaf: string, bloom = leaf): BufferGeometry[] {
+export function bush(y: number, size: number, leaf: string, bloom = leaf, leaves = 64): BufferGeometry[] {
   const sheets = { [DEEP]: [] as number[], [leaf]: [] as number[], [bloom]: [] as number[] };
-  for (let i = 0; i < LEAVES; i++) {
+  for (let i = 0; i < leaves; i++) {
     const [turn, lift, out] = [
       hash(i, 1, 5) * 2 * Math.PI,
       hash(i, 2, 5) * 1.75 - 0.35,
@@ -32,9 +31,9 @@ export function bush(y: number, size: number, leaf: string, bloom = leaf): Buffe
   return Object.entries(sheets)
     .filter(([, points]) => points.length > 0)
     .map(([color, points]) => {
-      const leaves = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
+      const foliage = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
       // Cahaya jatuh seperti pada tajuk bulat, bukan per helai.
       const normals = points.map((value, n) => (n % 3 === 1 ? value - y + size * 0.5 : value) / size);
-      return painted(leaves.setAttribute('normal', new Float32BufferAttribute(normals, 3)), color);
+      return painted(foliage.setAttribute('normal', new Float32BufferAttribute(normals, 3)), color);
     });
 }

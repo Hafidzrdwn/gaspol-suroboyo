@@ -9,12 +9,12 @@ const TEAL = '#2b9d9a';
 const HEDGE = { low: '#2f5a2a', high: '#6f9a3f' } as const;
 
 /** Bilah tipis tanpa sisi samping, terlihat dari dua arah. */
-const slat = (width: number, height: number, x: number, y: number, color: string) =>
+export const slat = (width: number, height: number, x: number, y: number, color: string) =>
   [0, Math.PI].map((turn) =>
     painted(new PlaneGeometry(width, height).rotateY(turn).translate(x, y, 0), color),
   );
 
-const pickets = (count: number, width: number, height: number, y: number, color: string) =>
+export const pickets = (count: number, width: number, height: number, y: number, color: string) =>
   Array.from({ length: count }, (_, i) =>
     slat(width, height, ((i + 0.5) / count - 0.5) * PIECE_M, y, color),
   ).flat();
