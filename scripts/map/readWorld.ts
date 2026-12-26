@@ -1,12 +1,14 @@
 import type { AreaBuild, AreaInput } from './assembleArea';
 import { blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
 import { withGardenHeight } from './districtSearch';
+import { rectOf } from './geometry';
 import { RoadIndex } from './junctions';
 import { isLandmarkFootprint, resolveLandmarks } from './landmarks';
-import { growBounds, projectBounds, type Rect } from './project';
+import { growBounds, type Point, projectBounds, type Rect } from './project';
+import { type Railway, readRailway } from './railway';
 import { buildRoadGraph } from './roads';
 import { trimToRoads } from './trimToRoads';
-import { parseParks, parseWater } from './water';
+import { type FlatArea, isInAny, parseParks, parseWater } from './water';
 
 const MARGIN_M = 60;
 
@@ -22,8 +24,15 @@ function zoneOf({ area, neighbors }: AreaInput): Rect {
   };
 }
 
+const middleOf = (ring: readonly Point[]): Point => {
+  const { minX, minY, maxX, maxY } = rectOf(ring);
+  return [(minX + maxX) / 2, (minY + maxY) / 2];
+};
+
 export type World = Pick<AreaBuild, 'zone' | 'graph' | 'buildings' | 'blocked' | 'water' | 'parks'> & {
   roads: RoadIndex;
+  spans: Railway['spans'];
+  mounds: readonly FlatArea[];
   landmarks: ReturnType<typeof resolveLandmarks>;
 };
 
@@ -38,12 +47,14 @@ export function readWorld(input: AreaInput): World {
   const ordinary = footprints.filter(
     (building) => building.look !== undefined || !isLandmarkFootprint(building, landmarks),
   );
+  const water = parseWater(data, zone);
+  const { spans, mounds } = readRailway(data, zone, roads, water);
   const blocked = ordinary.filter((building) => blocksRoad(building, roads));
   const buildings = ordinary
     .filter((building) => !blocked.includes(building))
     .flatMap((building) => trimToRoads(building, roads))
+    .filter(({ rings }) => !isInAny(middleOf(rings[0]!), mounds))
     .map((building) => withGardenHeight(building, roads));
-  const water = parseWater(data, zone);
   const parks = parseParks(data, zone);
-  return { zone, graph, roads, landmarks, buildings, blocked, water, parks };
+  return { spans, mounds, zone, graph, roads, landmarks, buildings, blocked, water, parks };
 }

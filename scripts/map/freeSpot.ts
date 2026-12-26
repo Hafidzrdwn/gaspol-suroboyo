@@ -12,6 +12,8 @@ export interface OpenLand {
   roads: RoadIndex;
   buildings: readonly Building[];
   water: readonly FlatArea[];
+  /** Tanggul dan pilar viaduk kereta. */
+  mounds: readonly FlatArea[];
 }
 
 /** Jarak minimal ke dinding dan ke tepi aspal, dalam meter. */
@@ -32,11 +34,12 @@ export class Spacing {
 }
 
 /** Satu-satunya pemeriksaan letak untuk semua benda yang dipasang otomatis. */
-export function freeSpotCheck({ zone, roads, buildings, water }: OpenLand): FreeSpot {
+export function freeSpotCheck({ zone, roads, buildings, water, mounds }: OpenLand): FreeSpot {
   const index = new SpatialIndex<Building>();
   for (const building of buildings) index.add(rectOf(building.rings[0]!), building);
+  const solid = [...water, ...mounds];
   return (p, wallGap, roadGap) => {
-    if (!inRect(p, zone) || roads.clearance(p, ROAD_SEARCH_M) < roadGap || isInAny(p, water)) return false;
+    if (!inRect(p, zone) || roads.clearance(p, ROAD_SEARCH_M) < roadGap || isInAny(p, solid)) return false;
     for (const { rings } of index.near(rectOf([p], wallGap))) {
       if (insideRings(p, rings)) return false;
       const ring = rings[0]!;

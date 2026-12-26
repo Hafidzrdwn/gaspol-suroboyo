@@ -1,5 +1,5 @@
 import type { RoadClass } from '../../src/world/mapFormat';
-import { MAX_TONE } from '../../src/world/roadTraits';
+import { GANG_STYLE, MAX_TONE } from '../../src/world/roadTraits';
 import { hash01 } from './geometry';
 import type { Junction } from './junctions';
 import { TINT } from './palette';
@@ -43,8 +43,15 @@ export function rankOf({ surface, cls }: Pick<RoadEdge, 'surface' | 'cls'>): num
   return surface === 'concrete' ? 1.5 : 1;
 }
 
+/** Kampung Maspati mengecat pavingnya warna-warni. Gang Bubutan memakai paving gelap berpita. */
+function gangStyle(name: string): number {
+  if (name.startsWith('Jalan Maspati')) return GANG_STYLE.painted;
+  return /Bubutan (I|V)+$/.test(name) ? GANG_STYLE.laced : GANG_STYLE.plain;
+}
+
 /** Jalan yang sama selalu berona sama, walau terpotong jadi banyak ruas. */
-export function toneOf({ name, wayId }: RoadEdge): number {
+export function toneOf({ name, wayId, surface }: RoadEdge): number {
+  if (surface === 'paving') return gangStyle(name);
   const seed = name ? [...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 1e9, 7) : wayId;
   return Math.round(hash01(seed, 21) * MAX_TONE);
 }

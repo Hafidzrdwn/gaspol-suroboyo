@@ -32,11 +32,21 @@ void layPiano(inout CitySurface city, vec2 way, vec2 blur) {
   city.tone = mix(city.tone, dark, 0.86 * cover);
 }
 
+// Bubutan: ubin abu terang berselang gelap yang melintang, dengan tutup got beton.
+void layStripes(inout CitySurface city, vec2 way, vec2 blur) {
+  float far = smoothstep(0.3, 1.2, blur.y);
+  float dark = mix(insideBox(vec2(fract(way.y / 1.2), 0.5), vec2(0.0), vec2(0.5, 1.0), vec2(blur.y / 1.2 + 0.001, 0.01)), 0.5, far);
+  city.tone *= mix(1.0, 0.5, dark);
+  vec2 lid = vec2(way.x - 1.1, toNearest(way.y, 9.6));
+  city.tone = mix(city.tone, vec3(0.2, 0.19, 0.175), insideBox(lid, vec2(-0.4), vec2(0.4), blur));
+}
+
 // Ubin trotoar, dengan jalur pemandu kuning di jalan yang lebar.
 void paintTiles(inout CitySurface city, vec2 place, Spot way, vec4 tile, vec2 blur) {
   float style = floor(vRoad.z * ${MAX_TONE}.0 + 0.5);
   if (style == ${WALK_STYLE.terracotta}.0) layBands(city, way.at, blur);
   else if (style == ${WALK_STYLE.piano}.0) layPiano(city, way.at, blur);
+  else if (style == ${WALK_STYLE.striped}.0) layStripes(city, way.at, blur);
   float stain = softNoise(place * 0.4 + 9.0);
   float guide = step(style, 0.5) * step(2.5, vRoad.y) * insideBox(vec2(way.at.x, 0.5), vec2(0.6, 0.0), vec2(0.9, 1.0), vec2(blur.x, 0.01));
   city.tone = mix(city.tone, vec3(0.65, 0.36, 0.045), guide * 0.85);

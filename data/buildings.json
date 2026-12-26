@@ -36,5 +36,14 @@
   {"id": "way/307386161", "name": "Cleo Mustajab", "floors": 5, "kind": "hotel", "wall": 29},
   {"id": "way/155884046", "name": "Rumah kantor Yos Sudarso", "floors": 2, "kind": "house", "wall": 29},
   {"id": "way/155884099", "name": "Gereja Maranatha", "floors": 2, "kind": "house", "wall": 29},
-  {"id": "way/155884021", "name": "Kantor Mustajab", "floors": 2, "kind": "house", "wall": 5}
+  {"id": "way/155884021", "name": "Kantor Mustajab", "floors": 2, "kind": "house", "wall": 5},
+  {"id": "way/155884275", "name": "Bank Indonesia", "floors": 6, "kind": "finned", "wall": 22},
+  {"id": "relation/18985436", "name": "Kantor Gubernur", "floors": 4, "kind": "finned", "wall": 29, "sign": "KANTOR GUBERNUR JAWA TIMUR"},
+  {"id": "way/421834554", "name": "DPMPTSP", "floors": 4, "kind": "finned", "wall": 29},
+  {"id": "way/421834552", "name": "PELNI, menara", "floors": 9, "kind": "finned", "wall": 29},
+  {"id": "way/421834551", "name": "PELNI, sayap depan", "floors": 2, "kind": "finned", "wall": 38},
+  {"id": "way/472252317", "name": "PELNI, sayap utara", "floors": 2, "kind": "finned", "wall": 38},
+  {"id": "way/35600960", "name": "Museum Sepuluh Nopember", "floors": 1, "kind": "finned", "wall": 22},
+  {"id": "way/155883810", "name": "BG Junction", "floors": 6, "kind": "mall", "wall": 29, "sign": "MAL BUBUTAN", "at": [-930, 420]},
+  {"id": "way/35972445", "name": "Pasar Turi", "floors": 7, "kind": "office", "wall": 40, "sign": "PASAR TURI"}
 ]

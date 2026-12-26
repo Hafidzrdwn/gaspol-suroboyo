@@ -31,6 +31,7 @@ const WALL_TINTS: Record<FacadeKind, readonly number[]> = {
   banded: [23, 8, 14],
   mall: [5, 29],
   terrace: [29],
+  finned: [22, 11, 29],
   hotel: [5, 8, 11, 29],
   warehouse: [7, 10, 20],
   minimart: [29],
@@ -84,6 +85,8 @@ const isTouching = (a: Building, b: Building) =>
 
 const FRONT = { reachM: 30, minLengthM: 2.5, probeM: 2, roomM: 1.9 } as const;
 const BLIND_GAP_M = 0.7;
+/** Menara tetap berjendela di atas atap tetangga yang jauh lebih rendah. */
+const TOWERS_OVER_M = 5 * FLOOR_M;
 
 /** Memilih tampang tiap gedung. Dua gedung bertetangga tidak pernah bertipe dan berwarna sama. */
 export class BuildingStyles {
@@ -148,7 +151,7 @@ export class BuildingStyles {
         middle[0] + ((b[1] - a[1]) / (length || 1)) * metres,
         middle[1] - ((b[0] - a[0]) / (length || 1)) * metres,
       ];
-      if (this.isBuilt(ahead(BLIND_GAP_M), building)) return 'blind';
+      if (this.isBuilt(ahead(BLIND_GAP_M), building, building.height - TOWERS_OVER_M)) return 'blind';
       const gap = this.roads.clearance(middle, FRONT.reachM + 4);
       const isFacing = this.roads.clearance(ahead(FRONT.probeM), FRONT.reachM + 4) < gap - 1;
       if (gap > FRONT.reachM || !isFacing || length < FRONT.minLengthM) return 'side';
@@ -158,9 +161,9 @@ export class BuildingStyles {
     });
   }
 
-  private isBuilt(p: Point, own: Building): boolean {
+  private isBuilt(p: Point, own: Building, fromHeight = 0): boolean {
     for (const other of this.index.near(rectOf([p])))
-      if (other !== own && insideRings(p, other.rings)) return true;
+      if (other !== own && other.height > fromHeight && insideRings(p, other.rings)) return true;
     return false;
   }
 }

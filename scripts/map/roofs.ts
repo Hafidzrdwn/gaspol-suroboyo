@@ -164,7 +164,8 @@ export function addRoof(
   const { rings, area, height, seed } = building;
   const pitch = PITCHES[style.kind];
   const isPitched = hash01(seed, 6) < (pitch?.share ?? 0) || style.district === 'garden';
-  const tint = pick(style.district ? TINT.orangeTiles : (pitch?.tints ?? TINT.tiles), hash01(seed, 4));
+  const isTidy = style.district !== undefined && style.district !== 'oldTown';
+  const tint = pick(isTidy ? TINT.orangeTiles : (pitch?.tints ?? TINT.tiles), hash01(seed, 4));
   const isQuad = rings.length === 1 && rings[0]!.length === 4;
   if (pitch && isPitched && isQuad && area < pitch.maxAreaM2) {
     addPitchedRoof(out, building, pitch, { wall: style.wall, tint });

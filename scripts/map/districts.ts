@@ -1,12 +1,14 @@
 import type { FacadeKind } from '../../src/world/facades';
 import { artOf, SHOPS } from '../../src/world/signArt';
+import type { RoadEdge } from './roads';
 
 export type Odds = Partial<Record<FacadeKind, number>>;
 /**
  * `heritage` pertokoan cagar budaya, `boulevard` koridor gedung kantor, `civic` Pemuda dan sekitarnya,
- * `garden` rumah kantor beratap genteng di depan Balai Kota.
+ * `garden` rumah kantor beratap genteng di depan Balai Kota, `memorial` sekitar Tugu Pahlawan,
+ * `oldTown` ruko tua di Bubutan dan sekitarnya.
  */
-export type District = 'heritage' | 'boulevard' | 'civic' | 'garden';
+export type District = 'heritage' | 'boulevard' | 'civic' | 'garden' | 'memorial' | 'oldTown';
 
 const STREETS: ReadonlyMap<string, District> = new Map([
   ['Jalan Tunjungan', 'heritage'],
@@ -16,8 +18,21 @@ const STREETS: ReadonlyMap<string, District> = new Map([
   ['Jalan Yos Sudarso', 'civic'],
   ['Jalan Gubernur Suryo', 'civic'],
   ['Jalan Walikota Mustajab', 'garden'],
+  ['Jalan Kebon Rojo', 'memorial'],
+  ['Jalan Pahlawan', 'memorial'],
+  ['Jalan Bubutan', 'oldTown'],
+  ['Jalan Tembaan', 'oldTown'],
+  ['Jalan Kramat Gantung', 'oldTown'],
+  ['Jalan Pasar Besar Wetan', 'oldTown'],
+  ['Jalan Raden Saleh', 'oldTown'],
 ]);
-export const districtOf = (street: string): District | undefined => STREETS.get(street);
+/** Di selatan garis ini Jalan Pahlawan masih deretan ruko tua. */
+const MEMORIAL_FROM_Y_M = 1295;
+
+export function districtOf({ name, points }: Pick<RoadEdge, 'name' | 'points'>): District | undefined {
+  const district = STREETS.get(name);
+  return district === 'memorial' && points[0]![1] < MEMORIAL_FROM_Y_M ? 'oldTown' : district;
+}
 
 function boulevardOdds(floors: number, area: number): Odds {
   if (floors >= 12) return { banded: 4, glassTower: 4, hotel: 3, office: 3 };
@@ -31,6 +46,17 @@ function civicOdds(floors: number, area: number): Odds {
   if (floors >= 5) return { office: 5, glassTower: 3, banded: 3 };
   if (area > 700) return { office: 5, colonial: 3 };
   return { house: 5, office: 2, newShop: 2 };
+}
+
+function memorialOdds(floors: number, area: number): Odds {
+  if (floors >= 5) return { finned: 4, office: 3 };
+  return area > 700 ? { finned: 4, terrace: 2 } : { colonial: 3, finned: 2, oldShop: 2 };
+}
+
+function oldTownOdds(floors: number, area: number): Odds {
+  if (floors >= 5) return { office: 4, finned: 3, hotel: 1 };
+  if (area > 700) return { office: 2, colonial: 2, oldShop: 2 };
+  return { oldShop: 7, colonial: 1.5, artDeco: 1, newShop: 1.5 };
 }
 
 interface DistrictRules {
@@ -86,6 +112,24 @@ export const DISTRICTS: Record<District, DistrictRules> = {
     absent: new Set(['home', 'motor', 'build', 'mall', 'print', 'beauty', 'fashion', 'gold', 'tech']),
     maxBoardM: 3.2,
     bladeChance: 0,
+  },
+  memorial: {
+    reachM: 34,
+    maxFloors: Number.POSITIVE_INFINITY,
+    odds: memorialOdds,
+    looks: new Set(['timbul', 'plat', 'lama']),
+    absent: new Set(['home', 'motor', 'build', 'mall', 'print', 'beauty', 'fashion', 'fastfood', 'tech']),
+    maxBoardM: 4,
+    bladeChance: 0,
+  },
+  oldTown: {
+    reachM: 26,
+    maxFloors: Number.POSITIVE_INFINITY,
+    odds: oldTownOdds,
+    looks: new Set(['lama', 'cat', 'vinil', 'garis', 'putih', 'plat', 'sinar']),
+    absent: new Set(['home', 'mall', 'school']),
+    maxBoardM: 4.6,
+    bladeChance: 0.3,
   },
 };
 

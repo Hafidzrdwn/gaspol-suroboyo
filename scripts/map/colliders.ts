@@ -21,7 +21,7 @@ const RAIL_CLEARANCE_M = 0.3;
 const RAIL_OVERLAP_M = 1.5;
 const FENCE_PIECE_M = 60;
 
-export const buildingWalls = (buildings: readonly Building[]): Wall[] =>
+export const buildingWalls = (buildings: readonly Pick<Building, 'rings'>[]): Wall[] =>
   buildings.flatMap(({ rings }) =>
     rings.flatMap((ring) => ring.map((a, i): Wall => [a, ring[(i + 1) % ring.length]!])),
   );

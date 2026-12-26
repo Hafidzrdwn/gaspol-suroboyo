@@ -1,4 +1,4 @@
-import { type BufferGeometry, PlaneGeometry } from 'three';
+import { type BufferGeometry, PlaneGeometry, SphereGeometry } from 'three';
 import { block, IRON, post, WHITE } from './furnitureShapes';
 import { painted } from './propShapes';
 
@@ -24,7 +24,27 @@ const pillar = (height: number, color: string) => [
   block([0.36, 0.07, 0.36], [-PIECE_M / 2, height - 0.08, 0], color),
 ];
 
-/** Satu ruas pagar halaman sejajar X: 0 jeruji putih berpilar gelap, 1 tembok abu berjeruji besi, 2 tembok putih dan pagar tanaman. */
+/** Pagar Kantor Gubernur berpilar pot, dan tembok batu yang mengelilingi Tugu Pahlawan. */
+function memorialWall(form: number): BufferGeometry[] {
+  if (form === 4)
+    return [
+      block([PIECE_M, 1.05, 0.3], [0, 0.42, 0], DARK_STONE),
+      block([PIECE_M, 0.08, 0.4], [0, 0.98, 0], GREY_WALL),
+      painted(block([PIECE_M, 0.66, 0.6], [0, 1.3, -0.5], '#fff'), HEDGE.low, HEDGE.high),
+    ];
+  const urn = -PIECE_M / 2;
+  const bush = new SphereGeometry(0.21, 7, 4).translate(urn, 1.88, 0);
+  return [
+    block([PIECE_M, 0.4, 0.2], [0, 0.1, 0], WHITE),
+    ...pickets(10, 0.03, 1.05, 0.82, IRON),
+    ...[0.42, 1.28].map((y) => block([PIECE_M, 0.04, 0.04], [0, y, 0], IRON)),
+    ...pillar(1.55, WHITE),
+    post([urn, 1.55, 0], [urn, 1.78, 0], 0.1, 0.19, WHITE, 8),
+    painted(bush, HEDGE.low, HEDGE.high),
+  ];
+}
+
+/** Satu ruas pagar halaman sejajar X: 0 jeruji putih berpilar gelap, 1 tembok abu berjeruji besi, 2 tembok putih dan pagar tanaman, 3 jeruji hitam berpilar putih, 4 tembok batu gelap kompleks Tugu Pahlawan. */
 export function yardWall(form: number): BufferGeometry[] {
   if (form === 0)
     return [
@@ -40,6 +60,7 @@ export function yardWall(form: number): BufferGeometry[] {
       block([PIECE_M, 0.04, 0.04], [0, 1.42, 0], IRON),
       ...pillar(1.66, GREY_WALL),
     ];
+  if (form >= 3) return memorialWall(form);
   return [
     block([PIECE_M, 0.72, 0.16], [0, 0.26, 0], WHITE),
     block([PIECE_M, 0.06, 0.24], [0, 0.65, 0], GREY_WALL),

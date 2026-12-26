@@ -27,7 +27,7 @@ export function chainBuildings(
     const reach = FIT.roadM + Math.max(maxX - minX, maxY - minY) / 2;
     const road = roads.nearest([(minX + maxX) / 2, (minY + maxY) / 2], reach, ({ name }) => name !== '');
     // Di deretan bersejarah, kafe memang menempati gedung lama.
-    if (districtOf(road?.edge.name ?? '') !== 'heritage') chains.set(building, kind);
+    if (!road || districtOf(road.edge) !== 'heritage') chains.set(building, kind);
   }
   return chains;
 }

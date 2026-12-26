@@ -88,6 +88,27 @@ const GARDEN: TreeRow = {
     ['columnTree', 0.12],
   ],
 };
+/** Jalan Pahlawan: dinding daun yang gelap dan rapat di sepanjang kompleks Tugu Pahlawan. */
+const MEMORIAL: TreeRow = {
+  everyM: 7.4,
+  filled: 0.97,
+  offsetM: 1.9,
+  mix: [
+    ['shadeTree', 0.72],
+    ['rainTree', 0.18],
+    ['palm', 0.1],
+  ],
+};
+/** Bubutan: pohon jarang di depan ruko, supaya papan dan kabelnya terlihat. */
+const OLD_TOWN: TreeRow = {
+  everyM: 13,
+  filled: 0.62,
+  mix: [
+    ['shadeTree', 0.62],
+    ['tabebuya', 0.2],
+    ['rainTree', 0.18],
+  ],
+};
 /** Halaman di balik pagar. */
 const YARD: TreeRow = {
   everyM: 10,
@@ -98,12 +119,14 @@ const YARD: TreeRow = {
     ['shadeTree', 0.45],
   ],
 };
-const YARD_TREES: ReadonlySet<District | undefined> = new Set(['civic', 'garden']);
+const YARD_TREES: ReadonlySet<District | undefined> = new Set(['civic', 'garden', 'memorial']);
 const DISTRICT_TREES: Record<District, TreeRow> = {
   heritage: TUNJUNGAN,
   boulevard: BOULEVARD,
   civic: CIVIC,
   garden: GARDEN,
+  memorial: MEMORIAL,
+  oldTown: OLD_TOWN,
 };
 export const PARK: Mix = [
   ['rainTree', 0.42],
@@ -120,12 +143,12 @@ const ROWS: Partial<Record<RoadClass, TreeRow>> = {
   residential: LANE,
 };
 
-type Street = Pick<RoadEdge, 'name' | 'cls'>;
+type Street = Pick<RoadEdge, 'name' | 'points' | 'cls'>;
 
 /** Susunan pohon trotoar menurut kawasan, lalu kelas jalan. */
-export function rowOf({ name, cls }: Street): TreeRow | undefined {
-  const district = districtOf(name);
-  return district ? DISTRICT_TREES[district] : ROWS[cls];
+export function rowOf(street: Street): TreeRow | undefined {
+  const district = districtOf(street);
+  return district ? DISTRICT_TREES[district] : ROWS[street.cls];
 }
 
-export const yardRowOf = ({ name }: Street) => (YARD_TREES.has(districtOf(name)) ? YARD : undefined);
+export const yardRowOf = (street: Street) => (YARD_TREES.has(districtOf(street)) ? YARD : undefined);

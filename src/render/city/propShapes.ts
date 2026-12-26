@@ -17,6 +17,7 @@ import {
 import { longFlag } from './longFlag';
 import { flag, roadSign } from './postShapes';
 import { KINK_M } from './propMaterial';
+import { scrollLamp } from './scrollLamp';
 import { bench } from './seatShapes';
 import { becak, cart, parkedBike, tent } from './stallShapes';
 
@@ -93,7 +94,7 @@ const twinArmLamp = () => {
     painted(box([0.45, 0.08, 0.18], [-1.1, 6.7, 0]), SILVER),
   ];
 };
-const LAMP_POSTS = [() => straightLamp(), () => curvedLamp(), twinArmLamp] as const;
+const LAMP_POSTS = [() => straightLamp(), () => curvedLamp(), twinArmLamp, scrollLamp] as const;
 const straightLamp = () => [
   ...bendyPost(6.6, 0.075, 0.05, 5, POLE),
   painted(rod([0, 6.5, 0], [1.5, 6.95, 0], 0.045, 0.035, 4), POLE),

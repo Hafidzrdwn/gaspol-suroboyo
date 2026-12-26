@@ -9,9 +9,12 @@ export interface FlatArea {
   /** Cincin luar lalu lubangnya. */
   rings: Point[][];
   rect: Rect;
+  /** Hanya untuk taman yang bernama di OSM. */
+  name?: string;
 }
 
 const MIN_AREA_M2 = 4;
+export const flatArea = (ring: Point[]): FlatArea => ({ rings: [ring], rect: rectOf(ring) });
 
 function toFlatAreas(element: OsmElement, zone: Rect): FlatArea[] {
   const { outer, inner } = ringsOf(element);
@@ -20,7 +23,8 @@ function toFlatAreas(element: OsmElement, zone: Rect): FlatArea[] {
     if (clipped.length < 3 || Math.abs(signedArea(clipped)) < MIN_AREA_M2) return [];
     const holes = inner.filter((hole) => insideRings(hole[0]!, [ring])).map((hole) => clipRing(hole, zone));
     const rings = [oriented(clipped, true), ...holes.filter((hole) => hole.length > 2)];
-    return [{ rings, rect: rectOf(clipped) }];
+    const name = element.tags?.name;
+    return [{ rings, rect: rectOf(clipped), ...(name && { name }) }];
   });
 }
 

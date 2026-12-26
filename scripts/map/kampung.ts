@@ -1,6 +1,7 @@
 import type { RoadClass } from '../../src/world/mapFormat';
 import { artOf, GATES } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
+import { districtOf } from './districts';
 import { type FreeSpot, Spacing } from './freeSpot';
 import { distance, hash01, lerpPoint, rectOf } from './geometry';
 import { edgeLength, type Junction, junctionsOf } from './junctions';
@@ -50,7 +51,7 @@ export class KampungPlacer {
 
   line(edge: RoadEdge): void {
     if (GANG.has(edge.cls)) this.addGates(edge);
-    if (WIRED.has(edge.cls)) this.addPoles(edge);
+    if (WIRED.has(edge.cls) || districtOf(edge) === 'oldTown') this.addPoles(edge);
     if (edge.name === LIGHTS.street) this.addLights(edge);
   }
 

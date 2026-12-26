@@ -1,5 +1,6 @@
-import { type FacadeKind, FLOOR_M } from '../../world/facades';
+import { FLOOR_M } from '../../world/facades';
 import type { Front } from './facadeParts';
+import type { TowerKind } from './towerLooks';
 
 const WHITE = 29;
 const STEEL = 31;
@@ -72,8 +73,6 @@ function terraces(front: Front): void {
     }
 }
 
-type TowerKind = Extract<FacadeKind, 'office' | 'glassTower' | 'hotel' | 'banded' | 'mall' | 'terrace'>;
-
 /** Muka gedung bertingkat: kantor, hotel, menara kaca, dan mal. */
 export const TOWER_FRONTS: Record<TowerKind, (front: Front) => void> = {
   office(front) {
@@ -117,6 +116,18 @@ export const TOWER_FRONTS: Record<TowerKind, (front: Front) => void> = {
     }
     far.trim.block(frame, { u: [0, length], v: [0, 0.35], z: [height - 0.1, height + 1] }, tint);
     if (hasRoom) slab(front, 3.5, 2.2, 0.35, WHITE);
+  },
+  /** Sirip beton tegak di tiap kolom, disela pelat lantai: gedung kantor pemerintah tahun 1970-an. */
+  finned(front) {
+    const { frame, sheets, far, length, height, columns, tint } = front;
+    for (const floor of upperFloors(front)) slab(front, floor * FLOOR_M + 0.62, 0.5, 0.78, tint);
+    for (let n = 0; n <= columns; n++) {
+      const at = Math.min(length - 0.12, Math.max(0.12, (n / columns) * length));
+      const u = [at - 0.12, at + 0.12] as const;
+      sheets.trim.block(frame, { u, v: [0, 0.62], z: [FLOOR_M, height] }, tint);
+    }
+    far.trim.block(frame, { u: [0, length], v: [0, 1.1], z: [height - 0.5, height + 1.1] }, tint);
+    entrance(front, tint);
   },
   terrace(front) {
     terraces(front);

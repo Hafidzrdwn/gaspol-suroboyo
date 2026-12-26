@@ -44,10 +44,10 @@ export class AdvertPlacer {
   }
 
   line(edge: RoadEdge): void {
-    const district = districtOf(edge.name);
+    const district = districtOf(edge);
     if (district === 'heritage') return;
     if (HAS_LONG_FLAGS.has(district)) this.addLongFlags(edge);
-    if (district === 'garden') return;
+    if (district === 'garden' || district === 'memorial') return;
     if (BIG_ROADS.has(edge.cls)) {
       this.addBillboards(edge);
       if (!HAS_LONG_FLAGS.has(district)) this.addFlags(edge);

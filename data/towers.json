@@ -1,0 +1,14 @@
+[
+  {"note": "Kantor Gubernur, badan menara", "at": [-319, 1436], "size": [13, 15], "turn": -8, "low": 0, "high": 27, "wall": 29, "cap": {"shape": "slab", "rise": 0.5, "eave": 0.4, "tint": 29}},
+  {"note": "Kantor Gubernur, pelat lebar", "at": [-326, 1441], "size": [9, 8], "turn": -8, "low": 22, "high": 24, "wall": 11, "cap": {"shape": "slab", "rise": 0.5, "eave": 2, "tint": 29}},
+  {"note": "Kantor Gubernur, puncak", "at": [-316, 1432], "size": [6.5, 6.5], "turn": -8, "low": 27, "high": 33, "wall": 29, "cap": {"shape": "slab", "rise": 0.4, "eave": 0.5, "tint": 29}},
+  {"note": "Kantor Gubernur, lentera dan pucuk emas", "at": [-316, 1432], "size": [3, 3], "turn": -8, "low": 33, "high": 37, "wall": 31, "cap": {"shape": "dome", "rise": 2.6, "eave": 0.2, "tint": 16}},
+  {"note": "Gedung berkubah kembar, utara", "at": [-379.4, 1624.2], "size": [5.4, 5.4], "turn": 9, "low": 0, "high": 17.4, "wall": 29, "cap": {"shape": "dome", "rise": 4.6, "eave": 0.9, "tint": 14}},
+  {"note": "Gedung berkubah kembar, selatan", "at": [-377.9, 1615.4], "size": [5.4, 5.4], "turn": 9, "low": 0, "high": 17.4, "wall": 29, "cap": {"shape": "dome", "rise": 4.6, "eave": 0.9, "tint": 14}},
+  {"note": "Menara PELNI, atap limasan merah", "at": [-326.5, 1576], "size": [18, 25], "turn": 8, "low": 28.8, "high": 31, "wall": 29, "cap": {"shape": "hip", "rise": 5, "eave": 1, "tint": 12}},
+  {"note": "Museum, piramida tengah", "at": [-451, 1500], "size": [16, 16], "turn": -5, "low": 3.2, "high": 3.7, "wall": 22, "cap": {"shape": "hip", "rise": 9, "eave": 0, "tint": 20}},
+  {"note": "Museum, piramida barat", "at": [-474, 1504], "size": [8, 8], "turn": -5, "low": 3.2, "high": 3.5, "wall": 22, "cap": {"shape": "hip", "rise": 4.4, "eave": 0, "tint": 20}},
+  {"note": "Museum, piramida timur", "at": [-430, 1497], "size": [8, 8], "turn": -5, "low": 3.2, "high": 3.5, "wall": 22, "cap": {"shape": "hip", "rise": 4.4, "eave": 0, "tint": 20}},
+  {"note": "Mal Bubutan, silinder kaca di sudut", "at": [-904, 364], "size": [27, 27], "turn": 0, "sides": 20, "low": 0, "high": 25.6, "wall": 29, "kind": "glassTower", "cap": {"shape": "slab", "rise": 0.8, "eave": 0.4, "tint": 29}},
+  {"note": "Mal Bubutan, mahkota", "at": [-904, 364], "size": [19, 19], "turn": 0, "sides": 20, "low": 26.4, "high": 30, "wall": 29, "cap": {"shape": "slab", "rise": 0.7, "eave": 1.6, "tint": 29}}
+]

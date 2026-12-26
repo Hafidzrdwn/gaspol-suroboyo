@@ -1,4 +1,4 @@
-import { MAX_HOLD, MAX_TONE } from '../../world/roadTraits';
+import { GANG_STYLE, MAX_HOLD, MAX_TONE } from '../../world/roadTraits';
 import { HOLE_HEAD } from './holeShader';
 import { LOOK, sampleOf } from './looks';
 import { WALK_HEAD } from './walkShader';
@@ -112,9 +112,27 @@ void paintConcrete(inout CitySurface city, Spot place, vec2 way, vec2 blur) {
   dent(city, fine, 0.4);
 }
 
+// Maspati: tiap paving dicat merah muda, toska, atau putih, lalu aus oleh ban dan kaki.
+void paintGang(inout CitySurface city, vec2 way, vec2 blur) {
+  float style = floor(vRoad.z * ${MAX_TONE}.0 + 0.5);
+  if (style == ${GANG_STYLE.laced}.0) {
+    float lace = max(seam(toNearest(way.x, 1.1), 0.2, blur.x), seam(toNearest(way.y, 1.5), 0.2, blur.y));
+    city.tone *= 1.0 - 0.45 * lace;
+  }
+  if (style != ${GANG_STYLE.painted}.0) return;
+  vec2 cell = floor(way / 0.4);
+  float pick = hash21(cell + 5.0);
+  vec3 coat = pick < 0.36 ? vec3(0.4, 0.13, 0.16) : pick < 0.72 ? vec3(0.17, 0.33, 0.37) : vec3(0.52, 0.5, 0.45);
+  float far = smoothstep(0.12, 0.5, max(blur.x, blur.y));
+  coat = mix(coat, vec3(0.33, 0.29, 0.31), far);
+  float worn = smoothstep(0.35, 0.75, softNoise(way * 1.7) * 0.6 + 0.5 * hash21(cell + 31.0));
+  city.tone = mix(coat, city.tone, 0.2 + 0.5 * worn);
+}
+
 void paintPaving(inout CitySurface city, vec2 place, Spot way) {
   vec4 brick = ${sampleOf('paving', 'way')};
   float damp = softNoise(place * 0.35);
+  paintGang(city, way.at, abs(way.dx) + abs(way.dy));
   city.tone *= (0.35 + 1.3 * brick.r) * (0.88 + 0.24 * softNoise(place * 0.09));
   float side = step(0.5, vRoad.x) * smoothstep(vRoad.x * 0.55, vRoad.x, abs(way.at.x));
   city.tone = mix(city.tone, vec3(0.09, 0.115, 0.055), 0.45 * side * smoothstep(0.45, 0.8, damp));

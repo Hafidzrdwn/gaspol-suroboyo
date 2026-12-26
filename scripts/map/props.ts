@@ -11,6 +11,7 @@ import { freeSpotCheck, type OpenLand } from './freeSpot';
 import { FurniturePlacer } from './furniture';
 import { distance, hash01, lerpPoint } from './geometry';
 import { KampungPlacer } from './kampung';
+import { addMemorialPark, isAtMemorial, isMemorial } from './memorialPark';
 import { addOfficeYard } from './officeYards';
 import type { OsmData } from './osm';
 import type { Point } from './project';
@@ -29,8 +30,8 @@ const LAMP_EVERY_M = 34;
 /** Lampu berlengan ganda dipasang lebih rapat, di kedua sisi. */
 const TWIN_LAMP_EVERY_M = 21;
 const LAMP_OFFSET_M = 0.7;
-/** 1 tiang oranye Basuki Rahmat, 2 tiang perak berlengan ganda di Pemuda sampai Balai Kota. */
-const LAMP_FORMS: Partial<Record<District, number>> = { boulevard: 1, civic: 2, garden: 2 };
+/** 1 tiang oranye Basuki Rahmat, 2 tiang perak berlengan ganda di Pemuda sampai Balai Kota, 3 tiang hitam di Pahlawan. */
+const LAMP_FORMS: Partial<Record<District, number>> = { boulevard: 1, civic: 2, garden: 2, memorial: 3 };
 /** Kerucut parkir berjajar tiga di tepi trotoar. */
 const CONES_EVERY_M = 60;
 const CONES_CHANCE = 0.3;
@@ -115,9 +116,9 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   for (const front of world.offices) addOfficeYard(out, front, placer, tenants);
   for (const { front, kind } of world.shops) parkInFront(front, kind, placer);
   for (const edge of walkable) {
-    const district = districtOf(edge.name);
+    const district = districtOf(edge);
     const lamp = (district && LAMP_FORMS[district]) ?? 0;
-    const everyM = lamp === 2 ? TWIN_LAMP_EVERY_M : LAMP_EVERY_M;
+    const everyM = lamp >= 2 ? TWIN_LAMP_EVERY_M : LAMP_EVERY_M;
     alongRoad(edge, everyM, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2, lamp));
     addFences(edge, roads, placer);
     addMedianPlants(edge, roads, placer);
@@ -125,10 +126,11 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
     if (BUSY.has(edge.cls)) addCones(edge, placer);
   }
   parks.forEach((park, i) => {
-    addParkTrees(park, i, placer);
+    if (isMemorial(park)) addMemorialPark(park, placer);
+    else addParkTrees(park, i, placer);
   });
   for (const edge of walkable) {
-    addYardWalls(edge, roads, placer);
+    addYardWalls(edge, roads, placer, (p) => isAtMemorial(p, parks));
     addYardTrees(edge, placer);
   }
   addShoreRails(world.shores, roads, placer);

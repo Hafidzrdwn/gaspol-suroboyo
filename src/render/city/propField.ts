@@ -17,6 +17,7 @@ const TALL: ReadonlySet<string> = new Set([
   'streetLamp/0',
   'streetLamp/1',
   'streetLamp/2',
+  'streetLamp/3',
   'flag/0',
   'flag/1',
   'flag/2',

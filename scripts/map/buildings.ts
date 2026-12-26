@@ -1,5 +1,6 @@
 import { FLOOR_M } from '../../src/world/facades';
 import {
+  clipRing,
   hash01,
   inRect,
   insideRings,
@@ -75,9 +76,11 @@ export function parseBuildings(data: OsmData, zone: Rect): Building[] {
   return tagged
     .filter((element) => !parts.has(elementId(element)))
     .flatMap(toBuildings)
-    .filter(({ rings }) => {
-      const { minX, minY, maxX, maxY } = rectOf(rings[0]!);
-      return inRect([(minX + maxX) / 2, (minY + maxY) / 2], zone);
+    .flatMap((building) => {
+      const at = KNOWN_BUILDINGS.get(building.id)?.at;
+      if (at) return inRect(at, zone) ? [{ ...building, rings: [clipRing(building.rings[0]!, zone)] }] : [];
+      const { minX, minY, maxX, maxY } = rectOf(building.rings[0]!);
+      return inRect([(minX + maxX) / 2, (minY + maxY) / 2], zone) ? [building] : [];
     });
 }
 

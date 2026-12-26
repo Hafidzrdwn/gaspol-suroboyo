@@ -22,6 +22,8 @@ export const TINT = {
   terracottaTiles: 32,
   pianoTiles: 33,
   bikeLane: 37,
+  ochre: 16,
+  orange: 30,
   brick: 38,
   cream: 39,
 } as const;

@@ -1,6 +1,7 @@
 import type { RoadClass } from '../../src/world/mapFormat';
 import { hasSidewalk, KERB_HEIGHT_M, packTraits, WALK_STYLE } from '../../src/world/roadTraits';
 import type { ChunkMeshes, Vec3 } from './chunkMeshes';
+import { districtOf } from './districts';
 import type { RoadIndex } from './junctions';
 import { type KerbSample, MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
 import { LEVEL_M, TINT } from './palette';
@@ -87,10 +88,14 @@ function addCap(out: ChunkMeshes, end: KerbSample, inner: KerbSample, kerb: Pane
   addPanel(out, kerb, corners, [dx / length, dy / length, 0]);
 }
 
-function walkLook({ name }: RoadEdge, { isMedian, reach, base }: KerbSample): { tint: number; tone: number } {
-  const { plain, terracotta, piano } = WALK_STYLE;
+function walkLook(edge: RoadEdge, { isMedian, reach, base }: KerbSample): { tint: number; tone: number } {
+  const { name } = edge;
+  const { plain, terracotta, piano, striped } = WALK_STYLE;
   if (isMedian) return { tint: reach >= MIN_PLANTED_M ? TINT.park : TINT.kerb, tone: plain };
   if (PATTERNED.has(name)) return { tint: TINT.patternedTiles, tone: plain };
+  const district = districtOf(edge);
+  if (district === 'oldTown') return { tint: TINT.sidewalk, tone: striped };
+  if (district === 'memorial') return { tint: TINT.terracottaTiles, tone: terracotta };
   const isTerracotta = TERRACOTTA.has(name);
   if (PIANO.has(name) || (isTerracotta && base[1] > PIANO_FROM_Y_M))
     return { tint: TINT.pianoTiles, tone: piano };
@@ -109,7 +114,7 @@ export function addKerbs(
   for (const edge of graph.edges) {
     if (!hasSidewalk(edge.cls)) continue;
     const order = orders.get(edge)!.over;
-    const isStriped = STRIPED.has(edge.cls);
+    const isStriped = STRIPED.has(edge.cls) && districtOf(edge) !== 'oldTown';
     // Shader mengenali kerb bercat dari jumlah lajurnya yang bukan nol.
     const kerb: Panel = {
       layer: 'kerb',

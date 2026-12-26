@@ -12,8 +12,8 @@ export function districtFacing({ rings, height }: Building, roads: RoadIndex): D
   const ring = rings[0]!;
   for (const [i, a] of ring.entries()) {
     const middle = lerpPoint(a, ring[(i + 1) % ring.length]!, 0.5);
-    const found = roads.nearest(middle, SEARCH_M, ({ name }) => districtOf(name) !== undefined);
-    const district = found && districtOf(found.edge.name);
+    const found = roads.nearest(middle, SEARCH_M, (edge) => districtOf(edge) !== undefined);
+    const district = found && districtOf(found.edge);
     if (!district) continue;
     const { reachM, maxFloors } = DISTRICTS[district];
     const isNear = roads.nearest(middle, reachM, (edge) => edge === found.edge) !== null;

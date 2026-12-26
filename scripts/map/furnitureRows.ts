@@ -117,12 +117,13 @@ const GARDEN: readonly Row[] = [
   { kind: 'planter', forms: [0], everyM: 23, chance: 0.4, gapM: 0.6, wallM: 0.5 },
   { kind: 'bin', forms: [0], everyM: 47, chance: 0.6, gapM: 1.3, wallM: 0.4 },
 ];
-const DISTRICT_ROWS: Record<District, readonly Row[]> = {
-  heritage: TUNJUNGAN,
-  boulevard: BOULEVARD,
-  civic: CIVIC,
-  garden: GARDEN,
-};
+/** Jalan Pahlawan: trotoar lapang, pot besar berisi perdu bulat, dan bangku di bawah pohon. */
+const MEMORIAL: readonly Row[] = [
+  { kind: 'planter', forms: [0, 0, 2], everyM: 8, chance: 0.6, gapM: 0.6, wallM: 0.5 },
+  { kind: 'bench', forms: [0], everyM: 29, chance: 0.7, gapM: 1.75, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 41, chance: 0.7, gapM: 1.25, wallM: 0.4 },
+  { ...BECAK, everyM: 90 },
+];
 /** Koridor niaga lama: motor parkir berderet rapat di depan toko, gerobak di sela-selanya. */
 const MARKET: readonly Row[] = [
   { ...BIKES, everyM: 13, chance: 0.75, count: [5, 11] },
@@ -132,6 +133,14 @@ const MARKET: readonly Row[] = [
   { kind: 'bin', forms: [0], everyM: 41, chance: 0.6, gapM: 1.3, wallM: 0.4 },
   { kind: 'planter', forms: [0, 2], everyM: 17, chance: 0.4, gapM: 0.62, wallM: 0.5 },
 ];
+const DISTRICT_ROWS: Record<District, readonly Row[]> = {
+  heritage: TUNJUNGAN,
+  boulevard: BOULEVARD,
+  civic: CIVIC,
+  garden: GARDEN,
+  memorial: MEMORIAL,
+  oldTown: MARKET,
+};
 const MARKET_STREETS: ReadonlySet<string> = new Set(['Jalan Praban', 'Jalan Blauran', 'Jalan Gemblongan']);
 /** Empat bola batu di tiap sudut persimpangan jalan besar. */
 export const CORNER_BOLLARDS: Row = {
@@ -146,8 +155,9 @@ export const CORNER_BOLLARDS: Row = {
 };
 
 /** Susunan perabot menurut kelas jalan. */
-export function rowsOf({ name, cls }: RoadEdge): readonly Row[] {
-  const district = districtOf(name);
+export function rowsOf(edge: RoadEdge): readonly Row[] {
+  const { name, cls } = edge;
+  const district = districtOf(edge);
   if (district) return DISTRICT_ROWS[district];
   if (MARKET_STREETS.has(name)) return MARKET;
   if (BIG_ROADS.has(cls)) return AVENUE;

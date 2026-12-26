@@ -36,7 +36,7 @@ export function addFences(edge: RoadEdge, roads: RoadIndex, placer: PropPlacer):
   if (!BIG_ROADS.has(edge.cls)) return;
   for (const run of ([1, -1] as const).flatMap((side) => raisedEdges(edge, side, roads)))
     for (let i = 1; i < run.length; i++) alongMedian(run[i - 1]!, run[i]!, placer);
-  if (districtOf(edge.name) !== 'boulevard') return;
+  if (districtOf(edge) !== 'boulevard') return;
   const last = edgeLength(edge) - ISLAND.clearOfEndM;
   for (let along = ISLAND.clearOfEndM; along < last; along += PIECE_M) {
     const { p, heading } = kerbSpot(edge, along, -1, ISLAND.gapM);

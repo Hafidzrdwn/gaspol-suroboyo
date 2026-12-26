@@ -46,6 +46,8 @@ import { addMurals, addShopSigns, chainFronts, officeFronts } from './shopSigns'
 import { tradesByBuilding } from './shopTrades';
 import { type PlacedSignal, placeSignals } from './signals';
 import type { StreetNames } from './streetNames';
+import { addTowers } from './towers';
+import { addViaduct } from './viaduct';
 import { addFlatArea, addGround, type FlatArea } from './water';
 
 const SIDES: readonly Side[] = ['south', 'west', 'north', 'east'];
@@ -77,6 +79,7 @@ export interface AreaBuild {
   blocked: Building[];
   water: FlatArea[];
   parks: FlatArea[];
+  mounds: readonly FlatArea[];
   walls: Wall[];
   signals: PlacedSignal[];
   planted: Planted[];
@@ -86,7 +89,7 @@ export interface AreaBuild {
 
 function collectWalls(
   input: AreaInput,
-  world: Pick<AreaBuild, 'graph' | 'buildings' | 'water'>,
+  world: Pick<AreaBuild, 'graph' | 'buildings' | 'water' | 'mounds'>,
   roads: RoadIndex,
 ) {
   const bounds = projectBounds(input.area.bounds);
@@ -100,7 +103,8 @@ function collectWalls(
   );
   const shores = shoreWalls(world.water, roads);
   const railWalls = rails.map(({ wall }) => wall);
-  const walls = [...buildingWalls(world.buildings), ...shores, ...railWalls, ...fences];
+  const solids = [...world.buildings, ...world.mounds];
+  const walls = [...buildingWalls(solids), ...shores, ...railWalls, ...fences];
   return { walls, seams, edges: { rails, fences, shores } };
 }
 
@@ -112,12 +116,13 @@ interface EdgeWalls {
 }
 
 function buildMeshes(
-  { data, signalData, shopData, names, across }: AreaInput,
+  { area, data, signalData, shopData, names, across }: AreaInput,
   world: World,
   edges: EdgeWalls,
   signals: readonly PlacedSignal[],
 ): { out: ChunkMeshes; planted: Planted[]; chains: AreaBuild['chains'] } {
   const out = new ChunkMeshes();
+  const bounds = projectBounds(area.bounds);
   addGround(out, world.zone, LEVEL_M.ground, TINT.grass);
   for (const park of world.parks) addFlatArea(out, 'ground', park, LEVEL_M.park, TINT.park);
   for (const pool of world.water) addFlatArea(out, 'water', pool, LEVEL_M.water, TINT.water);
@@ -136,6 +141,8 @@ function buildMeshes(
   addShopSigns(out, world.buildings, styles, trades);
   for (const fence of edges.fences) addBarrier(out, fence);
   for (const rail of edges.rails) addParapet(out, rail);
+  for (const span of world.spans) addViaduct(out, span);
+  addTowers(out, bounds);
   const shops = chainFronts(world.buildings, styles);
   const offices = officeFronts(world.buildings, styles);
   const { shores } = edges;
@@ -151,7 +158,7 @@ function findSignals({ signalData }: AreaInput, world: World): PlacedSignal[] {
 
 export function assembleArea(input: AreaInput): AreaBuild {
   const world = readWorld(input);
-  const { roads, landmarks, ...shown } = world;
+  const { roads, landmarks, spans: _, ...shown } = world;
   const bounds = projectBounds(input.area.bounds);
   const { walls, seams, edges } = collectWalls(input, world, roads);
   const signals = findSignals(input, world);
