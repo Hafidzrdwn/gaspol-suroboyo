@@ -100,5 +100,10 @@
   { "trade": "home", "name": "DIJUAL / DIKONTRAKKAN", "line": "Tanpa Perantara", "note": "", "look": "putih", "font": "anton", "board": "#fff24d", "ink": "#c5161d", "accent": "#1b1b1b" },
   { "trade": "home", "name": "Rumah Ketua RT 04", "line": "RW 07", "note": "", "look": "plat", "font": "barlow", "board": "#17683a", "ink": "#ffffff", "accent": "#ffffff" },
   { "trade": "mall", "name": "MAL TUNJUNGAN", "line": "", "note": "", "look": "timbul", "font": "poppins", "board": "#f3efe4", "ink": "#1c2f5c", "accent": "#c79a3b" },
-  { "trade": "mall", "name": "PLASA KALIASIN", "line": "", "note": "", "look": "timbul", "font": "archivo", "board": "#e9e4d8", "ink": "#a3262b", "accent": "#a3262b" }
+  { "trade": "mall", "name": "PLASA KALIASIN", "line": "", "note": "", "look": "timbul", "font": "archivo", "board": "#e9e4d8", "ink": "#a3262b", "accent": "#a3262b" },
+  { "trade": "mall", "name": "PLASA KALIMAS", "line": "", "note": "", "look": "timbul", "font": "poppins", "board": "#e9e6de", "ink": "#1b1b1b", "accent": "#c8202b" },
+  { "trade": "bank", "name": "Bank Mayangkara", "line": "Kantor Cabang Utama", "note": "", "look": "timbul", "font": "archivo", "board": "#f4f1ea", "ink": "#0c6b58", "accent": "#e08a1e" },
+  { "trade": "bank", "name": "Bank Kalimas Jaya", "line": "", "note": "", "look": "timbul", "font": "barlow", "board": "#eceff1", "ink": "#123a7a", "accent": "#c8202b" },
+  { "trade": "office", "name": "Graha Simpang Pemuda", "line": "Office Building", "note": "", "look": "timbul", "font": "archivo", "board": "#d9d6cd", "ink": "#33373c", "accent": "#8a5a34" },
+  { "trade": "office", "name": "Koperasi Pegawai Kota", "line": "Kantor Pusat", "note": "", "look": "plat", "font": "barlow", "board": "#f6f5ef", "ink": "#17683a", "accent": "#c8a02c" }
 ]

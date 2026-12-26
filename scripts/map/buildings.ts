@@ -24,6 +24,8 @@ export interface Building {
   rings: Point[][];
   area: number;
   height: number;
+  /** Tingginya ditaksir dari luas, karena OSM tidak mencatatnya. */
+  isGuessed: boolean;
   /** Hanya untuk gedung di `data/buildings.json`. */
   look?: KnownLook;
 }
@@ -59,8 +61,9 @@ function toBuildings(element: OsmElement): Building[] {
     const seed = element.id + i;
     const known = KNOWN_BUILDINGS.get(elementId(element));
     const height = known ? known.floors * FLOOR_M : readHeight(tags, area, seed);
+    const isGuessed = !known && !tags.height && !tags['building:levels'];
     const building = { id: elementId(element), seed, name: tags.name ?? '', rings: [ring, ...holes] };
-    return [{ ...building, area, height, ...(known && { look: known.look }) }];
+    return [{ ...building, isGuessed, area, height, ...(known && { look: known.look }) }];
   });
 }
 

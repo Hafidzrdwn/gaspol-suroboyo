@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SolidKind } from '../../sim/solidRules';
 import { box, rod } from '../vehicles/shapes';
 import { boulevardPlanter, fence, paintedBall } from './boulevardShapes';
+import { riverRail, yardWall } from './civicShapes';
 import {
   barrier,
   bin,
@@ -13,12 +14,14 @@ import {
   utilityPole,
   waterBarrier,
 } from './furnitureShapes';
+import { longFlag } from './longFlag';
 import { flag, roadSign } from './postShapes';
 import { KINK_M } from './propMaterial';
 import { bench } from './seatShapes';
 import { becak, cart, parkedBike, tent } from './stallShapes';
 
 const POLE = '#5d666d';
+const SILVER = '#a9b1b5';
 const ORANGE_POLE = '#d2502a';
 const BURIED_M = 0.1;
 const LAMP = '#fff1cf';
@@ -65,6 +68,32 @@ const curvedLamp = () => {
       .map(([x, y], i) => painted(rod([bow[i]![0], bow[i]![1], 0], [x, y, 0], 0.055, 0.045, 5), ORANGE_POLE)),
   ];
 };
+/** Tiang perak dengan lengan panjang ke jalan dan lengan pendek ke trotoar. */
+const twinArmLamp = () => {
+  const arms = [
+    [
+      [0, 6.3],
+      [0.55, 7.05],
+      [1.5, 6.98],
+    ],
+    [
+      [0, 6.3],
+      [-0.4, 6.75],
+      [-0.95, 6.7],
+    ],
+  ] as const;
+  return [
+    ...bendyPost(6.4, 0.095, 0.06, 6, SILVER),
+    ...arms.flatMap((points) =>
+      points.slice(1).map(([x, y], i) => {
+        const [from, up] = points[i]!;
+        return painted(rod([from, up, 0], [x, y, 0], 0.045, 0.038, 5), SILVER);
+      }),
+    ),
+    painted(box([0.45, 0.08, 0.18], [-1.1, 6.7, 0]), SILVER),
+  ];
+};
+const LAMP_POSTS = [() => straightLamp(), () => curvedLamp(), twinArmLamp] as const;
 const straightLamp = () => [
   ...bendyPost(6.6, 0.075, 0.05, 5, POLE),
   painted(rod([0, 6.5, 0], [1.5, 6.95, 0], 0.045, 0.035, 4), POLE),
@@ -72,7 +101,7 @@ const straightLamp = () => [
 
 /** Lengan lampu mengarah ke +X. */
 const streetLamp = (form: number) => [
-  ...(form === 1 ? curvedLamp() : straightLamp()),
+  ...LAMP_POSTS[form]!(),
   painted(box([0.6, 0.09, 0.2], [1.65, 6.95, 0]), POLE),
   painted(box([0.5, 0.08, 0.17], [1.66, 6.88, 0]), LAMP, LAMP, 3),
 ];
@@ -90,7 +119,7 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   streetLamp,
   cone,
   roadSign,
-  flag,
+  flag: (form) => (form === 2 ? longFlag() : flag(form)),
   bench,
   gardenLamp,
   bin,
@@ -98,7 +127,8 @@ const SHAPES: Partial<Record<SolidKind, (form: number) => BufferGeometry[]>> = {
   bollard: (form) => (form > 1 ? paintedBall(form) : bollard(form)),
   barrier,
   waterBarrier,
-  fence,
+  fence: (form) => (form === 2 ? riverRail() : fence(form)),
+  yardWall,
   utilityPole,
   cart,
   tent,

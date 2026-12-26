@@ -5,6 +5,7 @@ import { painted } from './propShapes';
 const BALLS = [
   { low: '#c8481a', high: '#f08433', patch: '#f3c02f' },
   { low: '#c99a12', high: '#f6d23c', patch: '#3f9a5a' },
+  { low: '#121315', high: '#2b2d30', patch: '#c99a35' },
 ] as const;
 const FENCE_RED = '#c8402e';
 const FENCE_M = 1.6;
@@ -19,7 +20,7 @@ const capAt = (tilt: number, turn: number, color: string) =>
     color,
   );
 
-/** Bola beton bercat di tepi trotoar Basuki Rahmat: 2 oranye, 3 kuning. */
+/** Bola beton bercat di tepi trotoar: 2 oranye dan 3 kuning di Basuki Rahmat, 4 hitam emas di Pemuda. */
 export function paintedBall(form: number) {
   const { low, high, patch } = BALLS[form - 2]!;
   return [

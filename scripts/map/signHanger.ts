@@ -39,6 +39,8 @@ export interface Front {
   seed: number;
   isTight: boolean;
   district: District | undefined;
+  /** Papan nama yang sudah ditentukan untuk gedung ini. */
+  sign: number | undefined;
 }
 
 /** Memasang papan, kain, poster, dan mural di dinding. */
@@ -144,7 +146,7 @@ export class SignHanger {
     const known = front.kind === 'mall' ? undefined : trades[0];
     const trade = known ?? pick(USUAL[front.kind], hash01(front.seed, 1));
     const middle = lerpPoint(front.a, front.b, 0.5);
-    const art = this.shops.pick(this.artsFor(trade, front, 0), middle, front.seed);
+    const art = front.sign ?? this.shops.pick(this.artsFor(trade, front, 0), middle, front.seed);
     const width = Math.min(BOARD.maxM, front.length * 0.6);
     const tall = width / aspectOf('shop');
     this.hang(front, front.length / 2, 3.65 + tall / 2, [width, tall], art, 'board');
@@ -173,8 +175,10 @@ export class SignHanger {
 
   homeSign(front: Front): void {
     const at = front.length * (0.25 + 0.5 * hash01(front.seed, 6));
+    // Rumah di depan Balai Kota dipakai sebagai kantor.
+    const trade = front.district ? 'office' : 'home';
     const art = this.shops.pick(
-      this.byTrade.get('home')!,
+      this.artsFor(trade, front, 0),
       lerpPoint(front.a, front.b, at / front.length),
       front.seed,
     );

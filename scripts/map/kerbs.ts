@@ -1,5 +1,5 @@
 import type { RoadClass } from '../../src/world/mapFormat';
-import { hasSidewalk, KERB_HEIGHT_M, packTraits } from '../../src/world/roadTraits';
+import { hasSidewalk, KERB_HEIGHT_M, packTraits, WALK_STYLE } from '../../src/world/roadTraits';
 import type { ChunkMeshes, Vec3 } from './chunkMeshes';
 import type { RoadIndex } from './junctions';
 import { type KerbSample, MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
@@ -13,6 +13,10 @@ const KERB_WIDTH_M = 0.22;
 const OUTER = Number.POSITIVE_INFINITY;
 const STRIPED: ReadonlySet<RoadClass> = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const PATTERNED = new Set(['Jalan Tunjungan']);
+const TERRACOTTA = new Set(['Jalan Pemuda', 'Jalan Yos Sudarso']);
+const PIANO = new Set(['Jalan Walikota Mustajab']);
+/** Di utara garis ini trotoar Yos Sudarso memakai ubin yang sama dengan Balai Kota. */
+const PIANO_FROM_Y_M = -380;
 
 type Corner = readonly [sample: KerbSample, r: number, z: number];
 
@@ -83,9 +87,16 @@ function addCap(out: ChunkMeshes, end: KerbSample, inner: KerbSample, kerb: Pane
   addPanel(out, kerb, corners, [dx / length, dy / length, 0]);
 }
 
-function walkTint(edge: RoadEdge, { isMedian, reach }: KerbSample): number {
-  if (isMedian) return reach >= MIN_PLANTED_M ? TINT.park : TINT.kerb;
-  return PATTERNED.has(edge.name) ? TINT.patternedTiles : TINT.sidewalk;
+function walkLook({ name }: RoadEdge, { isMedian, reach, base }: KerbSample): { tint: number; tone: number } {
+  const { plain, terracotta, piano } = WALK_STYLE;
+  if (isMedian) return { tint: reach >= MIN_PLANTED_M ? TINT.park : TINT.kerb, tone: plain };
+  if (PATTERNED.has(name)) return { tint: TINT.patternedTiles, tone: plain };
+  const isTerracotta = TERRACOTTA.has(name);
+  if (PIANO.has(name) || (isTerracotta && base[1] > PIANO_FROM_Y_M))
+    return { tint: TINT.pianoTiles, tone: piano };
+  return isTerracotta
+    ? { tint: TINT.terracottaTiles, tone: terracotta }
+    : { tint: TINT.sidewalk, tone: plain };
 }
 
 /** Kerb, trotoar yang ditinggikan, dan median di antara dua jalan searah. */
@@ -109,9 +120,11 @@ export function addKerbs(
     for (const run of [1, -1].flatMap((side) => raisedEdges(edge, side as 1 | -1, roads))) {
       const first = run[0]!;
       const bare: Panel = { layer: 'kerb', tint: TINT.kerb, traits: 0, order };
-      const traits = packTraits({ widthM: 0, lanes: first.isMedian ? 0 : edge.lanes, tone: 0, hold: 0 });
+      const lanes = first.isMedian ? 0 : edge.lanes;
       for (let i = 1; i < run.length; i++) {
-        const walk: Panel = { layer: 'sidewalk', tint: walkTint(edge, run[i - 1]!), traits, order };
+        const { tint, tone } = walkLook(edge, run[i - 1]!);
+        const traits = packTraits({ widthM: 0, lanes, tone, hold: 0 });
+        const walk: Panel = { layer: 'sidewalk', tint, traits, order };
         addPiece(out, run[i - 1]!, run[i]!, kerb, walk);
       }
       addCap(out, first, run[1]!, bare);

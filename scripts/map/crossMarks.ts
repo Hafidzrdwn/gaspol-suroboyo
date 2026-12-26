@@ -8,7 +8,7 @@ import { type Interval, paintBox, paintShape } from './marks';
 import { centerOf, type OsmData } from './osm';
 import type { Point } from './project';
 import { type Frame, frameAlong } from './roadLine';
-import { addRedBox } from './roadMesh';
+import { addPaintedAsphalt } from './roadMesh';
 import type { RoadEdge } from './roads';
 import type { PlacedApproach, PlacedSignal } from './signals';
 
@@ -116,7 +116,7 @@ function paintApproach(out: ChunkMeshes, approach: PlacedApproach, reserved: Res
     const part = atEnd
       ? ([stopAlongM - far, stopAlongM - near] as const)
       : ([stopAlongM + near, stopAlongM + far] as const);
-    addRedBox(out, edge, part, atEnd ? [right, left] : [-left, -right]);
+    addPaintedAsphalt(out, edge, part, atEnd ? [right, left] : [-left, -right]);
   }
   for (const back of ARROW_BACK_M) {
     if (lanes < 2 || room < back + 2) continue;

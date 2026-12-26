@@ -20,7 +20,7 @@ const SOLID_BEFORE_STOP_M = 18;
 const STEP_M = 1;
 const MIN_RUN_M = 1.5;
 
-interface Line {
+export interface Line {
   offset: number;
   isSolid: boolean;
   /** Garis tepi putus di setiap mulut gang, garis lajur hanya di jalan setara. */
@@ -58,7 +58,12 @@ function isPaintedOver(edge: RoadEdge, other: RoadEdge, { isEdge }: Line): boole
 }
 
 /** Bagian garis yang tidak terpotong jalan lain atau area yang sudah terpakai. */
-function openRuns(edge: RoadEdge, line: Line, roads: RoadIndex, reserved: readonly Interval[]): Interval[] {
+export function openRuns(
+  edge: RoadEdge,
+  line: Line,
+  roads: RoadIndex,
+  reserved: readonly Interval[],
+): Interval[] {
   const length = edgeLength(edge);
   const accept = (other: RoadEdge) => line.isEdge || rankOf(other) >= rankOf(edge);
   const margin = line.isEdge ? 2 * EDGE_INSET_M : 0;

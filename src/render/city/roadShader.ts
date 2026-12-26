@@ -1,6 +1,7 @@
 import { MAX_HOLD, MAX_TONE } from '../../world/roadTraits';
 import { HOLE_HEAD } from './holeShader';
 import { LOOK, sampleOf } from './looks';
+import { WALK_HEAD } from './walkShader';
 import { YARD_HEAD } from './yardShader';
 
 /** Membuka `packTraits`: setengah lebar, jumlah lajur, usia, dan kekuatan ciri jalan. */
@@ -121,30 +122,7 @@ void paintPaving(inout CitySurface city, vec2 place, Spot way) {
   dent(city, brick, 0.8);
 }
 
-// Ubin trotoar, dengan jalur pemandu kuning di jalan yang lebar.
-void paintTiles(inout CitySurface city, vec2 place, Spot way, vec4 tile, vec2 blur) {
-  float stain = softNoise(place * 0.4 + 9.0);
-  float guide = step(2.5, vRoad.y) * insideBox(vec2(way.at.x, 0.5), vec2(0.6, 0.0), vec2(0.9, 1.0), vec2(blur.x, 0.01));
-  city.tone = mix(city.tone, vec3(0.65, 0.36, 0.045), guide * 0.85);
-  city.tone *= (0.4 + 1.2 * tile.r) * (0.82 + 0.3 * stain);
-  dent(city, tile, 0.6);
-}
-
-// Trotoar Tunjungan: ubin besar tiga warna, jalur pemandu gelap berusuk, dan tutup got besi cor.
-void paintSlabs(inout CitySurface city, vec2 place, Spot way, vec4 slab, vec2 blur) {
-  float stain = softNoise(place * 0.4 + 9.0);
-  city.tone = mix(city.tone, vec3(0.62, 0.36, 0.27), slab.a * 0.85) * (0.3 + 1.4 * slab.r) * (0.85 + 0.25 * stain);
-  float guide = insideBox(vec2(way.at.x, 0.5), vec2(1.62, 0.0), vec2(1.98, 1.0), vec2(blur.x, 0.01));
-  float rib = 0.75 + 0.5 * seam(toNearest(way.at.x, 0.09), 0.035, blur.x);
-  city.tone = mix(city.tone, vec3(0.085, 0.087, 0.09) * rib, guide);
-  dent(city, slab, 0.5);
-  vec2 lid = vec2(way.at.x - 1.15, toNearest(way.at.y + 4.0, 17.0));
-  float cover = insideBox(lid, vec2(-0.34), vec2(0.34), blur);
-  float ring = seam(toNearest(length(lid) + 0.03 * sin(atan(lid.y, lid.x) * 8.0), 0.11), 0.045, blur.x);
-  city.tone = mix(city.tone, vec3(0.05, 0.044, 0.04) * (0.7 + 0.9 * ring), cover);
-  city.gloss = max(city.gloss, 0.4 * cover);
-}
-
+${WALK_HEAD}
 // Cat selang-seling 50 cm. Dari jauh melebur jadi abu-abu.
 void paintKerb(inout CitySurface city, Spot way, float height, vec2 blur) {
   Spot face = Spot(vec2(way.at.y, way.at.x + height), way.dx.yx, way.dy.yx);

@@ -1,6 +1,6 @@
 import type { TreeKind } from './treeKinds';
 
-export const MAP_FORMAT_VERSION = 10;
+export const MAP_FORMAT_VERSION = 11;
 export const CHUNK_SIZE_M = 256;
 
 /** `offset` dalam byte dari awal area buffer, `count` jumlah angka (bukan jumlah titik). */
@@ -21,6 +21,7 @@ export type FurnitureKind =
   | 'barrier'
   | 'waterBarrier'
   | 'fence'
+  | 'yardWall'
   | 'utilityPole'
   | 'cart'
   | 'tent'

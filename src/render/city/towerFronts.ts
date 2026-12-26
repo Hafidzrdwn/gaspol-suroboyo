@@ -4,6 +4,8 @@ import type { Front } from './facadeParts';
 const WHITE = 29;
 const STEEL = 31;
 const OCHRE = 16;
+/** Panel gelap Plasa Kalimas hanya bernat, tanpa pita kuning. */
+const SLATE = 35;
 /** Di atas lantai ini ornamen per lantai tidak terbaca dari jalan. */
 const DETAILED_FLOORS = 11;
 /** Balkon Wisma Intiland: makin ke atas makin menjorok, lalu mundur lagi tiap empat lantai. */
@@ -107,12 +109,13 @@ export const TOWER_FRONTS: Record<TowerKind, (front: Front) => void> = {
     entrance(front, STEEL);
   },
   mall(front) {
-    const { frame, far, length, height, hasRoom } = front;
+    const { frame, far, length, height, hasRoom, tint } = front;
+    const band = tint === SLATE ? STEEL : OCHRE;
     for (const floor of upperFloors(front)) {
       const z = floor * FLOOR_M + 1.5;
-      far.trim.block(frame, { u: [0, length], v: [0, 0.08], z: [z, z + 0.42] }, OCHRE);
+      far.trim.block(frame, { u: [0, length], v: [0, 0.08], z: [z, z + 0.42] }, band);
     }
-    far.trim.block(frame, { u: [0, length], v: [0, 0.35], z: [height - 0.1, height + 1] }, front.tint);
+    far.trim.block(frame, { u: [0, length], v: [0, 0.35], z: [height - 0.1, height + 1] }, tint);
     if (hasRoom) slab(front, 3.5, 2.2, 0.35, WHITE);
   },
   terrace(front) {

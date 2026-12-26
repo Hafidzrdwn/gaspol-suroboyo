@@ -1,5 +1,5 @@
 import type { PropKind } from '../../src/world/mapFormat';
-import { districtOf } from './districts';
+import { type District, districtOf } from './districts';
 import { BIG_ROADS } from './kerbside';
 import type { RoadEdge } from './roads';
 
@@ -103,6 +103,26 @@ const BOULEVARD: readonly Row[] = [
   { kind: 'bin', forms: [0], everyM: 37, chance: 0.75, gapM: 1.25, wallM: 0.4 },
   { ...BECAK, everyM: 160 },
 ];
+/** Jalan Pemuda dan Yos Sudarso: bola hitam bercak emas berjajar di tepi trotoar. */
+const CIVIC: readonly Row[] = [
+  { kind: 'bollard', forms: [4], everyM: 2.7, chance: 0.92, gapM: 0.36, wallM: 0.3 },
+  { kind: 'planter', forms: [0, 4], everyM: 17, chance: 0.5, gapM: 0.5, wallM: 0.4 },
+  { kind: 'bench', forms: [0], everyM: 31, chance: 0.6, gapM: 1.75, wallM: 0.45 },
+  { kind: 'bin', forms: [0], everyM: 43, chance: 0.7, gapM: 1.25, wallM: 0.4 },
+  { ...BECAK, everyM: 170 },
+];
+/** Walikota Mustajab: bola batu putih dan trotoar yang hampir kosong. */
+const GARDEN: readonly Row[] = [
+  { kind: 'bollard', forms: [0], everyM: 2.9, chance: 0.94, gapM: 0.38, wallM: 0.3 },
+  { kind: 'planter', forms: [0], everyM: 23, chance: 0.4, gapM: 0.6, wallM: 0.5 },
+  { kind: 'bin', forms: [0], everyM: 47, chance: 0.6, gapM: 1.3, wallM: 0.4 },
+];
+const DISTRICT_ROWS: Record<District, readonly Row[]> = {
+  heritage: TUNJUNGAN,
+  boulevard: BOULEVARD,
+  civic: CIVIC,
+  garden: GARDEN,
+};
 /** Koridor niaga lama: motor parkir berderet rapat di depan toko, gerobak di sela-selanya. */
 const MARKET: readonly Row[] = [
   { ...BIKES, everyM: 13, chance: 0.75, count: [5, 11] },
@@ -128,7 +148,7 @@ export const CORNER_BOLLARDS: Row = {
 /** Susunan perabot menurut kelas jalan. */
 export function rowsOf({ name, cls }: RoadEdge): readonly Row[] {
   const district = districtOf(name);
-  if (district) return district === 'heritage' ? TUNJUNGAN : BOULEVARD;
+  if (district) return DISTRICT_ROWS[district];
   if (MARKET_STREETS.has(name)) return MARKET;
   if (BIG_ROADS.has(cls)) return AVENUE;
   if (cls === 'tertiary') return STREET;

@@ -6,6 +6,10 @@ const WIDE_WALKS_M: ReadonlyMap<string, number> = new Map([
   ['Jalan Tunjungan', 4.5],
   ['Jalan Jenderal Basuki Rachmat', 3.6],
   ['Jalan Embong Malang', 3.6],
+  ['Jalan Pemuda', 3.2],
+  ['Jalan Yos Sudarso', 3.2],
+  ['Jalan Gubernur Suryo', 3],
+  ['Jalan Walikota Mustajab', 3.4],
 ]);
 export const walkwayM = (street: string) => WIDE_WALKS_M.get(street) ?? SIDEWALK_M;
 export const KERB_HEIGHT_M = 0.12;
@@ -14,6 +18,8 @@ export const YARD_HEIGHT_M = -0.08;
 /** Penggeser supaya jarak ke kiri dan kanan sumbu muat di Uint16. */
 export const LATERAL_ZERO = 32768;
 export const MAX_TONE = 7;
+/** Susunan ubin trotoar, disimpan di `tone` karena trotoar tidak punya usia. */
+export const WALK_STYLE = { plain: 0, terracotta: 1, piano: 2 } as const;
 export const MAX_HOLD = 7;
 /** Urutan tumpuk. Jalan memakai 1 sampai di bawah kotak merah, marka selalu paling atas. */
 export const RED_BOX_ORDER = 62;

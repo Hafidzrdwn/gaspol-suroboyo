@@ -2,13 +2,20 @@ import type { FacadeKind } from '../../src/world/facades';
 import { artOf, SHOPS } from '../../src/world/signArt';
 
 export type Odds = Partial<Record<FacadeKind, number>>;
-/** `heritage` pertokoan cagar budaya, `boulevard` koridor gedung kantor. */
-export type District = 'heritage' | 'boulevard';
+/**
+ * `heritage` pertokoan cagar budaya, `boulevard` koridor gedung kantor, `civic` Pemuda dan sekitarnya,
+ * `garden` rumah kantor beratap genteng di depan Balai Kota.
+ */
+export type District = 'heritage' | 'boulevard' | 'civic' | 'garden';
 
 const STREETS: ReadonlyMap<string, District> = new Map([
   ['Jalan Tunjungan', 'heritage'],
   ['Jalan Jenderal Basuki Rachmat', 'boulevard'],
   ['Jalan Embong Malang', 'boulevard'],
+  ['Jalan Pemuda', 'civic'],
+  ['Jalan Yos Sudarso', 'civic'],
+  ['Jalan Gubernur Suryo', 'civic'],
+  ['Jalan Walikota Mustajab', 'garden'],
 ]);
 export const districtOf = (street: string): District | undefined => STREETS.get(street);
 
@@ -17,6 +24,13 @@ function boulevardOdds(floors: number, area: number): Odds {
   if (floors >= 6) return { office: 5, banded: 3, hotel: 2 };
   if (area > 600) return { office: 6, newShop: 2, banded: 1 };
   return { newShop: 5, oldShop: 4, office: area > 200 ? 2 : 0 };
+}
+
+function civicOdds(floors: number, area: number): Odds {
+  if (floors >= 12) return { banded: 4, hotel: 4, glassTower: 2 };
+  if (floors >= 5) return { office: 5, glassTower: 3, banded: 3 };
+  if (area > 700) return { office: 5, colonial: 3 };
+  return { house: 5, office: 2, newShop: 2 };
 }
 
 interface DistrictRules {
@@ -53,6 +67,25 @@ export const DISTRICTS: Record<District, DistrictRules> = {
     absent: new Set(['home', 'motor', 'build', 'school', 'mall']),
     maxBoardM: 6.4,
     bladeChance: 0.45,
+  },
+  civic: {
+    reachM: 34,
+    maxFloors: Number.POSITIVE_INFINITY,
+    odds: civicOdds,
+    looks: new Set(['neon', 'timbul', 'plat']),
+    absent: new Set(['home', 'motor', 'build', 'school', 'mall', 'print', 'beauty']),
+    maxBoardM: 5.2,
+    bladeChance: 0.2,
+  },
+  garden: {
+    reachM: 34,
+    maxFloors: 4,
+    odds: () => ({ house: 1 }),
+    tints: [29, 5, 28, 11],
+    looks: new Set(['timbul', 'plat']),
+    absent: new Set(['home', 'motor', 'build', 'mall', 'print', 'beauty', 'fashion', 'gold', 'tech']),
+    maxBoardM: 3.2,
+    bladeChance: 0,
   },
 };
 

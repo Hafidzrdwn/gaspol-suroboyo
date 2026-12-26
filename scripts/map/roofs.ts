@@ -1,9 +1,11 @@
 import type { FacadeKind } from '../../src/world/facades';
 import type { Building } from './buildings';
 import { type ChunkMeshes, QUAD_INDEX, type Vec3 } from './chunkMeshes';
+import type { District } from './districts';
 import { distance, distanceToSegment, hash01, insideRings, lerpPoint, rectOf, triangulate } from './geometry';
 import { pick, TINT } from './palette';
 import type { Point } from './project';
+import { addSkirtRoof } from './skirtRoof';
 
 interface Pitch {
   share: number;
@@ -44,7 +46,12 @@ function widened(ring: readonly Point[], by: number): Point[] {
 }
 
 /** Atap miring di atas tapak segi empat, dengan bubungan sejajar sisi panjang. */
-function addPitchedRoof(out: ChunkMeshes, building: Building, pitch: Pitch, wallTint: number): void {
+function addPitchedRoof(
+  out: ChunkMeshes,
+  building: Building,
+  pitch: Pitch,
+  { wall, tint }: { wall: number; tint: number },
+): void {
   const ring = building.rings[0]!;
   const isLongFirst = distance(ring[0]!, ring[1]!) >= distance(ring[1]!, ring[2]!);
   const walls = isLongFirst ? ring : [...ring.slice(1), ring[0]!];
@@ -60,7 +67,6 @@ function addPitchedRoof(out: ChunkMeshes, building: Building, pitch: Pitch, wall
   const ridgeTo: Vec3 = [...lerpPoint(from, to, 1 - inset), top];
   const eave = (p: Point): Vec3 => [...p, low];
   const anchor = anchorOf(building);
-  const tint = pick(pitch.tints, hash01(building.seed, 4));
   const flat = Math.hypot(1, slope);
   const leaning = (p: Point, q: Point): Vec3 => {
     const [x, y] = outward(p, q);
@@ -81,7 +87,7 @@ function addPitchedRoof(out: ChunkMeshes, building: Building, pitch: Pitch, wall
     addSlope(d, a, ridgeFrom);
     return;
   }
-  addGables(out, building, walls as Quad, slope, wallTint);
+  addGables(out, building, walls as Quad, slope, wall);
 }
 
 /** Segitiga dinding di kedua ujung atap pelana. */
@@ -146,22 +152,31 @@ function widestSpot(rings: ReadonlyArray<readonly Point[]>): { at: Point; radius
 }
 
 const MIN_DECK_M = 1.2;
+/** Tapak rumit yang masih pantas beratap genteng. */
+const SKIRT: ReadonlySet<FacadeKind> = new Set(['house', 'colonial']);
+const SKIRT_MAX_M2 = 2400;
 
 export function addRoof(
   out: ChunkMeshes,
   building: Building,
-  style: { kind: FacadeKind; wall: number; packed: number },
+  style: { kind: FacadeKind; wall: number; packed: number; district: District | undefined },
 ): void {
   const { rings, area, height, seed } = building;
   const pitch = PITCHES[style.kind];
+  const isPitched = hash01(seed, 6) < (pitch?.share ?? 0) || style.district === 'garden';
+  const tint = pick(style.district ? TINT.orangeTiles : (pitch?.tints ?? TINT.tiles), hash01(seed, 4));
   const isQuad = rings.length === 1 && rings[0]!.length === 4;
-  if (pitch && isQuad && area < pitch.maxAreaM2 && hash01(seed, 6) < pitch.share) {
-    addPitchedRoof(out, building, pitch, style.wall);
+  if (pitch && isPitched && isQuad && area < pitch.maxAreaM2) {
+    addPitchedRoof(out, building, pitch, { wall: style.wall, tint });
     return;
   }
   const anchor = anchorOf(building);
-  out.addFlat(anchor, 'roof', rings.flat(), triangulate(rings), height, TINT.concrete);
   const { at, radius } = widestSpot(rings);
+  if (pitch && isPitched && SKIRT.has(style.kind) && rings.length === 1 && area < SKIRT_MAX_M2) {
+    const { slope } = pitch;
+    if (addSkirtRoof(out, anchor, rings[0]!, { height, slope, room: radius, tint })) return;
+  }
+  out.addFlat(anchor, 'roof', rings.flat(), triangulate(rings), height, TINT.concrete);
   if (radius < MIN_DECK_M) return;
   out.addDeck(anchor, {
     at: [...at, height],

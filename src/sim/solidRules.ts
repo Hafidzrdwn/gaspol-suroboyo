@@ -20,6 +20,7 @@ export type SolidKind =
   | 'barrier'
   | 'waterBarrier'
   | 'fence'
+  | 'yardWall'
   | 'utilityPole'
   | 'cart'
   | 'tent'
@@ -67,6 +68,8 @@ export const SOLID_RULES: Record<SolidKind, SolidRule> = {
   waterBarrier: { radiusM: 0.5, toppleNs: 1600, breaks: 'tumble', carry: 0.4, tips: 'ahead' },
   /** Pagar besi pembatas, satu ruas 1,6 m. */
   fence: { radiusM: 0.4, toppleNs: 6500, tips: 'side' },
+  /** Tembok pagar halaman, satu ruas 1,6 m. */
+  yardWall: { radiusM: 0.5, toppleNs: Number.POSITIVE_INFINITY },
   utilityPole: { radiusM: 0.17, toppleNs: Number.POSITIVE_INFINITY },
   cart: { radiusM: 0.65, toppleNs: 2200, breaks: 'tumble', carry: 0.36, tips: 'ahead' },
   tent: { radiusM: 1.1, toppleNs: 3000, tips: 'ahead' },

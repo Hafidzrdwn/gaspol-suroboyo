@@ -3,7 +3,8 @@ import { hasSidewalk } from '../../src/world/roadTraits';
 import { AdvertPlacer } from './adverts';
 import { parkInFront } from './chainShops';
 import type { ChunkMeshes } from './chunkMeshes';
-import { districtOf } from './districts';
+import type { Wall } from './colliders';
+import { type District, districtOf } from './districts';
 import { addFences } from './fences';
 import { addFootbridges } from './footbridges';
 import { freeSpotCheck, type OpenLand } from './freeSpot';
@@ -19,12 +20,17 @@ import { type PlacedSignal, polesOf } from './signals';
 import type { Front } from './signHanger';
 import type { StreetNames } from './streetNames';
 import { TrafficSignPlacer } from './trafficSigns';
-import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees } from './trees';
+import { addMedianPlants, addParkTrees, addStreetTrees, addTaggedTrees, addYardTrees } from './trees';
 import { Variety } from './variety';
 import type { FlatArea } from './water';
+import { addShoreRails, addYardWalls } from './yardWalls';
 
 const LAMP_EVERY_M = 34;
+/** Lampu berlengan ganda dipasang lebih rapat, di kedua sisi. */
+const TWIN_LAMP_EVERY_M = 21;
 const LAMP_OFFSET_M = 0.7;
+/** 1 tiang oranye Basuki Rahmat, 2 tiang perak berlengan ganda di Pemuda sampai Balai Kota. */
+const LAMP_FORMS: Partial<Record<District, number>> = { boulevard: 1, civic: 2, garden: 2 };
 /** Kerucut parkir berjajar tiga di tepi trotoar. */
 const CONES_EVERY_M = 60;
 const CONES_CHANCE = 0.3;
@@ -43,6 +49,7 @@ export interface PropWorld extends OpenLand {
   shops: ReadonlyArray<{ front: Front; kind: ChainKind }>;
   /** Muka gedung kantor di koridor yang berhalaman. */
   offices: readonly Front[];
+  shores: readonly Wall[];
   /** Pohon di petak yang sudah dibangun. */
   across: readonly Planted[];
 }
@@ -108,8 +115,10 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   for (const front of world.offices) addOfficeYard(out, front, placer, tenants);
   for (const { front, kind } of world.shops) parkInFront(front, kind, placer);
   for (const edge of walkable) {
-    const lamp = districtOf(edge.name) === 'boulevard' ? 1 : 0;
-    alongRoad(edge, LAMP_EVERY_M, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2, lamp));
+    const district = districtOf(edge.name);
+    const lamp = (district && LAMP_FORMS[district]) ?? 0;
+    const everyM = lamp === 2 ? TWIN_LAMP_EVERY_M : LAMP_EVERY_M;
+    alongRoad(edge, everyM, LAMP_OFFSET_M, (p, yaw) => placer.lamp(p, yaw, LAMP_OFFSET_M - 0.2, lamp));
     addFences(edge, roads, placer);
     addMedianPlants(edge, roads, placer);
     addStreetTrees(edge, placer);
@@ -118,6 +127,11 @@ export function addProps(out: ChunkMeshes, world: PropWorld): Planted[] {
   parks.forEach((park, i) => {
     addParkTrees(park, i, placer);
   });
+  for (const edge of walkable) {
+    addYardWalls(edge, roads, placer);
+    addYardTrees(edge, placer);
+  }
+  addShoreRails(world.shores, roads, placer);
   // Perabot mengisi ruang yang tersisa di antara tiang dan pohon.
   const furniture = new FurniturePlacer(out, placer, roads);
   for (const edge of graph.edges) furniture.line(edge);

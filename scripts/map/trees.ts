@@ -1,6 +1,4 @@
-import type { RoadClass } from '../../src/world/mapFormat';
 import type { TreeKind } from '../../src/world/treeKinds';
-import { districtOf } from './districts';
 import { hash01, insideRings, signedArea } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
 import { MIN_PLANTED_M, outward, raisedEdges } from './kerbLine';
@@ -9,84 +7,9 @@ import type { Point } from './project';
 import type { PropPlacer } from './propPlacer';
 import { beside, frameAlong } from './roadLine';
 import type { RoadEdge } from './roads';
+import { type Mix, PARK, rowOf, STREET, type TreeRow, yardRowOf } from './treeRows';
 import type { FlatArea } from './water';
 
-type Mix = ReadonlyArray<readonly [kind: TreeKind, share: number]>;
-
-interface Row {
-  everyM: number;
-  /** Bagian titik yang ditanami. */
-  filled: number;
-  mix: Mix;
-  /** Dari tepi aspal ke batangnya. */
-  offsetM?: number;
-}
-
-const AVENUE: Row = {
-  everyM: 9.5,
-  filled: 0.9,
-  mix: [
-    ['rainTree', 0.52],
-    ['shadeTree', 0.18],
-    ['tabebuya', 0.14],
-    ['palm', 0.1],
-    ['columnTree', 0.06],
-  ],
-};
-const STREET: Row = {
-  everyM: 9,
-  filled: 0.75,
-  mix: [
-    ['shadeTree', 0.5],
-    ['tabebuya', 0.24],
-    ['rainTree', 0.16],
-    ['columnTree', 0.1],
-  ],
-};
-const LANE: Row = {
-  everyM: 13,
-  filled: 0.4,
-  mix: [
-    ['shadeTree', 0.5],
-    ['tabebuya', 0.3],
-    ['columnTree', 0.2],
-  ],
-};
-/** Jl. Tunjungan: peneduh rapat di kedua sisi, diselingi tabebuya dan palem kipas kecil. */
-const TUNJUNGAN: Row = {
-  everyM: 7,
-  filled: 0.9,
-  mix: [
-    ['shadeTree', 0.52],
-    ['tabebuya', 0.3],
-    ['fanPalm', 0.18],
-  ],
-};
-/** Basuki Rahmat dan Embong Malang: trembesi tua yang tajuknya bertemu di atas trotoar. */
-const BOULEVARD: Row = {
-  everyM: 7.2,
-  filled: 0.95,
-  offsetM: 2.1,
-  mix: [
-    ['rainTree', 0.6],
-    ['shadeTree', 0.32],
-    ['tabebuya', 0.08],
-  ],
-};
-const PARK: Mix = [
-  ['rainTree', 0.42],
-  ['shadeTree', 0.28],
-  ['tabebuya', 0.18],
-  ['palm', 0.12],
-];
-const ROWS: Partial<Record<RoadClass, Row>> = {
-  trunk: AVENUE,
-  primary: AVENUE,
-  secondary: AVENUE,
-  tertiary: STREET,
-  unclassified: LANE,
-  residential: LANE,
-};
 const TREE_OFFSET_M = 1.5;
 const TREE_ROAD_GAP_M = 1.2;
 const PARK_ROAD_GAP_M = 1.5;
@@ -105,26 +28,31 @@ function pickFrom(mix: Mix, random: number): TreeKind {
   return mix[0]![0];
 }
 
-/** Deretan pohon di kedua trotoar. Jaraknya sengaja tidak persis sama. */
-export function addStreetTrees(edge: RoadEdge, placer: PropPlacer): void {
-  const district = districtOf(edge.name);
-  const row = district ? { heritage: TUNJUNGAN, boulevard: BOULEVARD }[district] : ROWS[edge.cls];
-  if (!row) return;
+function plantRow(edge: RoadEdge, row: TreeRow, salt: number, placer: PropPlacer): void {
   const length = edgeLength(edge);
   for (const side of [1, -1] as const) {
-    const random = (n: number, salt: number) => hash01((edge.from + side * 31) % 1e9, n * 5 + salt);
+    const random = (n: number, use: number) => hash01((edge.from + side * 31 + salt) % 1e9, n * 5 + use);
     // Awalnya acak, supaya potongan jalan yang pendek tetap mendapat bagian yang adil.
     for (let n = 0, along = random(0, 4) * row.everyM; along < length; n++, along += row.everyM) {
       if (random(n, 0) > row.filled) continue;
       const shifted = Math.min(length, Math.max(0, along + (random(n, 1) - 0.5) * 2.4));
-      const at = beside(
-        frameAlong(edge.points, shifted),
-        0,
-        side * (edge.width / 2 + (row.offsetM ?? TREE_OFFSET_M)),
-      );
+      const reach = edge.width / 2 + (row.offsetM ?? TREE_OFFSET_M);
+      const at = beside(frameAlong(edge.points, shifted), 0, side * reach);
       placer.plant(pickFrom(row.mix, random(n, 2)), at, TREE_ROAD_GAP_M);
     }
   }
+}
+
+/** Deretan pohon di kedua trotoar. Jaraknya sengaja tidak persis sama. */
+export function addStreetTrees(edge: RoadEdge, placer: PropPlacer): void {
+  const row = rowOf(edge);
+  if (row) plantRow(edge, row, 0, placer);
+}
+
+/** Pohon halaman di balik pagar. Bersama baris trotoar, tajuknya menutup langit di kedua sisi. */
+export function addYardTrees(edge: RoadEdge, placer: PropPlacer): void {
+  const row = yardRowOf(edge);
+  if (row) plantRow(edge, row, 977, placer);
 }
 
 /** Pagar tanaman dan palem di tengah median yang cukup lebar. */

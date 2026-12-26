@@ -1,16 +1,18 @@
 import type { ChainKind } from '../../src/world/facades';
 import { chunkFile, MAP_FORMAT_VERSION, type MapManifest } from '../../src/world/mapFormat';
 import type { Area } from './areas';
+import { addBarrier, addParapet } from './barriers';
+import { addBikeLanes } from './bikeLanes';
 import { addBuilding } from './buildingMesh';
 import { BuildingStyles } from './buildingStyles';
-import { type Building, blocksRoad, parseBuildings, withoutIndoorService } from './buildings';
+import type { Building } from './buildings';
 import { chainBuildings } from './chainShops';
 import { ChunkMeshes } from './chunkMeshes';
 import {
-  addBarrier,
   bridgeRails,
   buildingWalls,
   fenceWalls,
+  type Rail,
   type Side,
   shoreWalls,
   type Wall,
@@ -20,13 +22,11 @@ import { addCrossMarks } from './crossMarks';
 import { encodeChunk } from './encodeChunk';
 import { encodeColliders, encodeGraph } from './encodeNetwork';
 import { freeSpotCheck } from './freeSpot';
-import { RoadIndex } from './junctions';
+import type { RoadIndex } from './junctions';
 import { addKerbs } from './kerbs';
 import {
-  isLandmarkFootprint,
   type LandmarkEntry,
   type PlaceEntry,
-  resolveLandmarks,
   resolvePlaces,
   resolveStart,
   type StartEntry,
@@ -34,21 +34,20 @@ import {
 import { addLaneLines } from './laneLines';
 import { centerOf, type OsmData } from './osm';
 import { LEVEL_M, TINT } from './palette';
-import { growBounds, projectBounds, type Rect } from './project';
+import { projectBounds, type Rect } from './project';
 import type { Planted } from './propPlacer';
 import { addProps } from './props';
+import { readWorld, type World } from './readWorld';
 import { addRoads } from './roadMesh';
 import { orderRoads } from './roadOrder';
-import { buildRoadGraph, type RoadGraph } from './roads';
+import type { RoadGraph } from './roads';
 import { addRoughRoad } from './roughRoad';
 import { addMurals, addShopSigns, chainFronts, officeFronts } from './shopSigns';
 import { tradesByBuilding } from './shopTrades';
 import { type PlacedSignal, placeSignals } from './signals';
 import type { StreetNames } from './streetNames';
-import { trimToRoads } from './trimToRoads';
-import { addFlatArea, addGround, type FlatArea, parseParks, parseWater } from './water';
+import { addFlatArea, addGround, type FlatArea } from './water';
 
-const MARGIN_M = 60;
 const SIDES: readonly Side[] = ['south', 'west', 'north', 'east'];
 
 export interface AreaInput {
@@ -85,18 +84,6 @@ export interface AreaBuild {
   missingLandmarks: string[];
 }
 
-/** Petak ditambah selimut 60 m, kecuali di sisi yang bersambung dengan petak lain. */
-function zoneOf({ area, neighbors }: AreaInput): Rect {
-  const own = projectBounds(area.bounds);
-  const wide = projectBounds(growBounds(area.bounds, MARGIN_M));
-  return {
-    minX: neighbors.west ? own.minX : wide.minX,
-    minY: neighbors.south ? own.minY : wide.minY,
-    maxX: neighbors.east ? own.maxX : wide.maxX,
-    maxY: neighbors.north ? own.maxY : wide.maxY,
-  };
-}
-
 function collectWalls(
   input: AreaInput,
   world: Pick<AreaBuild, 'graph' | 'buildings' | 'water'>,
@@ -111,39 +98,23 @@ function collectWalls(
       return neighbor ? [[neighbor, fenceWalls(bounds, side)] as const] : [];
     }),
   );
-  const walls = [...buildingWalls(world.buildings), ...shoreWalls(world.water, roads), ...rails, ...fences];
-  return { walls, seams, visible: [...rails, ...fences] };
+  const shores = shoreWalls(world.water, roads);
+  const railWalls = rails.map(({ wall }) => wall);
+  const walls = [...buildingWalls(world.buildings), ...shores, ...railWalls, ...fences];
+  return { walls, seams, edges: { rails, fences, shores } };
 }
 
-type World = Pick<AreaBuild, 'zone' | 'graph' | 'buildings' | 'blocked' | 'water' | 'parks'> & {
-  roads: RoadIndex;
-  landmarks: ReturnType<typeof resolveLandmarks>;
-};
-
-function readWorld(input: AreaInput): World {
-  const { data } = input;
-  const zone = zoneOf(input);
-  const landmarks = resolveLandmarks(data, input.landmarks);
-  const footprints = parseBuildings(data, zone);
-  const graph = withoutIndoorService(buildRoadGraph(data, zone), footprints);
-  const roads = new RoadIndex(graph);
-  // Landmark yang belum punya model khusus sementara memakai rupa dari `data/buildings.json`.
-  const ordinary = footprints.filter(
-    (building) => building.look !== undefined || !isLandmarkFootprint(building, landmarks),
-  );
-  const blocked = ordinary.filter((building) => blocksRoad(building, roads));
-  const buildings = ordinary
-    .filter((building) => !blocked.includes(building))
-    .flatMap((building) => trimToRoads(building, roads));
-  const water = parseWater(data, zone);
-  const parks = parseParks(data, zone);
-  return { zone, graph, roads, landmarks, buildings, blocked, water, parks };
+/** Dinding rendah di tepi jembatan, di batas peta, dan di tepi air. */
+interface EdgeWalls {
+  rails: readonly Rail[];
+  fences: readonly Wall[];
+  shores: readonly Wall[];
 }
 
 function buildMeshes(
   { data, signalData, shopData, names, across }: AreaInput,
   world: World,
-  barriers: readonly Wall[],
+  edges: EdgeWalls,
   signals: readonly PlacedSignal[],
 ): { out: ChunkMeshes; planted: Planted[]; chains: AreaBuild['chains'] } {
   const out = new ChunkMeshes();
@@ -155,6 +126,7 @@ function buildMeshes(
   addKerbs(out, world.graph, world.roads, orders);
   const reserved = addCrossMarks(out, signals, signalData, world.roads);
   addLaneLines(out, world.graph, world.roads, reserved);
+  addBikeLanes(out, world.graph, world.roads, reserved);
   addRoughRoad(out, world.graph, world.roads);
   const trades = tradesByBuilding(world.buildings, shopData);
   const chains = chainBuildings(trades, world.roads);
@@ -162,10 +134,12 @@ function buildMeshes(
   addMurals(out, world.buildings, styles, world.roads);
   for (const building of world.buildings) addBuilding(out, building, styles.of(building));
   addShopSigns(out, world.buildings, styles, trades);
-  for (const barrier of barriers) addBarrier(out, barrier);
+  for (const fence of edges.fences) addBarrier(out, fence);
+  for (const rail of edges.rails) addParapet(out, rail);
   const shops = chainFronts(world.buildings, styles);
   const offices = officeFronts(world.buildings, styles);
-  const planted = addProps(out, { data, signals, names, across, shops, offices, ...world });
+  const { shores } = edges;
+  const planted = addProps(out, { data, signals, names, across, shops, offices, shores, ...world });
   return { out, planted, chains };
 }
 
@@ -179,9 +153,9 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const world = readWorld(input);
   const { roads, landmarks, ...shown } = world;
   const bounds = projectBounds(input.area.bounds);
-  const { walls, seams, visible } = collectWalls(input, world, roads);
+  const { walls, seams, edges } = collectWalls(input, world, roads);
   const signals = findSignals(input, world);
-  const { out, planted, chains } = buildMeshes(input, world, visible, signals);
+  const { out, planted, chains } = buildMeshes(input, world, edges, signals);
   const chunks = [...out.chunks.values()];
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
   files.set('graph.gspl', encodeGraph(world.graph, signals));

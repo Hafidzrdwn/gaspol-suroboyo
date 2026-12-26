@@ -89,18 +89,19 @@ function addRoad(
   });
 }
 
-/** Kotak tunggu motor berwarna merah di belakang garis henti. */
-export function addRedBox(
+/** Aspal bercat: kotak tunggu motor merah atau jalur sepeda hijau. */
+export function addPaintedAsphalt(
   out: ChunkMeshes,
   edge: RoadEdge,
   [from, to]: readonly [from: number, to: number],
   sides: readonly [right: number, left: number],
+  tint: number = TINT.redAsphalt,
 ): void {
   const stations = stationsOf(edge.points, [from, to], MAX_PIECE_M).filter(
     ({ along }) => along >= from && along <= to,
   );
   const traits = packTraits({ widthM: edge.width, lanes: edge.lanes, tone: 0, hold: 1 });
-  const base = { layer: 'road', tint: TINT.redAsphalt, z: LEVEL_M.redBox, order: RED_BOX_ORDER } as const;
+  const base = { layer: 'road', tint, z: LEVEL_M.redBox, order: RED_BOX_ORDER } as const;
   addRibbon(out, stations, { ...base, sides, traitsAt: () => traits });
 }
 

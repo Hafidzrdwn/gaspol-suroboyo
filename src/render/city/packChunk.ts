@@ -31,8 +31,8 @@ export interface PackedChunk {
 }
 
 export const CELL_SCALE = 256;
-export const LOOK_STEP = 32;
-export const RANK_STEP = 512;
+export const LOOK_STEP = 64;
+export const RANK_STEP = 1024;
 const UINT16_LIMIT = 65536;
 
 /** Membagi tiap dinding menjadi kolom dan lantai utuh, jadi jendela tidak terpotong di sudut. */
@@ -96,7 +96,10 @@ const LOOK_OF_TINT: Partial<Record<PackLayer, readonly [look: number, byTint: Re
   floor: [LOOK.concrete, {}],
   hump: [LOOK.kerb, {}],
   hole: [LOOK.hole, {}],
-  roof: [LOOK.metal, { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 20: LOOK.concrete }],
+  roof: [
+    LOOK.metal,
+    { 12: LOOK.rooftile, 13: LOOK.rooftile, 14: LOOK.rooftile, 38: LOOK.rooftile, 20: LOOK.concrete },
+  ],
 };
 
 function copyVertices(mesh: PackMesh, out: PackedChunk, base: number): void {

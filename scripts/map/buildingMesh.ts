@@ -13,7 +13,7 @@ const UINT16_MAX = 65535;
 export function addBuilding(
   out: ChunkMeshes,
   building: Building,
-  { kind, wall, sides }: BuildingStyle,
+  { kind, wall, sides, district }: BuildingStyle,
 ): void {
   const anchor = anchorOf(building);
   const seed = Math.floor(hash01(building.seed, 3) * SEEDS);
@@ -37,5 +37,5 @@ export function addBuilding(
       along = next;
     });
   });
-  addRoof(out, building, { kind, wall, packed: packStyle({ kind, side: 'side', seed }) });
+  addRoof(out, building, { kind, wall, packed: packStyle({ kind, side: 'side', seed }), district });
 }

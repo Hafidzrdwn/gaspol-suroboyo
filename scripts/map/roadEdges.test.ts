@@ -148,7 +148,15 @@ test('dinding yang menjorok ke aspal dimundurkan, gedung lain tidak berubah', ()
       [70, 130],
       [50, 130],
     ];
-    return { id: 'way/1', seed: 1, name: '', rings: [ring], area: 20 * (130 - south), height: 6 };
+    return {
+      id: 'way/1',
+      seed: 1,
+      name: '',
+      rings: [ring],
+      area: 20 * (130 - south),
+      height: 6,
+      isGuessed: false,
+    };
   };
   const [trimmed] = trimToRoads(buildingAt(103), roads);
   expect(Math.min(...trimmed!.rings[0]!.map((p) => roads.clearance(p)))).toBeGreaterThan(0);

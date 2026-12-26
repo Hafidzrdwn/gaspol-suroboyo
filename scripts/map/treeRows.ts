@@ -1,0 +1,131 @@
+import type { RoadClass } from '../../src/world/mapFormat';
+import type { TreeKind } from '../../src/world/treeKinds';
+import { type District, districtOf } from './districts';
+import type { RoadEdge } from './roads';
+
+export type Mix = ReadonlyArray<readonly [kind: TreeKind, share: number]>;
+
+export interface TreeRow {
+  everyM: number;
+  /** Bagian titik yang ditanami. */
+  filled: number;
+  mix: Mix;
+  /** Dari tepi aspal ke batangnya. */
+  offsetM?: number;
+}
+
+const AVENUE: TreeRow = {
+  everyM: 9.5,
+  filled: 0.9,
+  mix: [
+    ['rainTree', 0.52],
+    ['shadeTree', 0.18],
+    ['tabebuya', 0.14],
+    ['palm', 0.1],
+    ['columnTree', 0.06],
+  ],
+};
+export const STREET: TreeRow = {
+  everyM: 9,
+  filled: 0.75,
+  mix: [
+    ['shadeTree', 0.5],
+    ['tabebuya', 0.24],
+    ['rainTree', 0.16],
+    ['columnTree', 0.1],
+  ],
+};
+const LANE: TreeRow = {
+  everyM: 13,
+  filled: 0.4,
+  mix: [
+    ['shadeTree', 0.5],
+    ['tabebuya', 0.3],
+    ['columnTree', 0.2],
+  ],
+};
+/** Jl. Tunjungan: peneduh rapat di kedua sisi, diselingi tabebuya dan palem kipas kecil. */
+const TUNJUNGAN: TreeRow = {
+  everyM: 7,
+  filled: 0.9,
+  mix: [
+    ['shadeTree', 0.52],
+    ['tabebuya', 0.3],
+    ['fanPalm', 0.18],
+  ],
+};
+/** Basuki Rahmat dan Embong Malang: trembesi tua yang tajuknya bertemu di atas trotoar. */
+const BOULEVARD: TreeRow = {
+  everyM: 7.2,
+  filled: 0.95,
+  offsetM: 2.1,
+  mix: [
+    ['rainTree', 0.6],
+    ['shadeTree', 0.32],
+    ['tabebuya', 0.08],
+  ],
+};
+/** Pemuda dan Yos Sudarso: tajuk tua yang gelap di kedua sisi, diselingi palem. */
+const CIVIC: TreeRow = {
+  everyM: 7.6,
+  filled: 0.92,
+  offsetM: 1.75,
+  mix: [
+    ['rainTree', 0.5],
+    ['shadeTree', 0.36],
+    ['palm', 0.08],
+    ['tabebuya', 0.06],
+  ],
+};
+/** Walikota Mustajab: peneduh tinggi yang ramping, dekat dengan tepi jalan. */
+const GARDEN: TreeRow = {
+  everyM: 7,
+  filled: 0.92,
+  offsetM: 1.7,
+  mix: [
+    ['shadeTree', 0.62],
+    ['rainTree', 0.26],
+    ['columnTree', 0.12],
+  ],
+};
+/** Halaman di balik pagar. */
+const YARD: TreeRow = {
+  everyM: 10,
+  filled: 0.8,
+  offsetM: 6.2,
+  mix: [
+    ['rainTree', 0.55],
+    ['shadeTree', 0.45],
+  ],
+};
+const YARD_TREES: ReadonlySet<District | undefined> = new Set(['civic', 'garden']);
+const DISTRICT_TREES: Record<District, TreeRow> = {
+  heritage: TUNJUNGAN,
+  boulevard: BOULEVARD,
+  civic: CIVIC,
+  garden: GARDEN,
+};
+export const PARK: Mix = [
+  ['rainTree', 0.42],
+  ['shadeTree', 0.28],
+  ['tabebuya', 0.18],
+  ['palm', 0.12],
+];
+const ROWS: Partial<Record<RoadClass, TreeRow>> = {
+  trunk: AVENUE,
+  primary: AVENUE,
+  secondary: AVENUE,
+  tertiary: STREET,
+  unclassified: LANE,
+  residential: LANE,
+};
+
+type Street = Pick<RoadEdge, 'name' | 'cls'>;
+
+/** Susunan pohon trotoar menurut kawasan, lalu kelas jalan. */
+export function rowOf({ name, cls }: Street): TreeRow | undefined {
+  const district = districtOf(name);
+  return district ? DISTRICT_TREES[district] : ROWS[cls];
+}
+
+export const yardRowOf = ({ name }: Street) => (YARD_TREES.has(districtOf(name)) ? YARD : undefined);

@@ -1,9 +1,11 @@
 import { type ChainKind, type FacadeKind, FLOOR_M, type WallSide } from '../../src/world/facades';
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { Building } from './buildings';
-import { DISTRICTS, type District, districtOf, type Odds } from './districts';
+import { districtFacing } from './districtSearch';
+import { DISTRICTS, type District, type Odds } from './districts';
 import { distance, distanceToSegment, hash01, insideRings, lerpPoint, rectOf } from './geometry';
 import type { RoadIndex } from './junctions';
+import type { KnownLook as Look } from './knownBuildings';
 import type { Point } from './project';
 import { SpatialIndex } from './spatialIndex';
 
@@ -11,6 +13,7 @@ export interface BuildingStyle {
   kind: FacadeKind;
   /** Nomor warna dinding. */
   wall: number;
+  sign?: number;
   /** Sisi tiap ruas dinding, per cincin. */
   sides: WallSide[][];
   district?: District;
@@ -52,11 +55,6 @@ function oddsFor({ area, height }: Building, road: { cls: RoadClass; name: strin
     return { house: 6, oldShop: 3, newShop: 2, warehouse: floors === 1 ? 2 : 0 };
   }
   return { oldShop: 5, newShop: 5, artDeco: 1.5, colonial: 1.5, house: area < MEDIUM_M2 ? 1.5 : 0 };
-}
-
-interface Look {
-  kind: FacadeKind;
-  wall: number;
 }
 
 /** Semua pasangan tipe dan warna, yang paling cocok lebih dulu. */
@@ -121,7 +119,7 @@ export class BuildingStyles {
     const reach = ROAD_SEARCH_M + Math.max(maxX - minX, maxY - minY) / 2;
     const road = this.roads.nearest([(minX + maxX) / 2, (minY + maxY) / 2], reach, ({ name }) => name !== '');
     const chain = this.chains.get(building);
-    const district = chain ? undefined : this.districtOf(building);
+    const district = chain ? undefined : districtFacing(building, this.roads);
     const rules = district && DISTRICTS[district];
     const odds = rules
       ? rules.odds(Math.round(building.height / FLOOR_M), building.area)
@@ -139,25 +137,6 @@ export class BuildingStyles {
       ...(district && { district }),
       sides: building.rings.map((r) => this.sidesOf(building, r)),
     };
-  }
-
-  /** Kawasan jalan terdekat yang dihadapi salah satu dindingnya. */
-  private districtOf({ rings, height }: Building): District | undefined {
-    const ring = rings[0]!;
-    for (const [i, a] of ring.entries()) {
-      const middle = lerpPoint(a, ring[(i + 1) % ring.length]!, 0.5);
-      const found = this.roads.nearest(
-        middle,
-        FRONT.reachM + 4,
-        ({ name }) => districtOf(name) !== undefined,
-      );
-      const district = found && districtOf(found.edge.name);
-      if (!district) continue;
-      const { reachM, maxFloors } = DISTRICTS[district];
-      const isNear = this.roads.nearest(middle, reachM, (edge) => edge === found.edge) !== null;
-      if (isNear && height <= (maxFloors + 0.5) * FLOOR_M) return district;
-    }
-    return undefined;
   }
 
   private sidesOf(building: Building, ring: readonly Point[]): WallSide[] {

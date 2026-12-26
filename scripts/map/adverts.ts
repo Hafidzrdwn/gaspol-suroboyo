@@ -1,6 +1,6 @@
 import { type ArtGroup, artOf, aspectOf, BANNERS, BILLBOARDS } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
-import { districtOf } from './districts';
+import { type District, districtOf } from './districts';
 import { hash01 } from './geometry';
 import { edgeLength } from './junctions';
 import { BIG_ROADS, kerbSpot, leftSides } from './kerbside';
@@ -14,6 +14,9 @@ const BILLBOARD = { everyM: 150, width: 4, height: 6, low: 5.2, roadGap: 1.1, wa
 const FLAG = { everyM: 5.5, runM: 90, chance: 0.4, roadGap: 0.45 } as const;
 /** Umbul-umbul merah putih paling sering terlihat, sisanya berwarna lain. */
 const RED_FLAG_SHARE = 0.75;
+/** Kain merah putih panjang bermotif gelombang di Pemuda, Yos Sudarso, dan Mustajab. */
+const LONG_FLAG = { form: 2, everyM: 19 } as const;
+const HAS_LONG_FLAGS: ReadonlySet<District | undefined> = new Set(['civic', 'garden']);
 const STREET_BANNER = {
   chance: 0.3,
   fromEndM: 9,
@@ -41,10 +44,13 @@ export class AdvertPlacer {
   }
 
   line(edge: RoadEdge): void {
-    if (districtOf(edge.name) === 'heritage') return;
+    const district = districtOf(edge.name);
+    if (district === 'heritage') return;
+    if (HAS_LONG_FLAGS.has(district)) this.addLongFlags(edge);
+    if (district === 'garden') return;
     if (BIG_ROADS.has(edge.cls)) {
       this.addBillboards(edge);
-      this.addFlags(edge);
+      if (!HAS_LONG_FLAGS.has(district)) this.addFlags(edge);
     }
     if (edge.width <= STREET_BANNER.maxWidthM && edge.cls !== 'service') this.hangAcross(edge);
     else this.addLowBanners(edge);
@@ -84,6 +90,15 @@ export class AdvertPlacer {
         if (hash01(edge.wayId + Math.floor(along / FLAG.runM), 42) > FLAG.chance) continue;
         const { p, heading } = kerbSpot(edge, along, side, FLAG.roadGap);
         if (this.placer.canStand(p, FLAG.roadGap - 0.15)) this.placer.stand('flag', form, p, heading);
+      }
+  }
+
+  private addLongFlags(edge: RoadEdge): void {
+    for (const side of [1, -1] as const)
+      for (let along = 6; along < edgeLength(edge) - 6; along += LONG_FLAG.everyM) {
+        const { p, heading } = kerbSpot(edge, along, side, FLAG.roadGap);
+        if (this.placer.canStand(p, FLAG.roadGap - 0.15))
+          this.placer.stand('flag', LONG_FLAG.form, p, heading);
       }
   }
 

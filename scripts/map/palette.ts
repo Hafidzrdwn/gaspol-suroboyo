@@ -7,15 +7,23 @@ export const TINT = {
   grass: 3,
   water: 4,
   /** Genteng dan seng. */
-  tiles: [12, 13, 14],
+  tiles: [12, 13, 14, 38],
+  /** Genteng oranye rumah kantor di sekitar Balai Kota. */
+  orangeTiles: [38, 38, 12],
   sheets: [10, 15, 17],
   park: 19,
   concrete: 20,
   paving: 21,
+  paleStone: 22,
   patternedTiles: 22,
   redAsphalt: 23,
   stripedKerb: 24,
   kerb: 25,
+  terracottaTiles: 32,
+  pianoTiles: 33,
+  bikeLane: 37,
+  brick: 38,
+  cream: 39,
 } as const;
 
 /** Tinggi bidang datar terhadap aspal, dalam meter. Selisihnya mencegah kedipan. */
