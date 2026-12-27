@@ -1,5 +1,6 @@
+import type { Turns } from '../../src/sim/traffic/laneRules';
 import type { SignalPole } from '../../src/world/mapFormat';
-import { type Approach, type Crossing, type Exit, headingBefore, pointBefore, type Turns } from './crossings';
+import { type Approach, type Crossing, type Exit, headingBefore, pointBefore } from './crossings';
 import { ZEBRA_GAP_M, ZEBRA_M } from './crossMarks';
 import type { FreeSpot } from './freeSpot';
 import { edgeLength, type RoadIndex } from './junctions';

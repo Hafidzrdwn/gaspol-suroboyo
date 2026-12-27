@@ -8,13 +8,14 @@ export function applySettings({ graphics, stage, session, input, feedback, scene
   graphics.onDetected = (detected) => changeSettings({ detected });
   return effect(() => {
     const { quality, fps, detected, cameraShake, vibration, camera } = settings.value;
-    const { shifting, touchLayout, wearAndFuel, heat } = settings.value;
+    const { shifting, touchLayout, wearAndFuel, heat, traffic } = settings.value;
     if (graphics.mode !== quality || graphics.fpsMode !== fps) graphics.choose(quality, fps, detected);
     stage.feel.shake = Number(cameraShake);
     feedback.haptics.isOn = vibration;
     stage.useModes(camera, session.visual);
     session.manualShift = shifting[session.spec.cls][lastDevice.value] === 'manual';
     session.useConsequences(wearAndFuel);
+    session.world.traffic?.choose(traffic);
     input.touch.layout = touchLayout;
     scene.effects.heat = heat !== 'off';
   });

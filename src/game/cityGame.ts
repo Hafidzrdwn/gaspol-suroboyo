@@ -77,6 +77,8 @@ function keepUpdated(
   warnAtBorder: ReturnType<typeof watchBorder>,
   { guide, hints, help }: Pick<CityGame, 'guide' | 'hints' | 'help'>,
 ): void {
+  const { traffic } = drive.session.world;
+  if (traffic) traffic.camera = drive.view.camera;
   drive.onTick = (dt) => {
     const { visual } = drive.session;
     sign.update(visual, dt);

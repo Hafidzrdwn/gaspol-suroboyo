@@ -2,7 +2,7 @@ import type { Quality } from '../render/quality';
 import type { View } from '../render/renderer';
 import type { Daylight } from '../render/sky/daylight';
 import type { VehicleStage } from '../render/vehicleStage';
-import type { DriveWorld } from './driveSession';
+import type { DriveWorld } from './driveWorld';
 
 interface Parts {
   view: View;
@@ -38,6 +38,7 @@ export class QualitySwitch {
     this.dress(next);
     view.setBloom(isHdr);
     world.setReach?.(next.chunkRadius);
+    if (world.traffic) world.traffic.limit = next.bots;
   }
 
   cancel(): void {

@@ -1,6 +1,7 @@
 import { ChunkReader } from '../render/city/chunkReader';
 import { CityScene } from '../render/city/cityScene';
 import type { ReadyChunk } from '../render/city/readyChunk';
+import { BotBoxes } from '../render/traffic/botBoxes';
 import { raiseTrees } from '../render/trees/raiseTrees';
 import { isVoid, WATER_LEVEL_M } from '../sim/basin';
 import { clearShare } from '../sim/raycast';
@@ -14,10 +15,12 @@ import type { Zone } from '../world/roadIndex';
 import { type Pose, poseOnRoad, poseOnShore } from '../world/roadPose';
 import { KERB_HEIGHT_M, YARD_HEIGHT_M } from '../world/roadTraits';
 import { openRoads, RoadNetwork } from '../world/routeFinder';
-import type { DriveWorld } from './driveSession';
+import { CityTraffic } from './cityTraffic';
+import type { DriveWorld } from './driveWorld';
 import { worldClock } from './worldClock';
 
 const FIRST_VIEW_RADIUS = 1;
+const MAX_SEED = 2 ** 31;
 /** Sebagian besar unduhan awal adalah graf dan dinding. */
 const MAP_SHARE = 0.7;
 /** Benda yang jatuh ke Kalimas hilang di bawah permukaannya. */
@@ -44,18 +47,20 @@ function startOf({ manifests }: CityMap): Pose {
 
 function driveWorld(
   { map, sites, scene, streamer }: Pick<City, 'map' | 'sites' | 'scene' | 'streamer'>,
-  { solids, rough }: { solids: SolidGrid; rough: RoughRoad },
+  { solids, rough, traffic }: { solids: SolidGrid; rough: RoughRoad; traffic: CityTraffic },
   start: Pose,
 ): DriveWorld {
   const heightAt = (x: number, y: number) =>
     sites.some((site) => isInSite(site, x, y)) ? 0 : ZONE_HEIGHT_M[map.roads.zoneAt(x, y)];
   solids.groundAt = (x, y) => (isVoid(map.river, x, y, 0) ? SUNKEN_M : heightAt(x, y));
   solids.clearShare = (ax, ay, bx, by) => clearShare(map.walls, ax, ay, bx, by);
+  const boxes = new BotBoxes(scene.scene);
   return {
     grid: map.walls,
     solids,
     rough,
     river: map.river,
+    traffic,
     start,
     surfaceAt(x, y) {
       const surface = map.roads.surfaceAt(x, y);
@@ -71,6 +76,7 @@ function driveWorld(
     visit(x, y, seconds) {
       streamer.update(x, y);
       scene.setClock(seconds);
+      boxes.show(traffic.bots, traffic.blendAt(seconds));
     },
     setReach(chunkRadius) {
       streamer.radius = chunkRadius;
@@ -111,12 +117,12 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   const sites = placeSites(map, network);
   const streamer = new ChunkStreamer(map.chunks, scene, new ChunkReader(sites), FIRST_VIEW_RADIUS);
   const hit = last && map.roads.nearest(last.x, last.y);
-  const world = driveWorld(
-    { map, sites, scene, streamer },
-    { solids, rough },
-    hit ? poseOnRoad(hit, last.yaw, map.walls) : start,
-  );
-  await streamer.fill(world.start.x, world.start.y, FIRST_VIEW_RADIUS);
+  const from = hit ? poseOnRoad(hit, last.yaw, map.walls) : start;
+  const firstView = streamer.fill(from.x, from.y, FIRST_VIEW_RADIUS);
+  // Jalur lalu lintas disusun selagi pemandangan pertama diunduh.
+  const traffic = new CityTraffic(open, map, Math.floor(Math.random() * MAX_SEED));
+  const world = driveWorld({ map, sites, scene, streamer }, { solids, rough, traffic }, from);
+  await firstView;
   scene.growTrees(await nursery);
   onProgress(1);
   return { map, world, scene, streamer, network, sites, start };

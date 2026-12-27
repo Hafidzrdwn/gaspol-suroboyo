@@ -1,7 +1,8 @@
+import { turnTo } from '../../src/sim/traffic/laneRules';
 import { POST_SIGNS, type PostSign } from '../../src/world/mapFormat';
 import { aspectOf, boardArt } from '../../src/world/signArt';
 import type { ChunkMeshes } from './chunkMeshes';
-import { headingBefore, turnTo } from './crossings';
+import { headingBefore } from './crossings';
 import { Spacing } from './freeSpot';
 import { hash01 } from './geometry';
 import { edgeLength } from './junctions';

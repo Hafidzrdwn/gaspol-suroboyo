@@ -1,9 +1,9 @@
+import { lanesInto, type Turns, turnsOfLane } from '../../src/sim/traffic/laneRules';
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { ChunkMeshes } from './chunkMeshes';
-import type { Turns } from './crossings';
 import { distance } from './geometry';
 import { edgeLength, type RoadIndex } from './junctions';
-import { lanesInto, laneWidth } from './lanes';
+import { laneWidth } from './lanes';
 import { type Interval, paintBox, paintShape } from './marks';
 import { centerOf, type OsmData } from './osm';
 import type { Point } from './project';
@@ -91,15 +91,6 @@ function paintArrow(out: ChunkMeshes, frame: Frame, center: number, turns: Turns
       [2.78, 1.3 * side],
     ]);
   }
-}
-
-/** Lajur tepi boleh berbelok, lajur tengah lurus. Tanpa arah lurus, lajur dibagi dua. */
-function turnsOfLane(lane: number, lanes: number, all: Turns): Turns {
-  if (lanes === 1) return all;
-  const [isLeft, isRight] = [lane === 0, lane === lanes - 1];
-  if (all.straight) return { left: all.left && isLeft, straight: true, right: all.right && isRight };
-  if (!all.left || !all.right) return all;
-  return { left: lane < lanes / 2, straight: false, right: lane >= lanes / 2 };
 }
 
 function paintApproach(out: ChunkMeshes, approach: PlacedApproach, reserved: Reserved): void {

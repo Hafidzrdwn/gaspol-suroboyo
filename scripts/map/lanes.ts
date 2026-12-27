@@ -44,12 +44,4 @@ export function usualLanes(cls: RoadClass, tags: Tags, width: number): number {
   return Math.max(1, Math.min(usual, Math.floor(width / MIN_LANE_M)));
 }
 
-/** Lajur untuk arah `from` ke `to`, selalu di sisi kiri. Lajur ganjil diberikan ke arah ini. */
-export const forwardLanes = ({ oneway, lanes }: Pick<RoadEdge, 'oneway' | 'lanes'>) =>
-  oneway ? lanes : Math.ceil(lanes / 2);
-
 export const laneWidth = ({ width, lanes }: Pick<RoadEdge, 'width' | 'lanes'>) => width / lanes;
-
-/** Jumlah lajur yang datang lewat ujung akhir (`atEnd`) atau ujung awal jalan. */
-export const lanesInto = (edge: RoadEdge, atEnd: boolean) =>
-  atEnd ? forwardLanes(edge) : edge.lanes - forwardLanes(edge);

@@ -39,6 +39,8 @@ export interface Quality {
   dust: number;
   /** Pecahan benda dan bodi yang tergambar bersamaan. */
   debris: number;
+  /** Kendaraan lain saat lalu lintas ramai. */
+  bots: number;
 }
 
 export const QUALITY: Record<QualityTier, Quality> = {
@@ -63,6 +65,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     particles: 20,
     dust: 0,
     debris: 28,
+    bots: 10,
   },
   medium: {
     chunkRadius: 2,
@@ -85,6 +88,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     particles: 40,
     dust: 0.45,
     debris: 44,
+    bots: 18,
   },
   high: {
     chunkRadius: 3,
@@ -107,6 +111,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     particles: 60,
     dust: 0.8,
     debris: 64,
+    bots: 32,
   },
   ultra: {
     chunkRadius: 4,
@@ -129,6 +134,7 @@ export const QUALITY: Record<QualityTier, Quality> = {
     particles: 80,
     dust: 1,
     debris: 80,
+    bots: 48,
   },
 };
 

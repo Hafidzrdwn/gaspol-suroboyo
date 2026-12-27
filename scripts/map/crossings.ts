@@ -1,3 +1,4 @@
+import { type Turns, turnTo } from '../../src/sim/traffic/laneRules';
 import type { RoadClass } from '../../src/world/mapFormat';
 import { axisGap, distance, lerpPoint } from './geometry';
 import { edgeLength } from './junctions';
@@ -12,8 +13,6 @@ const MAPPED_SIGNAL_REACH_M = 30;
 const MIN_BIG_ROADS = 3;
 const SAME_AXIS_RAD = (35 * Math.PI) / 180;
 const HEADING_OVER_M = 8;
-const STRAIGHT_RAD = (40 * Math.PI) / 180;
-const U_TURN_RAD = (150 * Math.PI) / 180;
 
 /** Satu jalan yang masuk ke persimpangan. `heading` adalah arah laju saat masuk. */
 export interface Approach {
@@ -22,12 +21,6 @@ export interface Approach {
   heading: number;
   phase: number;
   turns: Turns;
-}
-
-export interface Turns {
-  left: boolean;
-  straight: boolean;
-  right: boolean;
 }
 
 export interface Crossing {
@@ -94,14 +87,6 @@ function assignPhases(approaches: Array<Omit<Approach, 'phase'>>): Pick<Crossing
     return { ...approach, phase };
   });
   return { approaches: phased, phases: axes.length };
-}
-
-/** Belokan untuk pindah dari `heading` ke `exit`. Putar balik menghasilkan `null`. */
-export function turnTo(heading: number, exit: number): keyof Turns | null {
-  const turn = Math.atan2(Math.sin(exit - heading), Math.cos(exit - heading));
-  if (Math.abs(turn) <= STRAIGHT_RAD) return 'straight';
-  if (Math.abs(turn) >= U_TURN_RAD) return null;
-  return turn > 0 ? 'left' : 'right';
 }
 
 /** Arah yang tersedia, dilihat dari kendaraan yang datang. */

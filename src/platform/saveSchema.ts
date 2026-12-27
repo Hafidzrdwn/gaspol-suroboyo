@@ -10,6 +10,8 @@ import { prefersStillness } from './stillness';
 export type Shifting = 'auto' | 'manual';
 /** `look` hanya tampilannya, `feel` juga mesin dan pengendaranya. */
 export type HeatMode = 'off' | 'look' | 'feel';
+/** `quiet` empat dari sepuluh kendaraan saat ramai. */
+export type TrafficAmount = 'off' | 'quiet' | 'busy';
 export type PlaceNames = 'off' | 'important' | 'all';
 
 export interface Settings {
@@ -25,6 +27,7 @@ export interface Settings {
   heat: HeatMode;
   /** Nama tempat saat berkendara, di dunia dan di peta kecil. */
   placeNames: PlaceNames;
+  traffic: TrafficAmount;
   quality: QualityMode;
   fps: FpsMode;
   /** Hasil terakhir pencarian otomatis, supaya pembukaan berikutnya langsung tepat. */
@@ -98,6 +101,7 @@ function readSettings(value: unknown): Settings {
     touchMirrored: booleanOr(fields.touchMirrored, false),
     time: oneOf(fields.time, ['auto', 'subuh', 'siang', 'sore', 'malam'], 'auto'),
     heat: oneOf(fields.heat, ['off', 'look', 'feel'], 'feel'),
+    traffic: oneOf(fields.traffic, ['off', 'quiet', 'busy'], 'busy'),
     placeNames: oneOf(fields.placeNames, ['off', 'important', 'all'], 'important'),
     quality: oneOf(fields.quality, ['auto', ...TIERS], 'auto'),
     fps: oneOf(fields.fps, ['auto', '30', '60'], 'auto'),

@@ -11,7 +11,8 @@ import type { VehicleSpec } from '../sim/types';
 import type { Pose } from '../world/roadPose';
 import { CityTour } from './cityTour';
 import { DriveFeedback } from './driveFeedback';
-import { DriveSession, type DriveWorld } from './driveSession';
+import { DriveSession } from './driveSession';
+import type { DriveWorld } from './driveWorld';
 import { firstFrame, refreshFrame } from './firstFrame';
 import { Graphics } from './graphics';
 import { type LoopHooks, startLoop } from './loop';
@@ -151,7 +152,7 @@ export class Drive implements LoopHooks {
     const isRunning = this.phase === 'drive';
     if (this.steps > 0) this.stepMs = (performance.now() - this.stepsStartedMs) / this.steps;
     const { x, y } = session.interpolate(isRunning ? alpha : 1);
-    session.world.visit?.(x, y, session.seconds);
+    session.world.visit?.(x, y, session.shownSeconds);
     refreshFrame(frame, session);
     const { isUnderwater } = this.scene;
     publishTelemetry(session, frame.reading, { mode: stage.mode, isUnderwater }, frameSeconds);
@@ -179,7 +180,8 @@ export class Drive implements LoopHooks {
   private renderTitle(frameSeconds: number): void {
     const { tour, session, stage } = this;
     tour.update(frameSeconds);
-    session.world.visit?.(tour.camera.x, tour.camera.y, session.seconds);
+    session.idle(frameSeconds);
+    session.world.visit?.(tour.camera.x, tour.camera.y, session.shownSeconds);
     stage.renderTour(tour.camera, session.visual, frameSeconds);
   }
 

@@ -7,6 +7,7 @@ import {
   chunkFile,
   type GraphHeader,
   type MapManifest,
+  type SignalApproach,
   type SignalPole,
 } from './mapFormat';
 import { openPlaces, type Place, type RoofGrid } from './places';
@@ -37,12 +38,19 @@ export interface CityMap {
   places: Place[];
   roofs: RoofGrid[];
   signals: SignalLight[];
+  crossings: SignalCrossing[];
 }
 
 /** Satu tiang lampu merah beserta gilirannya. */
 export interface SignalLight extends SignalPole {
   phase: number;
   phases: number;
+}
+
+/** Satu persimpangan berlampu beserta jalan-jalan yang datang ke sana. */
+export interface SignalCrossing {
+  phases: number;
+  approaches: Array<Omit<SignalApproach, 'edge' | 'pole'> & { road: Road }>;
 }
 
 export async function fetchBytes(url: string): Promise<ArrayBuffer> {
@@ -73,7 +81,7 @@ function segmentsOf(file: Gspl<ColliderHeader>, loaded: ReadonlySet<string>): Se
   return [walls, ...closed.map((seam) => seam.walls)].flatMap((ref) => wallsIn(file, ref));
 }
 
-const roadsOf = (file: Gspl<GraphHeader>): Road[] =>
+export const roadsOf = (file: Gspl<GraphHeader>): Road[] =>
   file.header.edges.map(({ name, cls, width, lanes, oneway, bridge, from, to, points }) => ({
     name,
     cls,
@@ -93,6 +101,18 @@ const lightsOf = ({ header }: Gspl<GraphHeader>): SignalLight[] =>
   header.signals.flatMap(({ phases, approaches }) =>
     approaches.flatMap(({ phase, pole }) => (pole ? [{ ...pole, phase, phases }] : [])),
   );
+
+/** `roads` harus dari berkas yang sama, karena arah datang menyebut nomor jalannya. */
+export const crossingsOf = ({ header }: Gspl<GraphHeader>, roads: readonly Road[]): SignalCrossing[] =>
+  header.signals.map(({ phases, approaches }) => ({
+    phases,
+    approaches: approaches.map(({ edge, atEnd, phase, stopAlongM }) => ({
+      road: roads[edge]!,
+      atEnd,
+      phase,
+      stopAlongM,
+    })),
+  }));
 
 /** Memuat semua yang dibutuhkan sebelum pemain boleh bergerak. */
 export async function loadCityMap(onProgress: (share: number) => void): Promise<CityMap> {
@@ -122,7 +142,8 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
   );
   const loaded = new Set(areaIds);
   const colliders = areas.map((area) => area.colliders);
-  const allRoads = areas.flatMap(({ graph }) => roadsOf(graph));
+  const roadsByArea = areas.map(({ graph }) => roadsOf(graph));
+  const allRoads = roadsByArea.flat();
   const water = ringsIn('river', colliders);
   return {
     allRoads,
@@ -130,6 +151,7 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     chunks: areas.flatMap(({ chunks }) => chunks),
     roads: new RoadIndex(allRoads),
     signals: areas.flatMap(({ graph }) => lightsOf(graph)),
+    crossings: areas.flatMap(({ graph }, i) => crossingsOf(graph, roadsByArea[i]!)),
     walls: new SegmentGrid(colliders.flatMap((file) => segmentsOf(file, loaded))),
     river: readRiver(water, ringsIn('decks', colliders)),
     water,

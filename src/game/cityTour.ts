@@ -1,7 +1,7 @@
 import { lag } from '../sim/math';
 import { clearShare } from '../sim/raycast';
 import type { Pose } from '../world/roadPose';
-import type { DriveWorld } from './driveSession';
+import type { DriveWorld } from './driveWorld';
 
 const SPEED_MS = 3;
 const LOOK_AHEAD_M = 14;

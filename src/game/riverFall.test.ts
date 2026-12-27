@@ -9,7 +9,8 @@ import type { ControlInput, VehicleSpec } from '../sim/types';
 import { readRiver } from '../world/river';
 import { type Road, RoadIndex } from '../world/roadIndex';
 import { poseOnShore } from '../world/roadPose';
-import { DriveSession, type DriveWorld } from './driveSession';
+import { DriveSession } from './driveSession';
+import type { DriveWorld } from './driveWorld';
 import { STEP_S } from './loop';
 
 const COAST: ControlInput = { steer: 0, throttle: 0, brake: 0, handbrake: false, clutch: 0, shift: 0 };

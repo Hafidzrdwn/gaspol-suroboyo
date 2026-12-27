@@ -7,7 +7,7 @@ const REFRESH_MS = 250;
 /** Angka yang berjalan, plus chunk dan nama jalan kalau sedang di kota. */
 export function addStats(gui: GUI, drive: Drive, city: City | null): () => void {
   const stats = { fps: 0, 'ms/frame': 0, 'ms terlama': 0, 'draw call': 0, segitiga: 0, 'sim ms/langkah': 0 };
-  const place = { chunk: 0, jalan: '', x: 0, y: 0, 'tumbukan m/s': 0 };
+  const place = { chunk: 0, bot: 0, jalan: '', x: 0, y: 0, 'tumbukan m/s': 0 };
   const folder = gui.addFolder('Statistik');
   for (const part of [stats, place] as Array<Record<string, unknown>>)
     for (const key of Object.keys(part)) folder.add(part, key).listen().disable();
@@ -32,6 +32,7 @@ export function addStats(gui: GUI, drive: Drive, city: City | null): () => void 
     place.x = Number(x.toFixed(1));
     place.y = Number(y.toFixed(1));
     place.chunk = city?.streamer.shownCount ?? 0;
+    place.bot = city?.world.traffic?.bots.length ?? 0;
     place.jalan = city?.map.roads.nearest(x, y)?.road.name ?? '';
   };
   const count = (now: number) => {

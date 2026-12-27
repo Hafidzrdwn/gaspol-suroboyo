@@ -1,4 +1,4 @@
-import type { DriveWorld } from '../../game/driveSession';
+import type { DriveWorld } from '../../game/driveWorld';
 import { type Segment, SegmentGrid } from '../../sim/collide';
 
 export interface Zone {

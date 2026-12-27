@@ -3,7 +3,8 @@ import type { StageFrame } from '../render/stageFrame';
 import { downShare } from '../sim/fall';
 import type { ControlInput } from '../sim/types';
 import type { DriveFeedback } from './driveFeedback';
-import type { DriveSession, DriveWorld } from './driveSession';
+import type { DriveSession } from './driveSession';
+import type { DriveWorld } from './driveWorld';
 import { emptyReading, readInstruments } from './telemetry';
 
 /** Isi gambar yang dipakai ulang tiap frame, sebelum pemain bergerak. */

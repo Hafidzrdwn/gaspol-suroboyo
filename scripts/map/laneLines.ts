@@ -1,8 +1,9 @@
+import { forwardLanes } from '../../src/sim/traffic/laneRules';
 import type { RoadClass } from '../../src/world/mapFormat';
 import type { ChunkMeshes } from './chunkMeshes';
 import type { Reserved } from './crossMarks';
 import { edgeLength, type RoadIndex } from './junctions';
-import { forwardLanes, laneWidth } from './lanes';
+import { laneWidth } from './lanes';
 import { type Interval, paintLine } from './marks';
 import { beside, frameAlong } from './roadLine';
 import { goesOnInto, rankOf } from './roadSurface';

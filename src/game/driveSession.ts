@@ -1,45 +1,18 @@
-import type { Basin } from '../sim/basin';
-import { createImpact, resolveWalls, type SegmentGrid } from '../sim/collide';
+import { createImpact, resolveWalls } from '../sim/collide';
 import { applyImpact, wearTires } from '../sim/damage';
 import { shouldFall, standUp, startFall, stepFall } from '../sim/fall';
 import { lag } from '../sim/math';
 import { createRide, stepRide } from '../sim/ride';
-import type { Bump, RoughRoad } from '../sim/roughRoad';
-import type { SolidGrid } from '../sim/solidProps';
+import type { Bump } from '../sim/roughRoad';
 import { createVehicle, stepVehicle } from '../sim/stepVehicle';
 import type { ControlInput, StepContext, Surface, VehicleSpec, VehicleState } from '../sim/types';
 import type { Pose } from '../world/roadPose';
+import type { DriveWorld } from './driveWorld';
 import { STEP_S } from './loop';
 import { RiverFall, soakEngine } from './riverFall';
 import { VISUAL_KEYS, type VisualState, visualOf } from './visualState';
 
 const ACCEL_SMOOTH_S = 0.06;
-
-export interface DriveWorld {
-  grid: SegmentGrid;
-  /** Pohon, tiang, dan benda jalan yang bisa ditabrak. */
-  solids?: SolidGrid;
-  /** Polisi tidur dan lubang di aspal. */
-  rough?: RoughRoad;
-  /** Kalimas. */
-  river?: Basin;
-  start: Pose;
-  surfaceAt(x: number, y: number): Surface;
-  /** Tinggi tanah untuk tampilan, misalnya trotoar. Tidak memengaruhi fisika. */
-  heightAt?(x: number, y: number): number;
-  /** Banyaknya debu di permukaan jalan, 0 sampai 1. */
-  dustAt?(x: number, y: number): number;
-  /** Tempat aman terdekat saat pemain menekan pulihkan. */
-  recover(from: Pose): Pose;
-  /** Tepi jalan di darat, tempat kendaraan yang tercebur diangkat. */
-  rescue?(from: Pose): Pose;
-  /** Dipanggil tiap frame dengan posisi pemain dan jam sim, untuk memperbarui dunia di sekitarnya. */
-  visit?(x: number, y: number, seconds: number): void;
-  /** Mengatur seberapa jauh dunia dimuat. */
-  setReach?(chunkRadius: number): void;
-  /** Benar selama bagian dunia di sekitar pemain masih diunduh atau disiapkan. */
-  isLoading?(): boolean;
-}
 
 export class DriveSession {
   readonly world: DriveWorld;
@@ -48,6 +21,8 @@ export class DriveSession {
   manualShift = false;
   /** Lama permainan berjalan menurut sim. */
   seconds = 0;
+  /** Jam sim untuk gambar, di antara dua langkah. */
+  shownSeconds = 0;
   /** Bertambah tiap kendaraan dipindah, jadi kamera tahu kapan harus ikut melompat. */
   moves = 0;
   private hasConsequences = true;
@@ -105,11 +80,19 @@ export class DriveSession {
     this.settle();
   }
 
+  /** Di layar judul lampu merah dan lalu lintas tetap berjalan, kendaraan pemain diam. */
+  idle(dt: number): void {
+    this.seconds += dt;
+    this.shownSeconds = this.seconds;
+    this.world.traffic?.advance(this.seconds, this.state, this.spec);
+  }
+
   step(input: ControlInput): void {
     const { state, world, river } = this;
     Object.assign(this.previous, this.current);
     this.seconds += STEP_S;
     world.solids?.advance(STEP_S, state.x, state.y);
+    world.traffic?.advance(this.seconds, state, this.spec);
     if (river.isHolding) this.waitForRescue();
     else if (this.isDown) this.waitToStand();
     else this.move(input);
@@ -192,6 +175,7 @@ export class DriveSession {
   }
 
   interpolate(alpha: number): VisualState {
+    this.shownSeconds = this.seconds + (alpha - 1) * STEP_S;
     for (const key of VISUAL_KEYS) {
       this.visual[key] = this.previous[key] + (this.current[key] - this.previous[key]) * alpha;
     }

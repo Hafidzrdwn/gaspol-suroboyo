@@ -3,7 +3,7 @@ import { changeSettings, eraseAll, settings } from '../../game/saveGame';
 import type { FpsMode, QualityMode } from '../../game/tierPicker';
 import type { TimeChoice } from '../../game/worldClock';
 import { lastDevice } from '../../input/driverInput';
-import type { HeatMode, PlaceNames, Shifting } from '../../platform/saveSchema';
+import type { HeatMode, PlaceNames, Shifting, TrafficAmount } from '../../platform/saveSchema';
 import buttons from '../components/Button.module.css';
 import { Choice, Toggle } from '../components/Choice';
 import { Panel } from '../components/Panel';
@@ -20,6 +20,7 @@ const TIMES: Record<TimeChoice, string> = {
   malam: 'Malam',
 };
 const HEATS: Record<HeatMode, string> = { off: 'Mati', look: 'Tampilan saja', feel: 'Terasa' };
+const TRAFFIC: Record<TrafficAmount, string> = { off: 'Mati', quiet: 'Sepi', busy: 'Ramai' };
 const PLACE_NAMES: Record<PlaceNames, string> = { off: 'Mati', important: 'Yang penting', all: 'Semua' };
 const QUALITIES: Record<QualityMode, string> = {
   auto: 'Otomatis',
@@ -31,13 +32,19 @@ const QUALITIES: Record<QualityMode, string> = {
 const FPS: Record<FpsMode, string> = { auto: 'Otomatis', 30: '30', 60: '60' };
 
 function DrivingSettings() {
-  const { shifting, cameraShake, vibration, wearAndFuel } = settings.value;
+  const { shifting, cameraShake, vibration, wearAndFuel, traffic } = settings.value;
   const device = lastDevice.value;
   const chooseShifting = (choice: Shifting) =>
     changeSettings({ shifting: { ...shifting, car: { ...shifting.car, [device]: choice } } });
   return (
     <section class={styles.group}>
       <h3>Berkendara</h3>
+      <Choice
+        label="Lalu lintas"
+        value={traffic}
+        options={TRAFFIC}
+        onChange={(next) => changeSettings({ traffic: next })}
+      />
       <Choice label="Gigi mobil" value={shifting.car[device]} options={SHIFTING} onChange={chooseShifting} />
       <Toggle
         label="Bensin dan kerusakan"
