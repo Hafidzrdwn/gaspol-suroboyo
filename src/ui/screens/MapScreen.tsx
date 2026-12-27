@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'preact/hooks';
-import type { CityGame, Spot } from '../../game/cityGame';
-import { destination } from '../../game/guide';
-import buttons from '../components/Button.module.css';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import type { CityGame } from '../../game/cityGame';
+import { doorOf, type Goal } from '../../world/placeSearch';
 import { Panel } from '../components/Panel';
-import { formatDistance } from '../formatDistance';
 import type { CityDrawing } from '../map/cityDrawing';
 import { MapCanvas } from '../map/MapCanvas';
+import { type GoalGroup, GoalList, KindChips, SearchField } from '../map/PlaceFinder';
 import styles from './MapScreen.module.css';
+import { RouteActions } from './RouteActions';
 
 interface MapScreenProps {
   game: CityGame;
@@ -14,40 +14,20 @@ interface MapScreenProps {
   onClose(): void;
 }
 
-const GROUPS: ReadonlyArray<readonly [Spot['kind'], string]> = [
-  ['landmark', 'Landmark'],
-  ['fuel', 'SPBU'],
-  ['repair', 'Bengkel'],
-];
-
-function SpotList({ spots, selected, onSelect }: SpotListProps) {
-  return (
-    <nav class={styles.list} aria-label="Daftar tujuan">
-      {GROUPS.map(([kind, title]) => (
-        <section key={kind}>
-          <h3>{title}</h3>
-          <ul>
-            {spots
-              .filter((spot) => spot.kind === kind)
-              .map((spot) => (
-                <li key={spot.id}>
-                  <button type="button" aria-pressed={spot === selected} onClick={() => onSelect(spot)}>
-                    {spot.name}
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
-  );
-}
-
-interface SpotListProps {
-  spots: readonly Spot[];
-  selected: Spot | null;
-  onSelect(spot: Spot): void;
-}
+const isKind =
+  (...kinds: Goal['kind'][]) =>
+  ({ kind }: Goal) =>
+    kinds.includes(kind);
+const KINDS: Record<string, (goal: Goal) => boolean> = {
+  SPBU: isKind('fuel'),
+  Bengkel: isKind('repair'),
+  Kafe: isKind('cafe'),
+  Mal: isKind('mall'),
+  Hotel: isKind('hotel'),
+  Landmark: (goal) => goal.isLandmark || goal.kind === 'monument',
+};
+/** Yang tampil sebelum mencari apa pun. */
+const FIRST_KINDS = ['Landmark', 'SPBU', 'Bengkel'];
 
 const MapCredit = () => (
   <a class={styles.credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
@@ -55,65 +35,66 @@ const MapCredit = () => (
   </a>
 );
 
-/** Peta seluruh kota: pilih tujuan, lihat rutenya, lalu ikuti atau langsung pindah. */
+function useFinder({ search, drive }: CityGame) {
+  const from = drive.session.visual;
+  const [text, setText] = useState('');
+  const [kind, setKind] = useState('');
+  /** Di layar kecil, daftar menutupi peta selama mencari. */
+  const [isBrowsing, setIsBrowsing] = useState(false);
+  const groups = useMemo((): GoalGroup[] => {
+    if (text.trim()) return [{ title: '', goals: search.find(text, from) }];
+    const titles = kind ? [kind] : FIRST_KINDS;
+    return titles.map((title) => ({ title, goals: search.pick(KINDS[title]!, from) }));
+  }, [text, kind]);
+  const browse = (nextText: string, nextKind: string) => {
+    setText(nextText);
+    setKind(nextKind);
+    setIsBrowsing(Boolean(nextText || nextKind));
+  };
+  return { from, text, kind, groups, isBrowsing, setIsBrowsing, browse };
+}
+
+/** Peta seluruh kota: cari tujuan, lihat rutenya, lalu ikuti atau langsung pindah. */
 export function MapScreen({ game, drawing, onClose }: MapScreenProps) {
-  const { guide, spots, drive } = game;
-  const [selected, setSelected] = useState<Spot | null>(null);
-  const [message, setMessage] = useState('');
-  const [isMoving, setIsMoving] = useState(false);
-  const plan = useMemo(() => selected && guide.plan(drive.session.visual, selected), [selected]);
-  const select = (spot: Spot) => {
-    setSelected(spot);
-    setMessage('');
+  const { from, text, kind, groups, isBrowsing, setIsBrowsing, browse } = useFinder(game);
+  const [selected, setSelected] = useState<Goal | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const plan = useMemo(() => selected && game.guide.plan(from, doorOf(selected)), [selected]);
+  const focusOn = (target: string) => body.current?.querySelector<HTMLElement>(target)?.focus();
+  const select = (goal: Goal) => {
+    setSelected(goal);
+    setIsBrowsing(false);
   };
-  const follow = () => {
-    if (!selected) return;
-    guide.follow(drive.session.visual, selected);
-    onClose();
+  const submit = () => {
+    const first = groups[0]?.goals[0];
+    if (!text.trim() || !first) return;
+    select(first);
+    // Tombolnya baru bisa dipilih setelah rutenya ada.
+    requestAnimationFrame(() => focusOn('[data-follow]'));
   };
-  const travel = async () => {
-    if (!selected) return;
-    setIsMoving(true);
-    const hasMoved = await game.travel(selected);
-    setIsMoving(false);
-    if (!hasMoved) {
-      setMessage('Peta di sana gagal dimuat. Periksa koneksi internet.');
-      return;
-    }
-    if (destination.value?.name === selected.name) guide.clear();
-    onClose();
-  };
-  const stop = () => {
-    guide.clear();
-    setSelected(null);
-  };
-  const summary = plan ? `${selected?.name}, ${formatDistance(plan.lengthM)}` : 'Pilih tujuan di daftar';
+  const field = (
+    <SearchField
+      text={text}
+      onText={(next) => browse(next, '')}
+      onFocus={() => setIsBrowsing(Boolean(text || kind))}
+      onSubmit={submit}
+      onLeave={() => focusOn('nav button')}
+    />
+  );
   return (
-    <Panel title="Peta" shape="full" closeLabel="Tutup" closeKey="KeyM" onClose={onClose}>
-      <div class={styles.body}>
-        <div class={styles.side}>
-          <SpotList spots={spots} selected={selected} onSelect={select} />
-          <div class={styles.actions}>
-            <p role="status">{message || summary}</p>
-            <button type="button" class={buttons.primary} disabled={!plan || isMoving} onClick={follow}>
-              Tunjukkan arah
-            </button>
-            <button type="button" class={buttons.plain} disabled={!selected || isMoving} onClick={travel}>
-              {isMoving ? 'Memuat' : 'Pindah ke sini'}
-            </button>
-            {destination.value && (
-              <button type="button" class={buttons.plain} onClick={stop}>
-                Hapus rute
-              </button>
-            )}
-          </div>
-        </div>
+    <Panel title="Peta" heading={field} shape="full" closeLabel="Tutup" closeKey="KeyM" onClose={onClose}>
+      <div ref={body} class={styles.body} data-browsing={isBrowsing} data-typing={text !== ''}>
+        <KindChips labels={Object.keys(KINDS)} chosen={kind} onChoose={(next) => browse('', next)} />
+        <GoalList key={text + kind} groups={groups} from={from} selected={selected} onSelect={select} />
+        <RouteActions
+          {...{ game, selected, onClose }}
+          lengthM={plan?.lengthM ?? null}
+          onClear={() => setSelected(null)}
+        />
         <div class={styles.map}>
           <MapCanvas
-            game={game}
-            drawing={drawing}
-            selected={selected}
-            route={plan?.points ?? guide.ahead}
+            {...{ game, drawing, selected }}
+            route={selected ? (plan?.points ?? null) : game.guide.ahead}
             onSelect={select}
           />
           <MapCredit />

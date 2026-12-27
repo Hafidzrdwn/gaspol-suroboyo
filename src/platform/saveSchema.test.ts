@@ -12,6 +12,7 @@ test('save utuh terbaca kembali sama persis', () => {
       camera: { car: 'rider' },
       time: 'malam',
       heat: 'look',
+      placeNames: 'all',
       touchScale: 1.2,
       detected: { tier: 'ultra', fps: 30 },
     },
@@ -20,6 +21,7 @@ test('save utuh terbaca kembali sama persis', () => {
     camera: { bike: 'chase', car: 'rider' },
     time: 'malam',
     heat: 'look',
+    placeNames: 'all',
     touchScale: 1.2,
     detected: { tier: 'ultra', fps: 30 },
   });
@@ -35,6 +37,7 @@ test('field yang rusak memakai nilai bawaan tanpa menghapus yang lain', () => {
     settings: {
       quality: 'mewah',
       heat: 'mendidih',
+      placeNames: 'sebagian',
       detected: { tier: 'high', fps: 144 },
       touchScale: 99,
       touchMirrored: true,
@@ -51,6 +54,7 @@ test('field yang rusak memakai nilai bawaan tanpa menghapus yang lain', () => {
   expect(save.settings).toMatchObject({
     quality: 'auto',
     heat: 'feel',
+    placeNames: 'important',
     detected: null,
     touchScale: 1.3,
     touchMirrored: true,

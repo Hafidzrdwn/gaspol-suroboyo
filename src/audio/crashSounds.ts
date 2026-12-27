@@ -1,74 +1,46 @@
 import type { ImpactTier } from '../sim/damage';
-import { between, hiss, tone } from './shortSounds';
-import { type SoundBus, soundBus } from './soundBus';
+import type { VehicleClass } from '../sim/types';
+import { hiss, tone } from './shortSounds';
+import { soundBus } from './soundBus';
+import { playVoice, type Voice } from './soundPack';
 
 /** Benturan sekeras ini sudah memakai volume penuh. */
 const LOUDEST_MS = 20;
+/** Kaca retak sesaat setelah bodinya tertekuk. */
+const GLASS_AFTER_S = 0.04;
 
-function glass(bus: SoundBus, gain: number, pieces: number): void {
-  hiss(bus, 'highpass', 4500, 0.7, { gain: gain * 0.5, decayS: 0.22 });
-  for (let i = 0; i < pieces; i++) {
-    const hertz = between(2600, 7200);
-    tone(bus, 'sine', hertz, hertz * 0.97, {
-      gain: gain * between(0.08, 0.2),
-      decayS: between(0.05, 0.2),
-      delayS: between(0.02, 0.5),
-    });
-  }
-}
+const loudness = (speed: number, quiet: number, full: number) =>
+  quiet + (full - quiet) * Math.min(1, speed / LOUDEST_MS);
 
-/** Plat yang melengkung: beberapa nada sumbang yang cepat mati. */
-function metal(bus: SoundBus, gain: number): void {
-  const base = between(150, 210);
-  for (const ratio of [1, 1.51, 2.27, 3.13])
-    tone(bus, 'square', base * ratio, base * ratio * 0.8, { gain: (gain * 0.14) / ratio, decayS: 0.25 });
-  hiss(bus, 'bandpass', 1900, 1.1, { gain: gain * 0.7, decayS: 0.16 });
-}
-
-/** Tiga tingkat benturan kendaraan. */
-export function playImpact(tier: ImpactTier, speed: number): void {
-  const bus = soundBus();
-  if (!bus || tier === 'none') return;
-  const gain = 0.25 + 0.75 * Math.min(1, speed / LOUDEST_MS);
-  tone(bus, 'sine', 120, 42, { gain, decayS: tier === 'severe' ? 0.5 : 0.2 });
-  hiss(bus, 'lowpass', 700, 0.5, { gain: gain * 0.8, decayS: tier === 'severe' ? 0.4 : 0.14 });
-  metal(bus, tier === 'light' ? gain * 0.4 : gain);
-  if (tier === 'light') return;
-  glass(bus, gain, tier === 'severe' ? 16 : 7);
-  if (tier !== 'severe') return;
-  // Serpihan berjatuhan setelah benturan utamanya.
-  for (let i = 0; i < 7; i++)
-    hiss(bus, 'bandpass', between(900, 3200), 3, {
-      gain: between(0.06, 0.2),
-      decayS: between(0.03, 0.09),
-      delayS: between(0.25, 1.1),
-    });
-}
-
-export type Material = 'pottery' | 'wood' | 'plastic' | 'metal' | 'concrete';
-
-/** Benda jalan yang pecah, terguling, atau roboh. */
-export function playSmash(material: Material, speed: number): void {
+/** Hentakan rendah yang terasa di dada, untuk semua bahan. */
+function thud(gain: number, decayS: number): void {
   const bus = soundBus();
   if (!bus) return;
-  const gain = 0.15 + 0.45 * Math.min(1, speed / LOUDEST_MS);
-  if (material === 'metal') metal(bus, gain * 1.4);
-  if (material === 'plastic') {
-    tone(bus, 'triangle', 240, 110, { gain, decayS: 0.12 });
-    hiss(bus, 'bandpass', 900, 1.4, { gain, decayS: 0.08 });
+  tone(bus, 'sine', 120, 42, { gain, decayS });
+  hiss(bus, 'lowpass', 700, 0.5, { gain: gain * 0.6, decayS: decayS * 0.7 });
+}
+
+const TAP: Record<VehicleClass, Voice> = { car: { clip: 'carTap' }, bike: { clip: 'plastic', rate: 1.35 } };
+const CRASH: Record<VehicleClass, Voice> = { car: { clip: 'carCrash' }, bike: { clip: 'bikeCrash' } };
+
+/** Bodi kendaraan pemain. Hanya mobil yang punya kaca, dan retaknya mulai dari benturan `hard`. */
+export function playBodyHit(cls: VehicleClass, tier: ImpactTier, speed: number): void {
+  if (tier === 'none') return;
+  const gain = loudness(speed, 0.2, 0.9);
+  if (tier === 'light') {
+    thud(gain * 0.7, 0.16);
+    playVoice(TAP[cls], gain);
+    return;
   }
-  if (material === 'concrete') {
-    tone(bus, 'sine', 95, 45, { gain: gain * 1.4, decayS: 0.22 });
-    hiss(bus, 'lowpass', 1100, 0.6, { gain, decayS: 0.2 });
-  }
-  if (material !== 'pottery' && material !== 'wood') return;
-  const [low, high] = material === 'pottery' ? [1300, 3100] : [320, 900];
-  for (let i = 0; i < 6; i++)
-    hiss(bus, 'bandpass', between(low, high), 5, {
-      gain: gain * 2,
-      decayS: between(0.03, 0.1),
-      delayS: i === 0 ? 0 : between(0, 0.3),
-    });
+  thud(gain, tier === 'severe' ? 0.5 : 0.22);
+  playVoice({ ...CRASH[cls], rate: tier === 'severe' ? 0.88 : 1.05 }, gain);
+  if (cls === 'car') playVoice({ clip: 'glass' }, gain * (tier === 'severe' ? 0.6 : 0.35), GLASS_AFTER_S);
+}
+
+/** Benda yang ditabrak, pecah atau tidak. */
+export function playStruck(voice: Voice, speed: number): void {
+  const gain = loudness(speed, 0.18, 0.75);
+  if (!playVoice(voice, gain)) thud(gain, 0.18);
 }
 
 /** Ban menghantam lubang, polisi tidur, atau kerb. `strength` 0 sampai 1. */

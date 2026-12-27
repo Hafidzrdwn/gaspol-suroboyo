@@ -20,7 +20,8 @@
     "map:fetch": "tsx --env-file-if-exists=.env scripts/map/fetchOsm.ts",
     "map:build": "tsx scripts/map/buildMap.ts",
     "signs:build": "tsx scripts/signs/bakeSigns.ts",
-    "models:build": "tsx scripts/models/buildModels.ts"
+    "models:build": "tsx scripts/models/buildModels.ts",
+    "sounds:build": "tsx scripts/sounds/buildSounds.ts"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^5.3.1",

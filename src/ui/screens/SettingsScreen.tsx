@@ -3,7 +3,7 @@ import { changeSettings, eraseAll, settings } from '../../game/saveGame';
 import type { FpsMode, QualityMode } from '../../game/tierPicker';
 import type { TimeChoice } from '../../game/worldClock';
 import { lastDevice } from '../../input/driverInput';
-import type { HeatMode, Shifting } from '../../platform/saveSchema';
+import type { HeatMode, PlaceNames, Shifting } from '../../platform/saveSchema';
 import buttons from '../components/Button.module.css';
 import { Choice, Toggle } from '../components/Choice';
 import { Panel } from '../components/Panel';
@@ -20,6 +20,7 @@ const TIMES: Record<TimeChoice, string> = {
   malam: 'Malam',
 };
 const HEATS: Record<HeatMode, string> = { off: 'Mati', look: 'Tampilan saja', feel: 'Terasa' };
+const PLACE_NAMES: Record<PlaceNames, string> = { off: 'Mati', important: 'Yang penting', all: 'Semua' };
 const QUALITIES: Record<QualityMode, string> = {
   auto: 'Otomatis',
   low: 'Rendah',
@@ -119,7 +120,7 @@ function GraphicsSettings() {
 }
 
 export function SettingsScreen() {
-  const { time, heat } = settings.value;
+  const { time, heat, placeNames } = settings.value;
   return (
     <Panel title="Pengaturan" onClose={closePanel}>
       <DrivingSettings />
@@ -137,6 +138,12 @@ export function SettingsScreen() {
           value={heat}
           options={HEATS}
           onChange={(next) => changeSettings({ heat: next })}
+        />
+        <Choice
+          label="Nama tempat"
+          value={placeNames}
+          options={PLACE_NAMES}
+          onChange={(next) => changeSettings({ placeNames: next })}
         />
       </section>
       <GraphicsSettings />

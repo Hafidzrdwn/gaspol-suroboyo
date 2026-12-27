@@ -1,17 +1,28 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
-import type { CityGame, Spot } from '../../game/cityGame';
+import type { CityGame } from '../../game/cityGame';
+import type { Goal } from '../../world/placeSearch';
 import type { CityDrawing } from './cityDrawing';
-import { createRoadLabels, drawMap, spotAt } from './drawMap';
+import { createRoadLabels, drawMap } from './drawMap';
 import styles from './MapCanvas.module.css';
 import { listenToMap } from './mapGestures';
 import { MapView } from './mapView';
+import { importanceOf } from './nearby';
+import { type DrawnSpot, spotAt } from './spotLayout';
 
 interface CanvasProps {
   game: CityGame;
   drawing: CityDrawing;
-  selected: Spot | null;
+  selected: Goal | null;
   route: ArrayLike<number> | null;
-  onSelect(spot: Spot): void;
+  onSelect(goal: Goal): void;
+}
+
+/** Nama jalan dan tempat, dari yang paling penting. */
+function useNames(game: CityGame) {
+  return useMemo(() => {
+    const places = [...game.places].sort((a, b) => importanceOf(a) - importanceOf(b));
+    return { labels: createRoadLabels(game.city.map), places };
+  }, [game]);
 }
 
 /** Kanvas digambar ulang hanya saat ada yang berubah. */
@@ -19,7 +30,8 @@ export function MapCanvas({ game, drawing, selected, route, onSelect }: CanvasPr
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<MapView | null>(null);
   const redraw = useRef(() => {});
-  const labels = useMemo(() => createRoadLabels(game.city.map), [game]);
+  const drawn = useRef<DrawnSpot[]>([]);
+  const names = useNames(game);
   useEffect(() => {
     const surface = canvas.current!;
     let request = 0;
@@ -29,8 +41,9 @@ export function MapCanvas({ game, drawing, selected, route, onSelect }: CanvasPr
     };
     const created = new MapView(drawing.bounds, queue);
     const stopListening = listenToMap(surface, created, (right, below) => {
-      const spot = spotAt(game.spots, created, right, below);
-      if (spot) onSelect(spot);
+      const { clientWidth, clientHeight } = surface;
+      const place = spotAt(drawn.current, clientWidth / 2 + right, clientHeight / 2 + below);
+      if (place) onSelect(place);
     });
     const { x, y } = game.drive.session.visual;
     Object.assign(created, { x, y });
@@ -45,11 +58,11 @@ export function MapCanvas({ game, drawing, selected, route, onSelect }: CanvasPr
   }, []);
   redraw.current = () => {
     if (canvas.current && view.current)
-      drawMap(canvas.current, view.current, { drawing, labels, game, selected, route });
+      drawn.current = drawMap(canvas.current, view.current, { ...names, drawing, game, selected, route });
   };
   useEffect(() => {
     const { clientWidth, clientHeight } = canvas.current!;
-    if (route && selected) view.current?.fit(route, clientWidth, clientHeight);
+    if (selected) view.current?.fit(route ?? [selected.x, selected.y], clientWidth, clientHeight);
     else redraw.current();
   }, [route, selected]);
   return (

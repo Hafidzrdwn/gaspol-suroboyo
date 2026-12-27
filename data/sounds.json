@@ -1,0 +1,731 @@
+{
+  "sources": {
+    "pottery": "https://archive.org/download/SSE_Library_CERAMICS/CRASH%20%26%20DEBRIS/CERMCrsh_Pottery%20fall%20and%20breaks%3B%20several%20takes_CS_USC.flac",
+    "stone": "https://archive.org/download/SSE_Library_ROCKS/CRASH%20%26%20DEBRIS/ROCKCrsh_Heavy%20stone%20falling%20onto%20stone_CS_USC.flac",
+    "cement": "https://archive.org/download/GOLD_TAPE_26_Crashes/G26-06-Cement%20Crashes.flac",
+    "dirt": "https://archive.org/download/SSE_Library_DIRT_SAND/MOVEMENT/DIRTMvmt_Falling%20rock%20%26%20dirt%20debris_CS_USC.flac",
+    "splinters": "https://archive.org/download/GOLD_TAPE_26_Crashes/G26-12a-Wood%20Splinters.flac",
+    "woodFall": "https://archive.org/download/SSE_Library_WOOD/IMPACT/WOODImpt_Wooden%20object%20falls%20but%20does%20not%20break_CS_USC.flac",
+    "barrelDrop": "https://archive.org/download/SSE_Library_WOOD/IMPACT/WOODImpt_Wooden%20barrel%20drop%3B%20several_CS_USC.flac",
+    "hollow": "https://archive.org/download/Red_Library_Impacts/R28-55-Thumps%20on%20Large%20Hollow%20Wooden%20Surface.flac",
+    "treeFall": "https://archive.org/download/GOLD_TAPE_26_Crashes/G26-24-Tree%20Crashes.flac",
+    "leaves": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Crunchy_leaves_%28Gravity_Sound%29.wav",
+    "trashCans": "https://archive.org/download/GOLD_TAPE_26_Crashes/G26-08-Garbage%20Cans.flac",
+    "fender": "https://archive.org/download/SSE_Library_METAL/IMPACT/METLImpt_Car%20crash%20sweetener%3B%20sideswiping%20fender_CS_USC.flac",
+    "crunch": "https://archive.org/download/SSE_Library_METAL/IMPACT/METLImpt_Metal%20foley%20for%20car%20crash%3B%20much%20crunching_CS_USC.flac",
+    "crashes": "https://archive.org/download/SSE_Library_METAL/IMPACT/METLImpt_Car%20Crashes%3B%20four%20versions_CS_USC.flac",
+    "shortCrash": "https://archive.org/download/SSE_Library_VEHICLES/CAR/VEHCar-CRASH_Heavy%20short%20car%20crash_CS_USC.flac",
+    "scrape": "https://archive.org/download/SSE_Library_METAL/FRICTION/METLFric_Sliding%20metal%20scrapes_CS_USC.flac",
+    "windowA": "https://archive.org/download/Red_Library_Crashes/R28-11-Glass%20Windows%20Break.flac",
+    "windowB": "https://archive.org/download/Red_Library_Crashes/R28-12-Glass%20Windows%20Break.flac",
+    "smallGlass": "https://archive.org/download/SSE_Library_GLASS/CRASH%20%26%20DEBRIS/GLASCrsh_Small%20glass%20breaks_CS_USC.flac",
+    "kickBin": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kick_bin_%28Gravity_Sound%29.wav",
+    "dragBin": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Drag_bin_%28Gravity_Sound%29.wav",
+    "poleHit": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Metal_pole_hit_3_%28Gravity_Sound%29.wav",
+    "lidA": "https://bigsoundbank.com/UPLOAD/flac/2895.flac",
+    "lidB": "https://bigsoundbank.com/UPLOAD/flac/2897.flac",
+    "lidC": "https://bigsoundbank.com/UPLOAD/flac/2901.flac",
+    "rollingA": "https://bigsoundbank.com/UPLOAD/flac/1287.flac",
+    "rollingB": "https://bigsoundbank.com/UPLOAD/flac/1288.flac",
+    "metalCan": "https://bigsoundbank.com/UPLOAD/flac/1266.flac",
+    "barA": "https://bigsoundbank.com/UPLOAD/flac/1771.flac",
+    "barB": "https://bigsoundbank.com/UPLOAD/flac/1773.flac",
+    "barC": "https://bigsoundbank.com/UPLOAD/flac/1775.flac"
+  },
+  "clips": {
+    "clay": [
+      [
+        {
+          "source": "pottery",
+          "atS": 10.03,
+          "lengthS": 0.95,
+          "rate": 0.68,
+          "below": 3800
+        },
+        {
+          "source": "stone",
+          "atS": 2.63,
+          "lengthS": 0.35,
+          "gain": 0.7,
+          "below": 700
+        },
+        {
+          "source": "dirt",
+          "atS": 5.9,
+          "lengthS": 1.1,
+          "gain": 0.35,
+          "delayS": 0.14,
+          "below": 5000
+        }
+      ],
+      [
+        {
+          "source": "pottery",
+          "atS": 12.51,
+          "lengthS": 0.9,
+          "rate": 0.68,
+          "below": 3800
+        },
+        {
+          "source": "stone",
+          "atS": 4.53,
+          "lengthS": 0.35,
+          "gain": 0.7,
+          "below": 700
+        },
+        {
+          "source": "dirt",
+          "atS": 10.75,
+          "lengthS": 1.1,
+          "gain": 0.4,
+          "delayS": 0.12,
+          "below": 5000
+        }
+      ],
+      [
+        {
+          "source": "pottery",
+          "atS": 3.95,
+          "lengthS": 0.9,
+          "rate": 0.68,
+          "below": 3800
+        },
+        {
+          "source": "stone",
+          "atS": 0.2,
+          "lengthS": 0.35,
+          "gain": 0.7,
+          "below": 700
+        },
+        {
+          "source": "dirt",
+          "atS": 5.9,
+          "lengthS": 1.1,
+          "gain": 0.35,
+          "delayS": 0.2,
+          "below": 5000
+        }
+      ],
+      [
+        {
+          "source": "pottery",
+          "atS": 7.18,
+          "lengthS": 0.9,
+          "rate": 0.62,
+          "below": 3400
+        },
+        {
+          "source": "stone",
+          "atS": 8.52,
+          "lengthS": 0.35,
+          "gain": 0.7,
+          "below": 700
+        },
+        {
+          "source": "dirt",
+          "atS": 14.9,
+          "lengthS": 1.1,
+          "gain": 0.45,
+          "delayS": 0.12,
+          "below": 5000
+        }
+      ]
+    ],
+    "stone": [
+      [
+        {
+          "source": "stone",
+          "atS": 0.2,
+          "lengthS": 1,
+          "rate": 0.85
+        },
+        {
+          "source": "dirt",
+          "atS": 5.9,
+          "lengthS": 1.2,
+          "gain": 0.3,
+          "delayS": 0.22
+        }
+      ],
+      [
+        {
+          "source": "stone",
+          "atS": 6.65,
+          "lengthS": 1.1,
+          "rate": 0.8
+        },
+        {
+          "source": "dirt",
+          "atS": 10.75,
+          "lengthS": 1.2,
+          "gain": 0.35,
+          "delayS": 0.25
+        }
+      ],
+      [
+        {
+          "source": "cement",
+          "atS": 11.21,
+          "lengthS": 1.2
+        },
+        {
+          "source": "dirt",
+          "atS": 5.9,
+          "lengthS": 1.2,
+          "gain": 0.25,
+          "delayS": 0.3
+        }
+      ],
+      [
+        {
+          "source": "cement",
+          "atS": 8.66,
+          "lengthS": 1.5
+        }
+      ]
+    ],
+    "plastic": [
+      [
+        {
+          "source": "lidA",
+          "atS": 0.23,
+          "lengthS": 0.7,
+          "rate": 0.85
+        },
+        {
+          "source": "rollingA",
+          "atS": 16.6,
+          "lengthS": 1.1,
+          "gain": 0.45,
+          "delayS": 0.28
+        }
+      ],
+      [
+        {
+          "source": "lidB",
+          "atS": 0.24,
+          "lengthS": 0.6,
+          "rate": 0.7
+        },
+        {
+          "source": "dragBin",
+          "atS": 0.25,
+          "lengthS": 0.65,
+          "gain": 0.4,
+          "delayS": 0.2
+        }
+      ],
+      [
+        {
+          "source": "kickBin",
+          "atS": 0.25,
+          "lengthS": 0.45,
+          "rate": 0.85
+        },
+        {
+          "source": "rollingB",
+          "atS": 19.05,
+          "lengthS": 0.95,
+          "gain": 0.45,
+          "delayS": 0.3
+        }
+      ],
+      [
+        {
+          "source": "lidC",
+          "atS": 0.18,
+          "lengthS": 0.9,
+          "rate": 0.75
+        },
+        {
+          "source": "rollingA",
+          "atS": 17.2,
+          "lengthS": 0.5,
+          "gain": 0.4,
+          "delayS": 0.5
+        }
+      ]
+    ],
+    "wood": [
+      [
+        {
+          "source": "splinters",
+          "atS": 0.17,
+          "lengthS": 1.2
+        },
+        {
+          "source": "barrelDrop",
+          "atS": 18.57,
+          "lengthS": 0.4,
+          "gain": 0.5
+        }
+      ],
+      [
+        {
+          "source": "splinters",
+          "atS": 2.83,
+          "lengthS": 0.9
+        },
+        {
+          "source": "woodFall",
+          "atS": 0,
+          "lengthS": 1,
+          "gain": 0.6,
+          "delayS": 0.42
+        }
+      ],
+      [
+        {
+          "source": "splinters",
+          "atS": 10.13,
+          "lengthS": 1
+        },
+        {
+          "source": "hollow",
+          "atS": 3.39,
+          "lengthS": 0.4,
+          "gain": 0.6
+        },
+        {
+          "source": "barrelDrop",
+          "atS": 30.97,
+          "lengthS": 0.4,
+          "gain": 0.45,
+          "delayS": 0.5
+        }
+      ],
+      [
+        {
+          "source": "woodFall",
+          "atS": 0,
+          "lengthS": 1.1,
+          "rate": 0.85
+        },
+        {
+          "source": "splinters",
+          "atS": 5.85,
+          "lengthS": 1.1,
+          "gain": 0.8,
+          "delayS": 0.1
+        }
+      ]
+    ],
+    "pole": [
+      [
+        {
+          "source": "barA",
+          "atS": 0.03,
+          "lengthS": 0.95,
+          "rate": 0.72
+        },
+        {
+          "source": "hollow",
+          "atS": 2.68,
+          "lengthS": 0.3,
+          "gain": 0.5,
+          "below": 500
+        }
+      ],
+      [
+        {
+          "source": "barB",
+          "atS": 0.03,
+          "lengthS": 1.2,
+          "rate": 0.64
+        },
+        {
+          "source": "hollow",
+          "atS": 9.17,
+          "lengthS": 0.3,
+          "gain": 0.5,
+          "below": 500
+        }
+      ],
+      [
+        {
+          "source": "barC",
+          "atS": 0.02,
+          "lengthS": 1.4,
+          "rate": 0.78
+        },
+        {
+          "source": "hollow",
+          "atS": 0.51,
+          "lengthS": 0.3,
+          "gain": 0.5,
+          "below": 500
+        }
+      ],
+      [
+        {
+          "source": "poleHit",
+          "atS": 0.41,
+          "lengthS": 0.45,
+          "rate": 0.8
+        },
+        {
+          "source": "barA",
+          "atS": 0.03,
+          "lengthS": 0.95,
+          "rate": 0.56,
+          "gain": 0.7
+        }
+      ]
+    ],
+    "sheet": [
+      [
+        {
+          "source": "metalCan",
+          "atS": 3.64,
+          "lengthS": 0.9
+        }
+      ],
+      [
+        {
+          "source": "metalCan",
+          "atS": 5.62,
+          "lengthS": 1.1,
+          "rate": 0.88
+        }
+      ],
+      [
+        {
+          "source": "metalCan",
+          "atS": 8.61,
+          "lengthS": 0.9,
+          "rate": 0.8
+        }
+      ],
+      [
+        {
+          "source": "trashCans",
+          "atS": 11.45,
+          "lengthS": 1.4
+        }
+      ]
+    ],
+    "tree": [
+      [
+        {
+          "source": "hollow",
+          "atS": 2.68,
+          "lengthS": 0.4,
+          "rate": 0.8
+        },
+        {
+          "source": "treeFall",
+          "atS": 29.85,
+          "lengthS": 1.2,
+          "gain": 0.8
+        },
+        {
+          "source": "leaves",
+          "atS": 18.95,
+          "lengthS": 1.1,
+          "gain": 0.15,
+          "delayS": 0.3,
+          "above": 1500
+        },
+        {
+          "source": "leaves",
+          "atS": 19.8,
+          "lengthS": 1,
+          "gain": 0.1,
+          "delayS": 0.75,
+          "above": 1500
+        }
+      ],
+      [
+        {
+          "source": "hollow",
+          "atS": 9.17,
+          "lengthS": 0.4,
+          "rate": 0.75
+        },
+        {
+          "source": "treeFall",
+          "atS": 56.4,
+          "lengthS": 1.2,
+          "gain": 0.8
+        },
+        {
+          "source": "leaves",
+          "atS": 9.6,
+          "lengthS": 1.2,
+          "gain": 0.15,
+          "delayS": 0.35,
+          "above": 1500
+        },
+        {
+          "source": "leaves",
+          "atS": 20.7,
+          "lengthS": 1,
+          "gain": 0.1,
+          "delayS": 0.8,
+          "above": 1500
+        }
+      ],
+      [
+        {
+          "source": "hollow",
+          "atS": 12.08,
+          "lengthS": 0.4,
+          "rate": 0.8
+        },
+        {
+          "source": "treeFall",
+          "atS": 43.13,
+          "lengthS": 0.7,
+          "gain": 0.8
+        },
+        {
+          "source": "leaves",
+          "atS": 20.7,
+          "lengthS": 1.1,
+          "gain": 0.15,
+          "delayS": 0.28,
+          "above": 1500
+        },
+        {
+          "source": "leaves",
+          "atS": 18.95,
+          "lengthS": 1.1,
+          "gain": 0.09,
+          "delayS": 0.85,
+          "above": 1500
+        }
+      ]
+    ],
+    "carTap": [
+      [
+        {
+          "source": "fender",
+          "atS": 0.02,
+          "lengthS": 0.75
+        },
+        {
+          "source": "lidA",
+          "atS": 0.23,
+          "lengthS": 0.4,
+          "gain": 0.5,
+          "above": 900
+        }
+      ],
+      [
+        {
+          "source": "crunch",
+          "atS": 12.97,
+          "lengthS": 0.6
+        },
+        {
+          "source": "hollow",
+          "atS": 9.17,
+          "lengthS": 0.3,
+          "gain": 0.6
+        },
+        {
+          "source": "lidC",
+          "atS": 0.18,
+          "lengthS": 0.4,
+          "gain": 0.5,
+          "above": 900
+        }
+      ],
+      [
+        {
+          "source": "fender",
+          "atS": 1.15,
+          "lengthS": 0.8
+        },
+        {
+          "source": "kickBin",
+          "atS": 0.25,
+          "lengthS": 0.3,
+          "gain": 0.4,
+          "above": 900
+        }
+      ]
+    ],
+    "carCrash": [
+      [
+        {
+          "source": "crashes",
+          "atS": 15.56,
+          "lengthS": 1
+        },
+        {
+          "source": "hollow",
+          "atS": 2.68,
+          "lengthS": 0.3,
+          "gain": 0.8
+        },
+        {
+          "source": "lidA",
+          "atS": 0.23,
+          "lengthS": 0.5,
+          "gain": 0.45,
+          "delayS": 0.05,
+          "above": 900
+        }
+      ],
+      [
+        {
+          "source": "shortCrash",
+          "atS": 0.31,
+          "lengthS": 1.4
+        },
+        {
+          "source": "crunch",
+          "atS": 16.11,
+          "lengthS": 0.7,
+          "gain": 0.5
+        }
+      ],
+      [
+        {
+          "source": "fender",
+          "atS": 1.15,
+          "lengthS": 0.95,
+          "rate": 0.8
+        },
+        {
+          "source": "crunch",
+          "atS": 0.13,
+          "lengthS": 0.75,
+          "gain": 0.8
+        },
+        {
+          "source": "hollow",
+          "atS": 12.08,
+          "lengthS": 0.35,
+          "gain": 0.9
+        },
+        {
+          "source": "lidC",
+          "atS": 0.18,
+          "lengthS": 0.5,
+          "gain": 0.4,
+          "delayS": 0.08,
+          "above": 900
+        }
+      ],
+      [
+        {
+          "source": "crashes",
+          "atS": 0.55,
+          "lengthS": 1.5
+        },
+        {
+          "source": "hollow",
+          "atS": 3.39,
+          "lengthS": 0.35,
+          "gain": 0.8
+        }
+      ]
+    ],
+    "bikeCrash": [
+      [
+        {
+          "source": "kickBin",
+          "atS": 0.25,
+          "lengthS": 0.4,
+          "rate": 1.15
+        },
+        {
+          "source": "fender",
+          "atS": 0.02,
+          "lengthS": 0.4,
+          "gain": 0.4,
+          "rate": 1.3
+        },
+        {
+          "source": "scrape",
+          "atS": 0.7,
+          "lengthS": 1.2,
+          "gain": 0.28,
+          "delayS": 0.22
+        }
+      ],
+      [
+        {
+          "source": "lidA",
+          "atS": 0.23,
+          "lengthS": 0.5,
+          "rate": 1.2
+        },
+        {
+          "source": "barA",
+          "atS": 0.03,
+          "lengthS": 0.5,
+          "gain": 0.3,
+          "rate": 1.2
+        },
+        {
+          "source": "scrape",
+          "atS": 8.64,
+          "lengthS": 1.2,
+          "gain": 0.37,
+          "delayS": 0.2
+        }
+      ],
+      [
+        {
+          "source": "lidC",
+          "atS": 0.18,
+          "lengthS": 0.6,
+          "rate": 1.1
+        },
+        {
+          "source": "fender",
+          "atS": 1.15,
+          "lengthS": 0.4,
+          "gain": 0.4,
+          "rate": 1.35
+        },
+        {
+          "source": "scrape",
+          "atS": 21.04,
+          "lengthS": 1.1,
+          "gain": 0.43,
+          "delayS": 0.25
+        }
+      ]
+    ],
+    "glass": [
+      [
+        {
+          "source": "windowA",
+          "atS": 0.67,
+          "lengthS": 1.3
+        }
+      ],
+      [
+        {
+          "source": "windowA",
+          "atS": 4.49,
+          "lengthS": 1.4
+        }
+      ],
+      [
+        {
+          "source": "windowB",
+          "atS": 7.67,
+          "lengthS": 1.15
+        }
+      ],
+      [
+        {
+          "source": "smallGlass",
+          "atS": 3.65,
+          "lengthS": 0.95
+        },
+        {
+          "source": "windowA",
+          "atS": 0.67,
+          "lengthS": 0.4,
+          "gain": 0.6
+        }
+      ]
+    ]
+  }
+}

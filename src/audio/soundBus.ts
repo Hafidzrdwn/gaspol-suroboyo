@@ -13,6 +13,11 @@ export interface SoundBus {
 }
 
 let bus: SoundBus | null = null;
+let announce: (context: AudioContext) => void = () => {};
+/** Selesai begitu pemain membuka suara. */
+export const soundOpened = new Promise<AudioContext>((done) => {
+  announce = done;
+});
 let isMuffled = false;
 
 function createNoise(context: AudioContext): AudioBuffer {
@@ -47,6 +52,7 @@ export function openSound(): void {
   master.connect(muffle).connect(limiter).connect(context.destination);
   bus = { context, out: master, noise: createNoise(context), muffle };
   isMuffled = false;
+  announce(context);
   document.addEventListener('visibilitychange', followPage);
   // Safari menghentikan suara setelah telepon masuk dan baru mau menyala lagi dari ketukan.
   addEventListener('pointerup', wake);

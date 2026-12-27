@@ -1,0 +1,358 @@
+{
+  "hide": [
+    "lapangan.*",
+    "lap\\. .*",
+    "tanah kosong.*",
+    "ruko.*",
+    "kafe",
+    "parkir.*",
+    "kantin.*",
+    "pos segitiga.*",
+    "pos polisi",
+    "pos paud.*",
+    "posyandu.*",
+    "pintu barat",
+    "classroom",
+    "reog dance",
+    "immanuel",
+    "annex building.*",
+    "blok e .*",
+    "rumah pompa.*",
+    "atrium tunjungan plaza.*",
+    "tunjungan plaza tp.*",
+    "sentra bg junction",
+    "bank commonwealth.*",
+    "bank pundi.*",
+    "hero",
+    "taman remaja surabaya",
+    "museum surabaya \\(gedung siola\\)",
+    "gedung grahadi.*",
+    "komplek tugu pahlawan",
+    "alun-alun surabaya",
+    "inna simpang",
+    "rs sky palace.*",
+    "pemprov jawa timur",
+    "gedung serba guna"
+  ],
+  "fix": [
+    {
+      "match": "mal-tunjungan",
+      "also": [
+        "TP",
+        "TP 1",
+        "TP 6",
+        "Mal Tunjungan"
+      ],
+      "kind": "mall"
+    },
+    {
+      "match": "hotel-oranje",
+      "also": [
+        "Oranje",
+        "Hotel Oranje",
+        "Hotel Yamato"
+      ],
+      "kind": "hotel"
+    },
+    {
+      "match": "siola",
+      "also": [
+        "Siola",
+        "Museum Surabaya"
+      ],
+      "short": "Siola"
+    },
+    {
+      "match": "balai-kota",
+      "short": "Balai Kota",
+      "kind": "government"
+    },
+    {
+      "match": "grahadi",
+      "also": [
+        "Rumah Dinas Gubernur"
+      ],
+      "short": "Grahadi"
+    },
+    {
+      "match": "balai-pemuda",
+      "also": [
+        "Balai Pemuda",
+        "Alun-alun"
+      ],
+      "short": "Alun-alun"
+    },
+    {
+      "match": "monkasel",
+      "also": [
+        "Monkasel",
+        "KRI Pasopati"
+      ],
+      "short": "Monkasel",
+      "topM": 9,
+      "kind": "museum"
+    },
+    {
+      "match": "tugu-pahlawan",
+      "also": [
+        "Museum Sepuluh Nopember"
+      ],
+      "topM": 41,
+      "road": "Jalan Pahlawan",
+      "kind": "monument"
+    },
+    {
+      "match": "surabaya plaza",
+      "name": "Plaza Surabaya",
+      "also": [
+        "Delta Plaza",
+        "Delta",
+        "Surabaya Plaza"
+      ],
+      "rank": 1,
+      "short": "Plaza Surabaya",
+      "road": "Jalan Pemuda"
+    },
+    {
+      "match": "bg junction",
+      "also": [
+        "BG"
+      ],
+      "rank": 1
+    },
+    {
+      "match": "hi tech mall",
+      "name": "Hi-Tech Mall",
+      "also": [
+        "THR",
+        "Hitech Mall"
+      ],
+      "rank": 2
+    },
+    {
+      "match": "grand city",
+      "also": [
+        "Grand City Mall",
+        "GC"
+      ],
+      "rank": 1,
+      "road": "Jalan Walikota Mustajab"
+    },
+    {
+      "match": "pasar turi",
+      "also": [
+        "Pasar Turi Baru"
+      ],
+      "rank": 1
+    },
+    {
+      "match": "pasar grosir surabaya",
+      "name": "Pusat Grosir Surabaya",
+      "also": [
+        "PGS"
+      ],
+      "short": "PGS",
+      "rank": 1
+    },
+    {
+      "match": "andhika plaza.*",
+      "name": "Andhika Plaza"
+    },
+    {
+      "match": "sogo tunjungan plaza",
+      "name": "SOGO",
+      "also": [
+        "Sogo Tunjungan Plaza"
+      ],
+      "rank": 2
+    },
+    {
+      "match": "indonesian stock exchange",
+      "name": "Bursa Efek Indonesia",
+      "also": [
+        "BEI",
+        "IDX"
+      ]
+    },
+    {
+      "match": "mal pelayanan publik",
+      "kind": "government"
+    },
+    {
+      "match": "kantor gubernur provinsi jawa timur",
+      "short": "Kantor Gubernur",
+      "rank": 1
+    },
+    {
+      "match": "kantor sekretariat daerah provinsi jawa timur",
+      "name": "Sekretariat Daerah Jawa Timur"
+    },
+    {
+      "match": "kantor wilayah kementerian hukum.*",
+      "name": "Kanwil Kementerian Hukum Jawa Timur",
+      "also": [
+        "Kemenkumham"
+      ]
+    },
+    {
+      "match": "rumah kelahiran bung karno",
+      "also": [
+        "Rumah Soekarno"
+      ],
+      "short": "Rumah Bung Karno",
+      "rank": 2
+    },
+    {
+      "match": "masjid muhammad cheng hoo surabaya",
+      "also": [
+        "Masjid Cheng Hoo"
+      ],
+      "short": "Masjid Cheng Hoo",
+      "rank": 1
+    },
+    {
+      "match": "tugu bambu runcing",
+      "also": [
+        "Bambu Runcing",
+        "Monumen Bambu Runcing"
+      ],
+      "short": "Bambu Runcing",
+      "rank": 1
+    },
+    {
+      "match": "kelenteng pak kik bio.*",
+      "short": "Kelenteng Pak Kik Bio",
+      "rank": 2
+    },
+    {
+      "match": "pasar bunga kayoon",
+      "kind": "market",
+      "rank": 2
+    },
+    {
+      "match": "pasar (loak|pagi|semut|kedung klinter|senter).*",
+      "kind": "market"
+    },
+    {
+      "match": "(kantor )?bca.*|bank central asia.*|bank bca.*",
+      "name": "BCA",
+      "also": [
+        "Bank Central Asia"
+      ]
+    },
+    {
+      "match": "hotel new coklat",
+      "name": "Hotel New Coklat"
+    },
+    {
+      "match": "favehotel mex surabaya",
+      "name": "favehotel MEX"
+    },
+    {
+      "match": "world trade center",
+      "also": [
+        "WTC"
+      ],
+      "short": "WTC",
+      "rank": 1,
+      "road": "Jalan Pemuda"
+    },
+    {
+      "match": "sheraton",
+      "name": "Sheraton Surabaya",
+      "short": "Sheraton",
+      "rank": 1,
+      "road": "Jalan Embong Malang"
+    },
+    {
+      "match": "jw marriott hotel surabaya",
+      "also": [
+        "Marriott"
+      ],
+      "short": "JW Marriott",
+      "rank": 1
+    },
+    {
+      "match": "kantor polisi sektor tegalsari",
+      "name": "Polsek Tegalsari"
+    },
+    {
+      "match": "badan pertahanan nasional kota surabaya",
+      "name": "Badan Pertanahan Nasional Surabaya",
+      "also": [
+        "BPN"
+      ],
+      "short": "BPN Surabaya"
+    },
+    {
+      "match": "otoritas jasa keuangan",
+      "also": [
+        "OJK"
+      ],
+      "short": "OJK"
+    },
+    {
+      "match": "monumen gubernur suryo",
+      "short": "Gubernur Suryo"
+    },
+    {
+      "match": "monumen jenderal sudirman",
+      "short": "Jenderal Sudirman"
+    },
+    {
+      "match": "monumen nol kilometer surabaya",
+      "also": [
+        "Titik Nol"
+      ],
+      "short": "Nol Kilometer"
+    },
+    {
+      "match": "uptd monumen tugu pahlawan.*",
+      "name": "Museum Sepuluh Nopember",
+      "also": [
+        "Museum 10 Nopember"
+      ]
+    },
+    {
+      "match": "upt taman budaya.*",
+      "name": "Taman Budaya Jawa Timur",
+      "also": [
+        "Cak Durasim"
+      ],
+      "kind": "museum"
+    },
+    {
+      "match": "greja kristen jawi wetan.*",
+      "name": "Gereja Kristen Jawi Wetan",
+      "also": [
+        "GKJW"
+      ]
+    },
+    {
+      "match": "sun life ansuransi",
+      "name": "Sun Life",
+      "kind": "office"
+    },
+    {
+      "match": "taman ade irma suryani nasution",
+      "also": [
+        "Taman Lalu Lintas"
+      ]
+    },
+    {
+      "match": "hotel ibis basuki rahmat",
+      "also": [
+        "Ibis"
+      ]
+    },
+    {
+      "match": "rs mata undaan",
+      "rank": 2
+    },
+    {
+      "match": "gramedia expo",
+      "kind": "shop",
+      "rank": 2
+    }
+  ]
+}

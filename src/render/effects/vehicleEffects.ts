@@ -2,8 +2,7 @@ import { Color, type Scene, Vector3 } from 'three';
 import type { Condition, ControlInput, Surface, VehicleClass } from '../../sim/types';
 import { toScene } from '../coords';
 import type { VehicleMotion } from '../motion';
-import type { FallenPart } from '../vehicles/looseParts';
-import { CrashEffects, type CrashFrame } from './crashEffects';
+import { CrashEffects, type CrashFrame, type CrashSource } from './crashEffects';
 import { Particles, type Puff } from './particles';
 import { type MarkLook, TyreMarks } from './tyreMarks';
 import { WaterEffects, type WaterFrame } from './waterEffects';
@@ -71,13 +70,6 @@ export interface EffectFrame extends CrashFrame, WaterFrame {
   down: number;
 }
 
-/** Yang perlu diketahui dari kendaraan yang sedang dipakai. */
-export interface EffectSource {
-  cls: VehicleClass;
-  paint: string;
-  fallen: readonly FallenPart[];
-}
-
 const spread = (size: number) => (Math.random() - 0.5) * 2 * size;
 
 /** Debu di tanah, asap dan jejak ban saat selip, lalu semua akibat tabrakan. */
@@ -103,10 +95,10 @@ export class VehicleEffects {
     this.water.setLimit(particles);
   }
 
-  update(frame: EffectFrame, { cls, paint, fallen }: EffectSource, light: number, dt: number): void {
+  update(frame: EffectFrame, source: CrashSource, light: number, dt: number): void {
     if (frame.motion.drop < 0) this.marks.lift();
-    else this.trackRoad(frame, cls, light, dt);
-    this.crash.update(frame, fallen, paint, light, dt);
+    else this.trackRoad(frame, source.cls, light, dt);
+    this.crash.update(frame, source, light, dt);
     this.water.update(frame, light, dt);
     this.particles.update(dt);
   }

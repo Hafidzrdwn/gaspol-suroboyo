@@ -1,12 +1,15 @@
 import type { RoadClass } from '../../world/mapFormat';
 import type { CityMap } from '../../world/mapLoader';
+import type { Place, TownKind } from '../../world/places';
 import type { Road } from '../../world/roadIndex';
 
 type Pen = CanvasRenderingContext2D;
 type Rank = 'small' | 'middle' | 'large';
 
 const PAPER = '#f4f7f6';
-const LANDMARK = '#a9cbbd';
+const WATER = '#a5cbdc';
+/** Tapak gedung penting dan taman. */
+const GROUNDS = { landmark: '#9cc7b4', park: '#cfe3cf', building: '#e4d0a4' } as const;
 /** Jalan kecil digambar lebih dulu, supaya jalan besar tidak terpotong di simpang. */
 const STYLES: Record<Rank, { widthM: number; color: string }> = {
   small: { widthM: 5, color: '#d3dadb' },
@@ -33,6 +36,19 @@ export function trace(path: Path2D | Pen, points: ArrayLike<number>): void {
   for (let i = 2; i < points.length; i += 2) path.lineTo(points[i]!, points[i + 1]!);
 }
 
+function close(path: Path2D, ring: ArrayLike<number>): void {
+  trace(path, ring);
+  path.closePath();
+}
+
+const PARKS: readonly TownKind[] = ['park', 'cemetery'];
+
+function groundOf({ isLandmark, kind, rank }: Place): keyof typeof GROUNDS | null {
+  if (isLandmark) return 'landmark';
+  if (PARKS.includes(kind)) return 'park';
+  return rank === 1 ? 'building' : null;
+}
+
 function boundsOf({ manifests }: CityMap): CityDrawing['bounds'] {
   const all = manifests.map(({ bounds }) => bounds);
   return {
@@ -43,21 +59,26 @@ function boundsOf({ manifests }: CityMap): CityDrawing['bounds'] {
   };
 }
 
-/** Garis semua jalan, disusun sekali lalu dipakai peta kecil dan peta penuh. */
+/** Air, tapak, dan semua jalan, disusun sekali lalu dipakai peta kecil dan peta penuh. */
 export function createCityDrawing(map: CityMap): CityDrawing {
   const roads: Record<Rank, Path2D> = { small: new Path2D(), middle: new Path2D(), large: new Path2D() };
   for (const road of map.allRoads) trace(roads[rankOf(road)], road.points);
-  const landmarks = new Path2D();
-  for (const { outlines } of map.manifests.flatMap((manifest) => manifest.landmarks))
-    for (const outline of outlines) {
-      trace(landmarks, outline.flat());
-      landmarks.closePath();
-    }
+  const grounds = { park: new Path2D(), building: new Path2D(), landmark: new Path2D() };
+  for (const place of map.places) {
+    const ground = groundOf(place);
+    if (ground && place.outline) close(grounds[ground], place.outline);
+  }
+  const water = new Path2D();
+  for (const ring of map.water) close(water, ring);
   return {
     bounds: boundsOf(map),
     paint(pen) {
-      pen.fillStyle = LANDMARK;
-      pen.fill(landmarks);
+      pen.fillStyle = WATER;
+      pen.fill(water, 'evenodd');
+      for (const ground of ['park', 'building', 'landmark'] as const) {
+        pen.fillStyle = GROUNDS[ground];
+        pen.fill(grounds[ground]);
+      }
       pen.lineCap = 'round';
       pen.lineJoin = 'round';
       for (const rank of ['small', 'middle', 'large'] as const) {

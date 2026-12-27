@@ -16,6 +16,7 @@ import { addDeck } from './deckMesh';
 import { addEmbankments } from './embankments';
 import { encodeChunk } from './encodeChunk';
 import { encodeColliders, encodeGraph } from './encodeNetwork';
+import { encodePlaces } from './encodePlaces';
 import { freeSpotCheck } from './freeSpot';
 import { addKerbs } from './kerbs';
 import { addLand } from './landMesh';
@@ -43,6 +44,7 @@ import { tradesByBuilding } from './shopTrades';
 import { type PlacedSignal, placeSignals } from './signals';
 import type { StreetNames } from './streetNames';
 import { addTowers } from './towers';
+import { townPlaces } from './townPlaces';
 import { addViaduct } from './viaduct';
 import { addFlatArea, type FlatArea } from './water';
 
@@ -156,6 +158,7 @@ export function assembleArea(input: AreaInput): AreaBuild {
   const files = new Map(chunks.map((chunk) => [chunkFile(chunk.cx, chunk.cy), encodeChunk(chunk)]));
   files.set('graph.gspl', encodeGraph(world.graph, signals));
   files.set('colliders.gspl', encodeColliders({ walls, seams, water: world.water, decks }));
+  files.set('places.gspl', encodePlaces(townPlaces(input, world), world.buildings, bounds));
   const manifest: MapManifest = {
     version: MAP_FORMAT_VERSION,
     id: input.area.id,

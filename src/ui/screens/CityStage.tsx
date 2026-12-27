@@ -7,6 +7,7 @@ import { readLaunchOptions } from '../../platform/launchOptions';
 import { TouchControls } from '../controls/TouchControls';
 import { cityStatus, panel, playing, togglePanel } from '../gameState';
 import { Hud } from '../hud/Hud';
+import { PlaceLabels } from '../hud/PlaceLabels';
 import { createCityDrawing } from '../map/cityDrawing';
 import { MiniMap } from '../map/MiniMap';
 import styles from './DriveView.module.css';
@@ -68,6 +69,7 @@ function Cockpit({ game }: { game: CityGame }) {
   };
   return (
     <>
+      <PlaceLabels game={game} />
       <Hud
         miniMap={<MiniMap game={game} drawing={drawing} onOpen={openMap} />}
         onMenu={() => togglePanel('menu')}

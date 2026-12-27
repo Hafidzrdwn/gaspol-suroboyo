@@ -9,12 +9,13 @@ import {
   type MapManifest,
   type SignalPole,
 } from './mapFormat';
+import { openPlaces, type Place, type RoofGrid } from './places';
 import { readRiver } from './river';
 import { type Road, RoadIndex } from './roadIndex';
 
 const MAP_ROOT = '/map';
-/** Manifest, graf, dan dinding untuk tiap petak. */
-const FILES_PER_AREA = 3;
+/** Manifest, graf, dinding, dan nama tempat untuk tiap petak. */
+const FILES_PER_AREA = 4;
 
 /** Satu file chunk. Dua petak bisa punya chunk dengan koordinat sama di perbatasannya. */
 export interface ChunkRef {
@@ -31,6 +32,10 @@ export interface CityMap {
   roads: RoadIndex;
   walls: SegmentGrid;
   river: Basin;
+  /** Tepi Kalimas untuk digambar di peta. */
+  water: Float32Array[];
+  places: Place[];
+  roofs: RoofGrid[];
   signals: SignalLight[];
 }
 
@@ -102,21 +107,23 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
   const areas = await Promise.all(
     areaIds.map(async (id) => {
       const root = `${MAP_ROOT}/${id}`;
-      const [manifest, graph, colliders] = await Promise.all([
+      const [manifest, graph, colliders, town] = await Promise.all([
         track(fetchJson<MapManifest>(`${id}/manifest.json`)),
         track(fetchBytes(`${root}/graph.gspl`).then((bytes) => openGspl<GraphHeader>(bytes))),
         track(fetchBytes(`${root}/colliders.gspl`).then((bytes) => openGspl<ColliderHeader>(bytes))),
+        track(fetchBytes(`${root}/places.gspl`).then(openPlaces)),
       ]);
       const chunks = manifest.chunks.map(([cx, cy]) => {
         const url = `${root}/${chunkFile(cx, cy)}`;
         return { key: url, cx, cy, url };
       });
-      return { manifest, graph, colliders, chunks };
+      return { manifest, graph, colliders, town, chunks };
     }),
   );
   const loaded = new Set(areaIds);
   const colliders = areas.map((area) => area.colliders);
   const allRoads = areas.flatMap(({ graph }) => roadsOf(graph));
+  const water = ringsIn('river', colliders);
   return {
     allRoads,
     manifests: areas.map(({ manifest }) => manifest),
@@ -124,6 +131,9 @@ export async function loadCityMap(onProgress: (share: number) => void): Promise<
     roads: new RoadIndex(allRoads),
     signals: areas.flatMap(({ graph }) => lightsOf(graph)),
     walls: new SegmentGrid(colliders.flatMap((file) => segmentsOf(file, loaded))),
-    river: readRiver(ringsIn('river', colliders), ringsIn('decks', colliders)),
+    river: readRiver(water, ringsIn('decks', colliders)),
+    water,
+    places: areas.flatMap(({ town }) => town.places),
+    roofs: areas.map(({ town }) => town.roofs),
   };
 }

@@ -19,7 +19,8 @@ const initialJs = [...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/g)].map((match
 if (initialJs.length === 0) throw new Error('Skrip awal tidak ditemukan di dist/index.html');
 
 const files = globSync(`${DIST}/**/*.*`).filter((path) => statSync(path).isFile());
-const mapFiles = files.filter((path) => path.startsWith(join(DIST, 'map')));
+const inside = (folder: string) => files.filter((path) => path.startsWith(join(DIST, folder)));
+const [mapFiles, soundFiles] = [inside('map'), inside('sounds')];
 
 /** Chunk yang dimuat sebelum permainan dibuka: satu cincin di sekitar titik mulai. */
 function isNearStart(path: string): boolean {
@@ -33,12 +34,14 @@ const start = manifests
   .find((pose) => pose !== null);
 if (!start) throw new Error('Titik mulai tidak ditemukan di manifest peta');
 const startChunk = [chunkCoord(start.x), chunkCoord(start.y)];
-const beforeDriving = files.filter(isNearStart);
+// Suara baru diunduh setelah kotanya tampil.
+const beforeDriving = files.filter((path) => isNearStart(path) && !soundFiles.includes(path));
 
 const budgets = [
   { label: 'JavaScript awal', bytes: total(initialJs), limit: 450 * KB },
   { label: 'Unduhan sampai berkendara', bytes: total(beforeDriving), limit: 6 * MB },
   { label: 'Seluruh peta', bytes: total(mapFiles), limit: 12 * MB },
+  { label: 'Berkas suara', bytes: total(soundFiles), limit: 1.5 * MB },
 ];
 
 for (const { label, bytes, limit } of budgets) {

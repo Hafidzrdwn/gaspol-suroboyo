@@ -1,5 +1,5 @@
-import type { Spot } from '../../game/cityGame';
 import { trace } from './cityDrawing';
+import { ICON_BOX, type Marked, pathOf, toneOf } from './placeIcons';
 
 type Pen = CanvasRenderingContext2D;
 
@@ -7,11 +7,11 @@ const INK = '#1b2229';
 const WHITE = '#ffffff';
 const ROUTE = '#1f5fbf';
 const STOP = '#c8372d';
-const SPOT_STYLE: Record<Spot['kind'], { fill: string; text: string; letter: string }> = {
-  landmark: { fill: '#0a6847', text: WHITE, letter: '' },
-  fuel: { fill: '#ffc233', text: INK, letter: 'S' },
-  repair: { fill: INK, text: WHITE, letter: 'B' },
-};
+/** Lebar gambar ikon terhadap jari-jari lingkarannya. */
+const GLYPH_SHARE = 1.25;
+/** Lebar gambar jadi terhadap jari-jarinya, termasuk tepi putihnya. */
+const STAMP_SHARE = 2.4;
+const stamps = new Map<string, HTMLCanvasElement>();
 
 /** `metre` adalah lebar satu piksel layar dalam satuan kanvas. */
 export function drawRoute(pen: Pen, points: ArrayLike<number>, metre: number): void {
@@ -52,26 +52,45 @@ function disc(pen: Pen, x: number, y: number, radius: number, fill: string): voi
   pen.arc(x, y, radius, 0, Math.PI * 2);
   pen.fillStyle = fill;
   pen.strokeStyle = WHITE;
-  pen.lineWidth = radius * 0.4;
+  pen.lineWidth = radius * 0.3;
   pen.stroke();
   pen.fill();
 }
 
 export const drawGoal = (pen: Pen, x: number, y: number, radius: number) => disc(pen, x, y, radius, STOP);
 
-export function drawSpot(pen: Pen, { kind }: Pick<Spot, 'kind'>, x: number, y: number, radius: number): void {
-  const { fill, text, letter } = SPOT_STYLE[kind];
-  disc(pen, x, y, radius, fill);
-  if (!letter) return;
-  pen.fillStyle = text;
-  pen.font = `700 ${radius * 1.3}px "Overpass Variable", sans-serif`;
-  pen.textAlign = 'center';
-  pen.textBaseline = 'middle';
-  pen.fillText(letter, x, y + radius * 0.12);
+/** Ikon digambar sekali per ukuran, lalu disalin. Peta kecil memakainya tiap frame. */
+function stampOf(place: Marked, radius: number): HTMLCanvasElement {
+  const { fill, glyph } = toneOf(place);
+  const key = `${place.kind}${fill}${radius}`;
+  const known = stamps.get(key);
+  if (known) return known;
+  const stamp = document.createElement('canvas');
+  stamp.width = Math.ceil(radius * STAMP_SHARE);
+  stamp.height = stamp.width;
+  const pen = stamp.getContext('2d')!;
+  const middle = stamp.width / 2;
+  disc(pen, middle, middle, radius, fill);
+  const scale = (radius * GLYPH_SHARE) / ICON_BOX;
+  pen.translate(middle - (ICON_BOX / 2) * scale, middle - (ICON_BOX / 2) * scale);
+  pen.scale(scale, scale);
+  pen.fillStyle = glyph;
+  pen.fill(new Path2D(pathOf(place)));
+  stamps.set(key, stamp);
+  return stamp;
 }
 
+export function drawSpot(pen: Pen, place: Marked, x: number, y: number, radius: number): void {
+  const pixels = pen.getTransform().a;
+  const stamp = stampOf(place, Math.round(radius * pixels));
+  const size = stamp.width / pixels;
+  pen.drawImage(stamp, x - size / 2, y - size / 2, size, size);
+}
+
+export const fontOf = (size: number, weight = 650) => `${weight} ${size}px "Overpass Variable", sans-serif`;
+
 export function drawLabel(pen: Pen, text: string, x: number, y: number, size: number, weight = 650): void {
-  pen.font = `${weight} ${size}px "Overpass Variable", sans-serif`;
+  pen.font = fontOf(size, weight);
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   pen.lineJoin = 'round';

@@ -140,7 +140,9 @@ export class SolidGrid {
         return;
       }
       this.bend(solid, Math.atan2(-ny, -nx), (into * spec.massKg) / toppleNs);
-      if (bounceOff(s, nx, ny, reach - distance, impact)) markContact(s, forward, hullM, nx, ny, impact);
+      if (!bounceOff(s, nx, ny, reach - distance, impact)) continue;
+      markContact(s, forward, hullM, nx, ny, impact);
+      impact.struck = solid;
     }
   }
 

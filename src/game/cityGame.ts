@@ -1,9 +1,11 @@
-import type { PlaceKind } from '../sim/services';
-import { fromSite, SITE_SETBACK_M, type Site } from '../world/placeSites';
+import { loadSounds } from '../audio/soundPack';
+import { type Goal, PlaceSearch, streetsIn } from '../world/placeSearch';
+import { fromSite, type Site } from '../world/placeSites';
+import type { Place } from '../world/places';
 import { type Pose, poseOnRoad } from '../world/roadPose';
-import { SITE_LAYOUTS } from '../world/siteLayout';
 import { applySettings } from './applySettings';
 import type { City } from './city';
+import { placesOf } from './cityPlaces';
 import { Drive } from './drive';
 import { Guide } from './guide';
 import { Hints } from './hints';
@@ -12,14 +14,6 @@ import { RoadHelp } from './roadHelp';
 import { RoadSignWatcher } from './roadSign';
 import { changeSettings, lastDrive, rememberCamera, savedVehicle, settings, startAutosave } from './saveGame';
 import { VEHICLES, type VehicleEntry } from './vehicles';
-
-export interface Spot {
-  id: string;
-  name: string;
-  kind: 'landmark' | PlaceKind;
-  x: number;
-  y: number;
-}
 
 /** Derek tetap berangkat walau pemandangan di bengkel belum selesai dimuat. */
 const TOW_WAIT_MS = 3000;
@@ -32,26 +26,14 @@ export interface CityGame {
   guide: Guide;
   hints: Hints;
   help: RoadHelp;
-  spots: Spot[];
-  /** Memindahkan pemain ke jalan terdekat dari tujuan. `false` kalau petanya gagal dimuat. */
-  travel(to: { x: number; y: number }): Promise<boolean>;
+  places: Place[];
+  search: PlaceSearch;
+  /** Memindahkan pemain ke jalan di depan tujuan. `false` kalau petanya gagal dimuat. */
+  travel(to: Goal): Promise<boolean>;
   /** Mengganti kendaraan di jalan terdekat, dengan bensin dan kondisi terakhirnya. */
   changeVehicle(entry: VehicleEntry): void;
   close(): void;
 }
-
-/** Tujuan rute adalah jalan masuknya, bukan tengah petak. */
-function entrance(site: Site): Spot {
-  const [x, y] = fromSite(site, SITE_LAYOUTS[site.form].depth / 2 + SITE_SETBACK_M, 0);
-  return { id: site.id, name: site.name, kind: site.kind, x, y };
-}
-
-const spotsOf = ({ map, sites }: City): Spot[] => [
-  ...map.manifests.flatMap(({ landmarks }) =>
-    landmarks.map(({ id, name, x, y }) => ({ id, name, x, y, kind: 'landmark' as const })),
-  ),
-  ...sites.map(entrance),
-];
 
 function useVehicle(drive: Drive, entry: VehicleEntry): void {
   if (entry !== drive.vehicle) drive.chooseVehicle(entry);
@@ -127,15 +109,18 @@ export function openCityGame(canvas: HTMLCanvasElement, city: City): CityGame {
   });
   keepUpdated(drive, sign, watchBorder(map), { guide, hints, help });
   const stops = [applySettings(drive), startAutosave(drive)];
+  void loadSounds().catch(() => {});
+  const places = placesOf(city);
   return {
     city,
     drive,
     guide,
     hints,
     help,
-    spots: spotsOf(city),
-    async travel(to) {
-      const hit = network.hitNear(to.x, to.y);
+    places,
+    search: new PlaceSearch([...places, ...streetsIn(map.allRoads)]),
+    async travel({ doorX, doorY }) {
+      const hit = network.hitNear(doorX, doorY);
       const pose = hit && poseOnRoad(hit, drive.session.visual.yaw, map.walls);
       if (!pose || !(await isReachable(city, pose)) || isClosed) return false;
       drive.moveTo(pose);

@@ -1,0 +1,143 @@
+/* 16 px ke atas, supaya Safari di HP tidak memperbesar halaman saat kolomnya dipilih. */
+.field {
+  flex: 1;
+  max-width: 420px;
+  min-width: 0;
+  height: var(--target-menu);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--ink-soft);
+  border-radius: var(--radius-panel);
+  background: var(--sign-text);
+  color: var(--ink);
+  font: var(--text-body);
+}
+
+.field::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.chips {
+  display: flex;
+  grid-area: kinds;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: var(--space-1) var(--space-3) var(--space-3) max(var(--space-5), env(safe-area-inset-left));
+}
+
+.chips button {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 20px;
+  background: none;
+  font: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chips button:hover {
+  background: rgb(27 34 41 / 8%);
+}
+
+.chips button[aria-pressed="true"] {
+  border-color: var(--sign);
+  background: var(--sign);
+  color: var(--sign-text);
+}
+
+.list,
+.nothing {
+  grid-area: list;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2) max(var(--space-3), env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nothing {
+  padding: var(--space-3) var(--space-5);
+}
+
+.list h3 {
+  margin: var(--space-3) var(--space-3) var(--space-1);
+  color: var(--ink-soft);
+  font: var(--text-caption);
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: none;
+  text-align: left;
+}
+
+.row:hover {
+  background: rgb(27 34 41 / 8%);
+}
+
+.row[aria-pressed="true"] {
+  background: rgb(10 104 71 / 14%);
+  font-weight: 650;
+}
+
+.row small {
+  color: var(--ink-soft);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.name small {
+  display: block;
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  .chips {
+    flex-wrap: nowrap;
+    padding: 0 max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
+      max(var(--space-4), env(safe-area-inset-left));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* Kolom cari ada di kepala panel, jadi tetap terlihat di atas papan ketik. */
+  .list,
+  .nothing {
+    z-index: 1;
+    display: none;
+    grid-area: map;
+    background: var(--plate);
+  }
+
+  [data-browsing="true"] .list,
+  [data-browsing="true"] .nothing {
+    display: block;
+  }
+
+  [data-typing="true"][data-browsing="true"] .chips {
+    display: none;
+  }
+}

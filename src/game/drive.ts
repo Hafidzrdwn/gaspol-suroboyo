@@ -43,6 +43,8 @@ export class Drive implements LoopHooks {
   /** Layar tertutup peta penuh, jadi dunia tidak perlu digambar. */
   covered = false;
   onTick: (frameSeconds: number) => void = () => {};
+  /** Setelah dunia digambar, jadi letak kameranya sudah pasti. */
+  onDrawn: (frameSeconds: number) => void = () => {};
   onPause: () => void = () => {};
   onCamera: (mode: CameraMode) => void = () => {};
   onRequest: (request: 'menu' | 'map') => void = () => {};
@@ -160,6 +162,7 @@ export class Drive implements LoopHooks {
     }
     Object.assign(frame, this.feedback.hits);
     stage.render(frame, isRunning ? this.simSeconds : 0);
+    if (isRunning) this.onDrawn(frameSeconds);
   }
 
   dispose(): void {

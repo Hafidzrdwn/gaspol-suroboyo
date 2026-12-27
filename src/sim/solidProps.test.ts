@@ -30,13 +30,16 @@ function driveInto(kind: SolidKind, spec: VehicleSpec, speed: number, yaw = 0) {
   s.speed = speed;
   const impact = createImpact();
   let hardest = 0;
+  let struck = impact.struck;
   for (let t = 0; t < 2; t += STEP_S) {
     s.x += s.speed * STEP_S;
     impact.speed = 0;
     grid.resolve(spec, s, impact);
-    hardest = Math.max(hardest, impact.speed);
+    if (impact.speed <= hardest) continue;
+    hardest = impact.speed;
+    struck = impact.struck;
   }
-  return { grid, solid, s, hardest };
+  return { grid, solid, s, hardest, struck };
 }
 
 test('tiang lampu menahan mobil pelan dan roboh ditabrak kencang', () => {
@@ -44,10 +47,12 @@ test('tiang lampu menahan mobil pelan dan roboh ditabrak kencang', () => {
   expect(slow.solid.knock).toBeNull();
   expect(slow.s.x).toBeLessThan(10);
   expect(slow.hardest).toBeCloseTo(7);
+  expect(slow.struck).toBe(slow.solid);
   const fast = driveInto('streetLamp', sedulur15, 20);
   expect(fast.solid.knock?.heading).toBeCloseTo(0);
   expect(fast.s.speed).toBeCloseTo(20 - 9000 / sedulur15.massKg);
   expect(fast.hardest).toBeCloseTo(9000 / sedulur15.massKg);
+  expect(fast.struck).toBeNull();
 });
 
 test('pohon tidak tertembus pada 200 km/jam, kerucut tidak menghambat', () => {

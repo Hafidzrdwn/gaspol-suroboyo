@@ -10,6 +10,7 @@ import { prefersStillness } from './stillness';
 export type Shifting = 'auto' | 'manual';
 /** `look` hanya tampilannya, `feel` juga mesin dan pengendaranya. */
 export type HeatMode = 'off' | 'look' | 'feel';
+export type PlaceNames = 'off' | 'important' | 'all';
 
 export interface Settings {
   shifting: Record<VehicleClass, Record<InputDevice, Shifting>>;
@@ -22,6 +23,8 @@ export interface Settings {
   touchMirrored: boolean;
   time: TimeChoice;
   heat: HeatMode;
+  /** Nama tempat saat berkendara, di dunia dan di peta kecil. */
+  placeNames: PlaceNames;
   quality: QualityMode;
   fps: FpsMode;
   /** Hasil terakhir pencarian otomatis, supaya pembukaan berikutnya langsung tepat. */
@@ -95,6 +98,7 @@ function readSettings(value: unknown): Settings {
     touchMirrored: booleanOr(fields.touchMirrored, false),
     time: oneOf(fields.time, ['auto', 'subuh', 'siang', 'sore', 'malam'], 'auto'),
     heat: oneOf(fields.heat, ['off', 'look', 'feel'], 'feel'),
+    placeNames: oneOf(fields.placeNames, ['off', 'important', 'all'], 'important'),
     quality: oneOf(fields.quality, ['auto', ...TIERS], 'auto'),
     fps: oneOf(fields.fps, ['auto', '30', '60'], 'auto'),
     detected: readDetected(fields.detected),

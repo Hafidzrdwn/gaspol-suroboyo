@@ -1,6 +1,7 @@
 import { Color, type Scene, Vector3 } from 'three';
 import type { ImpactTier } from '../../sim/damage';
 import type { Solid } from '../../sim/solidProps';
+import type { VehicleClass } from '../../sim/types';
 import { toScene } from '../coords';
 import type { VehicleMotion } from '../motion';
 import type { FallenPart } from '../vehicles/looseParts';
@@ -57,6 +58,13 @@ export interface CrashFrame {
   floorAt(x: number, y: number): number;
 }
 
+/** Kendaraan yang menabrak, dan bagiannya yang lepas di frame ini. */
+export interface CrashSource {
+  cls: VehicleClass;
+  paint: string;
+  fallen: readonly FallenPart[];
+}
+
 const spread = (size: number) => (Math.random() - 0.5) * 2 * size;
 
 /** Percikan, pecahan, dan asap dari kendaraan yang menabrak dan benda yang ditabraknya. */
@@ -77,13 +85,12 @@ export class CrashEffects {
     scene.add(this.debris.mesh);
   }
 
-  /** `fallen` adalah bagian kendaraan yang lepas di frame ini. */
-  update(frame: CrashFrame, fallen: readonly FallenPart[], paint: string, light: number, dt: number): void {
+  update(frame: CrashFrame, source: CrashSource, light: number, dt: number): void {
     const { motion, hit, hitTier, hitAheadM, hitLeftM } = frame;
     if (hit > SPARKS_FROM_MS) this.sparks(frame);
     if (hitTier === 'hard' || hitTier === 'severe') {
-      this.paint.set(paint);
-      this.shatter(frame, fallen);
+      this.paint.set(source.paint);
+      this.shatter(frame, source);
     }
     if (hitTier === 'severe') {
       this.smokingS = SMOKING_S;
@@ -115,7 +122,7 @@ export class CrashEffects {
   }
 
   /** Pecahan terpantul dari titik kena ke arah badan kendaraan, sisanya menyebar. */
-  private shatter({ motion, hit, hitTier, hitAheadM, hitLeftM }: CrashFrame, fallen: readonly FallenPart[]) {
+  private shatter({ motion, hit, hitTier, hitAheadM, hitLeftM }: CrashFrame, { cls, fallen }: CrashSource) {
     this.placeOn(this.from, motion, hitAheadM, hitLeftM, HIT_HEIGHT_M);
     const back = Math.min(5, hit * 0.25) / (Math.hypot(hitAheadM, hitLeftM) || 1);
     const scatter = 1.5 + Math.min(3, hit * 0.12);
@@ -127,7 +134,7 @@ export class CrashEffects {
       this.debris.emit(color, size, this.from, this.velocity);
     };
     const { glass, paint, plastic } = SHARDS[hitTier];
-    for (let i = 0; i < glass; i++) throwOne(GLASS, GLASS_SIZE);
+    if (cls === 'car') for (let i = 0; i < glass; i++) throwOne(GLASS, GLASS_SIZE);
     for (let i = 0; i < paint; i++) throwOne(this.paint, CHIP_SIZE);
     for (let i = 0; i < plastic; i++) throwOne(PLASTIC, CHIP_SIZE);
     for (const { at, size, color } of fallen) {

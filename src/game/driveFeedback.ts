@@ -1,4 +1,4 @@
-import { type Material, playImpact, playSmash, playThump } from '../audio/crashSounds';
+import { playBodyHit, playStruck, playThump } from '../audio/crashSounds';
 import { Horn } from '../audio/horn';
 import { playBubbles, playSplash } from '../audio/waterSounds';
 import type { DriverInput } from '../input/driverInput';
@@ -6,12 +6,14 @@ import { Haptics, type Rumble } from '../input/haptics';
 import { prefersStillness } from '../platform/stillness';
 import type { StageFrame } from '../render/stageFrame';
 import { WATER_LEVEL_M } from '../sim/basin';
+import type { Struck } from '../sim/collide';
 import { type ImpactTier, tierOf } from '../sim/damage';
 import { clamp } from '../sim/math';
 import { BUMP_RULES } from '../sim/roughRoad';
 import type { Solid } from '../sim/solidProps';
-import type { SolidKind } from '../sim/solidRules';
+import type { VehicleClass } from '../sim/types';
 import type { DriveSession } from './driveSession';
+import { voiceOf } from './solidVoices';
 
 const SLOW = { holdS: 0.6, releaseS: 0.2, rate: 0.25, rearmS: 3 } as const;
 const IMPACT_GAP_S = 0.15;
@@ -33,23 +35,9 @@ const SPLASH_RUMBLE: Rumble = { strong: 0.8, weak: 0.6, ms: 320 };
 const BUBBLES_EVERY_S = 0.34;
 const GEAR_RUMBLE: Rumble = { strong: 0, weak: 0.35, ms: 25 };
 
-const MADE_OF: Partial<Record<SolidKind, Material>> = {
-  planter: 'pottery',
-  bin: 'plastic',
-  cone: 'plastic',
-  waterBarrier: 'plastic',
-  cart: 'wood',
-  tent: 'wood',
-  bench: 'wood',
-  flowerStall: 'plastic',
-  flowerBoard: 'wood',
-  barrier: 'concrete',
-  bollard: 'concrete',
-  parapet: 'concrete',
-};
-
 type Hits = Pick<StageFrame, 'hit' | 'hitSide' | 'hitTier' | 'hitAheadM' | 'hitLeftM' | 'splash'> & {
   broken: Solid[];
+  struck: Struck;
 };
 
 /** Mengubah kejadian di sim menjadi gerak lambat, getaran, dan suara. */
@@ -63,6 +51,7 @@ export class DriveFeedback {
     hitAheadM: 0,
     hitLeftM: 0,
     broken: [],
+    struck: null,
     splash: { x: 0, y: 0, speed: 0 },
   };
   private readonly horn = new Horn();
@@ -102,6 +91,7 @@ export class DriveFeedback {
         hitTier: tierOf(impact.speed),
         hitAheadM: impact.aheadM,
         hitLeftM: impact.leftM,
+        struck: impact.struck,
       });
     }
     if (river.splash.speed > hits.splash.speed) Object.assign(hits.splash, river.splash);
@@ -114,7 +104,7 @@ export class DriveFeedback {
   /** Sekali per frame selama berkendara, setelah semua langkah sim. */
   play(session: DriveSession, input: DriverInput, ground: number): void {
     this.horn.hold(input.isHonking, session.spec.cls);
-    this.playImpact();
+    this.playImpact(session.spec.cls);
     this.playSmashes();
     this.feelRiver(session);
     this.feelRoad(session, input, ground);
@@ -129,11 +119,12 @@ export class DriveFeedback {
     this.hits.broken.push(solid);
   };
 
-  private playImpact(): void {
-    const { hit, hitTier } = this.hits;
+  private playImpact(cls: VehicleClass): void {
+    const { hit, hitTier, struck } = this.hits;
     if (hitTier === 'none' || this.sinceImpactS < IMPACT_GAP_S) return;
     this.sinceImpactS = 0;
-    playImpact(hitTier, hit);
+    playBodyHit(cls, hitTier, hit);
+    if (struck) playStruck(voiceOf(struck), hit);
     this.haptics.play(IMPACT_RUMBLE[hitTier]);
     if (hitTier !== 'severe' || this.sinceSlowS < SLOW.rearmS || prefersStillness()) return;
     this.slowS = SLOW.holdS;
@@ -143,8 +134,8 @@ export class DriveFeedback {
   private playSmashes(): void {
     const { broken } = this.hits;
     for (let i = 0; i < Math.min(MOST_SMASHES, broken.length); i++) {
-      const { kind, knock } = broken[i]!;
-      playSmash(MADE_OF[kind] ?? 'metal', knock?.speed ?? 0);
+      const solid = broken[i]!;
+      playStruck(voiceOf(solid), solid.knock?.speed ?? 0);
     }
     if (broken.length > 0) this.haptics.play(SMASH_RUMBLE);
   }

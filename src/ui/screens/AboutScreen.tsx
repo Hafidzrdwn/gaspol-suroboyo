@@ -38,5 +38,16 @@ export const AboutScreen = () => (
         Arromy, CC BY 4.0, lewat Wikimedia Commons. Semuanya dipotong dan diwarnai ulang. Nama tokonya rekaan.
       </p>
     </section>
+    <section class={styles.group}>
+      <h3>Bunyi dan ikon peta</h3>
+      <p>
+        Bunyi tempat sampah, tiang, dan daun:{' '}
+        <a href="https://commons.wikimedia.org/wiki/Category:Gravity_Sound" target="_blank" rel="noreferrer">
+          Gravity Sound
+        </a>
+        , CC BY 4.0, dipotong dan dicampur. Bunyi lain dari SSE Library, Red Library, Gold Tape, dan Joseph
+        Sardin (BigSoundBank), CC0. Ikon tempat dari Maki, CC0.
+      </p>
+    </section>
   </Panel>
 );

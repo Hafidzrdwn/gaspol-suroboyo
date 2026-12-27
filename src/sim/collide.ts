@@ -1,3 +1,4 @@
+import type { SolidKind } from './solidRules';
 import type { VehicleSpec, VehicleState } from './types';
 
 export interface Segment {
@@ -9,12 +10,16 @@ export interface Segment {
 
 export type ImpactSide = 'front' | 'flank' | 'rear';
 
+/** Yang menahan kendaraan. `null` untuk benda yang roboh, karena sudah dicatat tersendiri. */
+export type Struck = 'wall' | { kind: SolidKind; form: number } | null;
+
 export interface Impact {
   speed: number;
   side: ImpactSide;
   /** Titik kena dari tengah kendaraan: ke depan dan ke kiri, dalam meter. */
   aheadM: number;
   leftM: number;
+  struck: Struck;
 }
 
 const CELL_M = 16;
@@ -53,7 +58,7 @@ export class SegmentGrid {
   }
 }
 
-export const createImpact = (): Impact => ({ speed: 0, side: 'front', aheadM: 0, leftM: 0 });
+export const createImpact = (): Impact => ({ speed: 0, side: 'front', aheadM: 0, leftM: 0, struck: null });
 
 /** Mendorong kendaraan keluar dari dinding dan menulis tumbukan terkeras langkah ini ke `impact`. */
 export function resolveWalls(spec: VehicleSpec, s: VehicleState, grid: SegmentGrid, impact: Impact): void {
@@ -117,6 +122,7 @@ export function bounceOff(s: VehicleState, nx: number, ny: number, overlap: numb
   s.slip = -vx * sin + vy * cos;
   if (-into <= impact.speed) return false;
   impact.speed = -into;
+  impact.struck = 'wall';
   impact.side = impactSideOf(-(nx * cos + ny * sin));
   return true;
 }
@@ -147,6 +153,7 @@ export function slowDown(
   s.slip += lost * (ny * cos - nx * sin);
   if (felt <= impact.speed) return false;
   impact.speed = felt;
+  impact.struck = null;
   impact.side = impactSideOf(-ahead);
   return true;
 }
