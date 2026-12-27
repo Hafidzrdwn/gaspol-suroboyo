@@ -15,6 +15,8 @@ import type { VehicleLook } from './vehicles/vehicleLook';
 import { VehicleView } from './vehicles/vehicleView';
 
 const BRAKING_MS = 0.3;
+/** Asap dan debu tepat di bawah lampu jalan, dibanding siang hari. */
+const STREET_LIT = 0.5;
 /** Bagian hentakan jalan yang ikut menggoyang kamera. */
 const SEEN_HEAVE: Record<CameraMode, number> = { rider: 0.8, wheel: 1, chase: 0.25, far: 0.1 };
 
@@ -22,7 +24,7 @@ const SEEN_HEAVE: Record<CameraMode, number> = { rider: 0.8, wheel: 1, chase: 0.
 export class VehicleStage {
   private readonly view: View;
   private readonly world: Daylight;
-  private readonly headlight: Headlight;
+  private readonly headlight = new Headlight();
   private readonly effects: VehicleEffects;
   private hasSunShadow = false;
   private limits: Pick<Quality, 'particles' | 'debris'> = { particles: 0, debris: 0 };
@@ -40,7 +42,6 @@ export class VehicleStage {
     this.view = view;
     this.world = world;
     this.rig = new CameraRig(view.camera);
-    this.headlight = new Headlight(world.scene);
     this.effects = new VehicleEffects(world.scene);
     this.look = look;
     this.spec = spec;
@@ -124,11 +125,12 @@ export class VehicleStage {
     this.stance.update(motion, this.spec, frame.groundAt, dt);
     this.stance.applyTo(this.body.model, motion.heave);
     this.view.camera.position.y += this.stance.height + (motion.heave + motion.dip) * SEEN_HEAVE[this.mode];
-    this.headlight.update(motion, cls, world.lamps);
+    this.headlight.update(this.body.model, this.body.lampPower);
     const { particles, debris } = this.limits;
     this.effects.setLimit(world.effects.particles ? particles : 0, debris);
     const source = { cls, paint: this.look.paint, fallen: this.body.model.takeFallen() };
-    this.effects.update(frame, source, world.brightness, dt);
+    const light = Math.min(1, world.brightness + STREET_LIT * world.lampAt(motion.x, motion.y));
+    this.effects.update(frame, source, light, dt);
     world.update(this.view.camera, motion, dt);
     const cockpit = this.mode === 'rider' && !this.isDown ? this.cockpit : null;
     if (cockpit) {
@@ -147,7 +149,7 @@ export class VehicleStage {
     const { world, view } = this;
     this.body.setSeen(true);
     this.body.update(parked, false, world, dt);
-    this.headlight.update(parked, this.cls, world.lamps);
+    this.headlight.update(this.body.model, this.body.lampPower);
     placeTourCamera(view.camera, from);
     world.update(view.camera, from, dt);
     world.mirrorSky(view.renderer);

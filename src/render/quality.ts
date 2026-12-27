@@ -29,10 +29,14 @@ export interface Quality {
   waterMirror: boolean;
   /** Pendar layar penuh dan berkas cahaya. Di HP tidak pernah dipakai. */
   bloom: boolean;
+  /** Udara panas menggoyang gambar di atas aspal. Perlu menyalin sebagian layar. */
+  shimmer: boolean;
   /** Kedalaman kota digambar lebih dulu. Percuma dengan shader murah, dan GPU HP sudah melakukannya sendiri. */
   depthFirst: boolean;
   sway: boolean;
   particles: number;
+  /** Banyaknya debu melayang di berkas cahaya, 0 sampai 1. */
+  dust: number;
   /** Pecahan benda dan bodi yang tergambar bersamaan. */
   debris: number;
 }
@@ -53,9 +57,11 @@ export const QUALITY: Record<QualityTier, Quality> = {
     mirrors: false,
     waterMirror: false,
     bloom: false,
+    shimmer: false,
     depthFirst: false,
     sway: false,
     particles: 20,
+    dust: 0,
     debris: 28,
   },
   medium: {
@@ -73,9 +79,11 @@ export const QUALITY: Record<QualityTier, Quality> = {
     mirrors: false,
     waterMirror: false,
     bloom: false,
+    shimmer: false,
     depthFirst: true,
     sway: true,
     particles: 40,
+    dust: 0.45,
     debris: 44,
   },
   high: {
@@ -93,9 +101,11 @@ export const QUALITY: Record<QualityTier, Quality> = {
     mirrors: true,
     waterMirror: true,
     bloom: false,
+    shimmer: true,
     depthFirst: true,
     sway: true,
     particles: 60,
+    dust: 0.8,
     debris: 64,
   },
   ultra: {
@@ -113,9 +123,11 @@ export const QUALITY: Record<QualityTier, Quality> = {
     mirrors: true,
     waterMirror: true,
     bloom: true,
+    shimmer: true,
     depthFirst: true,
     sway: true,
     particles: 80,
+    dust: 1,
     debris: 80,
   },
 };
@@ -140,6 +152,11 @@ export const allEffects = () => ({
   waterMirror: true,
   caustics: true,
   halos: true,
+  lampMap: true,
+  adaptation: true,
+  heat: true,
+  shimmer: true,
+  dust: true,
   bloom: true,
   particles: true,
   depthFirst: true,

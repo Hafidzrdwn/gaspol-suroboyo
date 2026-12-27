@@ -15,6 +15,7 @@ const murk: Air = {
   toSun: new Vector3(0, 1, 0),
   glare: 0,
   hazePerM: 0.22,
+  smog: 0,
   farM: SEEN_M,
 };
 

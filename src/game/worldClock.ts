@@ -1,5 +1,6 @@
-import { wibHours } from '../platform/clockWib';
+import { wibHours, wibMonth } from '../platform/clockWib';
 import { readLaunchOptions } from '../platform/launchOptions';
+import { airTemperatureC } from '../sim/climate';
 
 const REFRESH_MS = 1000;
 
@@ -17,6 +18,7 @@ class WorldClock {
   /** Jam dari alamat atau panel debug, menang atas pilihan pemain. */
   fixed: number | null = readLaunchOptions().time;
   choice: TimeChoice = 'auto';
+  private readonly month = wibMonth(new Date());
   private live = 0;
   private readAt = Number.NEGATIVE_INFINITY;
 
@@ -29,6 +31,11 @@ class WorldClock {
       this.readAt = now;
     }
     return this.live;
+  }
+
+  /** Suhu udara untuk jam permainan ini di bulan yang sedang berjalan. */
+  temperatureC(): number {
+    return airTemperatureC(this.month, this.hours());
   }
 }
 

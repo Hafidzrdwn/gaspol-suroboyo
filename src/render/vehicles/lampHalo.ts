@@ -48,13 +48,15 @@ function spotsOf({ geometry }: Mesh, sizeM: number): HaloSpot[] {
   return lamps.map((lamp) => ({ at: lamp.getCenter(p).toArray(), sizeM }));
 }
 
+export const headlightSpots = ({ headlights }: VehicleModel) => spotsOf(headlights, FRONT_M);
+
 /** Pendar lampu depan, belakang, dan rem di satu mesh kecil yang ikut badan kendaraan. */
 export class LampHalo {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>;
 
-  constructor({ headlights, brakeLights }: VehicleModel) {
-    const front = spotsOf(headlights, FRONT_M);
-    const rear = spotsOf(brakeLights, REAR_M);
+  constructor(model: VehicleModel) {
+    const front = headlightSpots(model);
+    const rear = spotsOf(model.brakeLights, REAR_M);
     const { position, corner, halo } = haloQuads([...front, ...rear]);
     const perSpot = halo.length / (front.length + rear.length);
     const ahead = halo.map((_, i) => (i < front.length * perSpot ? 1 : -1));

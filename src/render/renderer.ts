@@ -1,11 +1,14 @@
 import {
   ACESFilmicToneMapping,
+  type Camera,
   PerspectiveCamera,
   type Scene,
+  type Texture,
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
 import type { Film } from './film';
+import { HeatShimmer } from './heatShimmer';
 import { PLAYER_ONLY_LAYER } from './layers';
 import type { Daylight } from './sky/daylight';
 
@@ -33,15 +36,26 @@ export interface View {
   dispose(): void;
 }
 
-/** Kokpit digambar di atas dunia dengan kedalaman yang dikosongkan. */
+/** Alat gambar satu layar. */
+export interface Stage {
+  renderer: WebGLRenderer;
+  camera: PerspectiveCamera;
+  shimmer: HeatShimmer;
+}
+
+/**
+ * Kokpit digambar di atas dunia dengan kedalaman yang dikosongkan. `drawn` adalah gambar HDR yang sedang
+ * dilukis, atau `null` kalau langsung ke kanvas.
+ */
 export function drawLayers(
-  renderer: WebGLRenderer,
-  scene: Scene,
-  camera: PerspectiveCamera,
+  { renderer, camera, shimmer }: Stage,
+  world: Daylight,
   overlay: Overlay | null,
+  drawn: Texture | null,
 ): void {
   renderer.autoClear = true;
-  renderer.render(scene, camera);
+  renderer.render(world.scene, camera);
+  shimmer.render(renderer, world, camera, drawn);
   if (!overlay) return;
   renderer.autoClear = false;
   renderer.clearDepth();
@@ -50,7 +64,11 @@ export function drawLayers(
 }
 
 /** Shader untuk gambar HDR berbeda dari shader kanvas. */
-function compileLayers(renderer: WebGLRenderer, layers: readonly Overlay[], isHdr: boolean): void {
+function compileLayers(
+  renderer: WebGLRenderer,
+  layers: ReadonlyArray<{ scene: Scene; camera: Camera }>,
+  isHdr: boolean,
+): void {
   const target = isHdr ? new WebGLRenderTarget(1, 1) : null;
   renderer.setRenderTarget(target);
   for (const { scene, camera } of layers) renderer.compile(scene, camera);
@@ -112,6 +130,7 @@ export function createView(canvas: HTMLCanvasElement): View {
   camera.layers.enable(PLAYER_ONLY_LAYER);
   let [maxPixelRatio, pixelShare] = [1, 1];
   const film = new FilmSlot(renderer);
+  const stage = { renderer, camera, shimmer: new HeatShimmer() };
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
@@ -135,16 +154,18 @@ export function createView(canvas: HTMLCanvasElement): View {
       return film.current !== null;
     },
     async compile(world, overlay, isHdr = film.isWanted) {
-      compileLayers(renderer, [{ scene: world.scene, camera }, overlay], isHdr);
+      compileLayers(renderer, [{ scene: world.scene, camera }, overlay, stage.shimmer], isHdr);
       await Promise.all([film.loading, allCompiled(renderer)]);
     },
     render(world, overlay) {
       renderer.info.reset();
-      if (film.current) film.current.render(world, camera, overlay);
-      else drawLayers(renderer, world.scene, camera, overlay);
+      renderer.toneMappingExposure = world.eye.exposure;
+      if (film.current) film.current.render(stage, world, overlay);
+      else drawLayers(stage, world, overlay, null);
     },
     dispose() {
       film.set(false);
+      stage.shimmer.dispose();
       observer.disconnect();
       renderer.dispose();
     },

@@ -5,11 +5,11 @@ import {
   HemisphereLight,
   type PerspectiveCamera,
   Scene,
-  SRGBColorSpace,
   Vector3,
   type WebGLRenderer,
 } from 'three';
 import { WATER_LEVEL_M } from '../../sim/basin';
+import { heatShare } from '../../sim/climate';
 import type { GroundFocus } from '../motion';
 import { allEffects, QUALITY, type Quality } from '../quality';
 import type { View } from '../renderer';
@@ -17,25 +17,20 @@ import { createBlankSurfaces } from '../textures/surfaceTexture';
 import { installAir, setAir } from './air';
 import { atmosphereAt } from './atmosphere';
 import { placeCelestials } from './celestialPath';
+import { Eye } from './eye';
 import { murkAt } from './murk';
 import { createSkyDome } from './skyDome';
-import { SkyMirror, skyLook } from './skyMirror';
+import { SkyMirror } from './skyMirror';
+import { brightnessOf, lampsAt, paintSky } from './skyPaint';
 import { SunGlare } from './sunGlare';
 import { SunShadow } from './sunShadow';
-import { setFromScreen } from './toneCurve';
 
 const GROUND_BOUNCE = '#8a7a68';
 const WHITE = new Color('#ffffff');
-/** Cahaya langit dibuat lebih pucat dari langitnya, supaya sisi teduh tidak biru pekat. */
-const SKY_LIGHT_PALE = 0.55;
 const NO_FOG_M = 1e6;
-/** Lampu menyala bertahap di sekitar ambang malam 0,35. */
-const LAMPS_ON = { from: 0.35, to: 0.45 } as const;
 const REFRESH_H = 1 / 1200;
-/** Selama ini langit yang dipantulkan kendaraan belum terasa berbeda. */
-const MIRROR_STALE_H = 0.1;
-/** Jumlah kekuatan matahari dan langit di siang terik. */
-const FULL_POWER = 5.4;
+/** Matahari sekuat ini membuat beda teduh dan terbuka paling terasa. */
+const FULL_SUN = 3;
 
 /** Dunia beserta langit, cahaya, kabut, dan bayangan yang mengikuti jam. */
 export class Daylight {
@@ -52,15 +47,20 @@ export class Daylight {
   treesMs = 0;
   /** 0 mati, 1 menyala: lampu jalan, jendela, dan kendaraan. */
   lamps = 0;
+  /** 0 sejuk, 1 terik. Menentukan fatamorgana dan getar panas. */
+  heat = 0;
+  readonly eye = new Eye();
   /** Kamera di bawah permukaan Kalimas. */
   isUnderwater = false;
   /** Spion dan pantulan air digambar bergantian, jadi tidak pernah keduanya di satu frame. */
   isOddFrame = false;
-  protected quality = QUALITY.high;
+  quality = QUALITY.high;
   protected readonly surfaces = { value: createBlankSurfaces() };
   protected readonly time = { value: 0 };
   /** Awan dan aspal baru tampil setelah teksturnya jadi. */
   protected hasSurfaces = false;
+  /** Matahari tertutup gedung atau tajuk pohon dari tempat kamera. */
+  protected isShaded = false;
   private readonly light = new Color();
   private readonly toSun = new Vector3();
   private readonly air = {
@@ -70,6 +70,7 @@ export class Daylight {
     toSun: this.toSun,
     glare: 0,
     hazePerM: 0,
+    smog: 0,
     farM: 1,
   };
   private readonly skyUniforms = {
@@ -82,9 +83,7 @@ export class Daylight {
   private readonly dome = createSkyDome(this.skyUniforms);
   private readonly glare = new SunGlare(this.toSun);
   private readonly shadow = new SunShadow(this.sun);
-  private readonly skyMirror = new SkyMirror(this.dome, this.sun, this.sky);
-  private mirroredHours = Number.NaN;
-  private mirroredClouds = false;
+  private readonly skyMirror = new SkyMirror(this.dome, this.toShine, this.sun, this.sky);
   private readonly path = {
     toSun: this.toSun,
     toMoon: this.skyUniforms.uToMoon.value,
@@ -92,11 +91,13 @@ export class Daylight {
     toShine: this.toShine,
   };
   private readonly clock: () => number;
+  private readonly temperature: () => number;
   private shown = atmosphereAt(12);
   private shownHours = Number.NaN;
 
-  constructor(clock: () => number) {
+  constructor(clock: () => number, temperature: () => number = () => 0) {
     this.clock = clock;
+    this.temperature = temperature;
     installAir();
     // Hanya penanda supaya bahan memakai kabut. Isinya diatur `setAir`.
     this.scene.fog = new Fog(WHITE);
@@ -106,7 +107,7 @@ export class Daylight {
 
   /** Kekuatan cahaya kasar 0 sampai 1, untuk benda yang tidak dihitung cahayanya. */
   get brightness(): number {
-    return Math.min(1, 0.12 + (this.sun.intensity + this.sky.intensity) / FULL_POWER);
+    return brightnessOf(this.sun, this.sky);
   }
 
   setQuality(quality: Quality): void {
@@ -123,6 +124,7 @@ export class Daylight {
     this.time.value += dt;
     air.glare = effects.glare ? shown.glare : 0;
     air.hazePerM = effects.haze ? shown.hazePerM : 0;
+    air.smog = effects.haze ? shown.smog : 0;
     air.farM = effects.haze ? this.fogFarM : NO_FOG_M;
     const depthM = WATER_LEVEL_M - camera.position.y;
     this.isUnderwater = depthM > 0;
@@ -132,25 +134,44 @@ export class Daylight {
     this.dome.position.copy(camera.position);
     this.glare.update(camera, this.toSun, this.light, this.isUnderwater ? 0 : air.glare, dt);
     this.shadow.follow(focus, this.toLight);
+    const isShaded = effects.adaptation && this.isShaded && !this.isUnderwater;
+    this.eye.update(isShaded ? this.sunny : 0, dt);
   }
 
-  /** Langit untuk pantulan kendaraan, digambar ulang hanya kalau sudah berubah. */
+  /** 0 di malam hari, 1 saat matahari penuh menyinari jalan. */
+  get sunny(): number {
+    const direct = this.sun.intensity * Math.max(0, this.toLight.y);
+    return Math.min(1, direct / FULL_SUN) * (1 - this.lamps);
+  }
+
+  /** Lama dunia ini digambar, untuk semua yang bergoyang. */
+  get seconds(): number {
+    return this.time.value;
+  }
+
+  /** Langit untuk pantulan kendaraan. */
   mirrorSky(renderer: WebGLRenderer): void {
-    const { effects, hasSurfaces, shownHours } = this;
-    const isOn = this.quality.skyMirror && effects.skyMirror;
-    skyLook.uHasSky.value = Number(isOn);
-    skyLook.uToShine.value = this.toShine;
-    skyLook.uShine.value = Number(effects.gloss);
-    skyLook.uRim.value = Number(effects.rim);
-    const isFresh = Math.abs(shownHours - this.mirroredHours) < MIRROR_STALE_H;
-    if (!isOn || (isFresh && this.mirroredClouds === hasSurfaces)) return;
-    this.skyMirror.draw(renderer, this.sun, this.sky);
-    this.mirroredHours = shownHours;
-    this.mirroredClouds = hasSurfaces;
+    const { effects, quality, shownHours: hours, hasSurfaces: hasClouds } = this;
+    this.skyMirror.refresh(renderer, {
+      isOn: quality.skyMirror && effects.skyMirror,
+      hours,
+      hasClouds,
+      effects,
+    });
+  }
+
+  /** Menggambar dunia sekali lagi untuk cermin dan pantulan. Kota menyederhanakan isinya dulu. */
+  sketch(draw: () => void): void {
+    draw();
   }
 
   /** Pantulan di sungai, dipanggil setelah dunia digambar. Hanya kota yang punya sungai. */
   mirrorWater(_view: View, _dt: number): void {}
+
+  /** Terang lampu jalan di tanah, 1 tepat di bawah satu lampu. Hanya kota yang punya lampu jalan. */
+  lampAt(_x: number, _y: number): number {
+    return 0;
+  }
 
   /** 0 di malam hari, 1 saat matahari rendah paling menyilaukan. */
   get glarePower(): number {
@@ -169,19 +190,11 @@ export class Daylight {
     const { air, light, sun, sky } = this;
     this.shown = atmosphereAt(hours);
     this.shownHours = hours;
-    const { skyTop, skyBottom, lightPower, skyPower, night, light: shine } = this.shown;
-    setFromScreen(air.top, skyTop);
-    setFromScreen(air.bottom, skyBottom);
-    light.setRGB(shine[0] / 255, shine[1] / 255, shine[2] / 255, SRGBColorSpace);
+    this.heat = heatShare(this.temperature());
+    const { lightPower, night } = this.shown;
+    paintSky(this.shown, air, light, sky);
     this.skyUniforms.uDay.value = 1 - night;
     sun.intensity = lightPower * placeCelestials(hours, this.path);
-    // Hanya rona langit yang dipakai. Terangnya sudah diatur `skyPower`.
-    const { r, g, b } = air.top;
-    sky.color
-      .copy(air.top)
-      .multiplyScalar(1 / Math.max(r, g, b))
-      .lerp(WHITE, SKY_LIGHT_PALE);
-    sky.intensity = skyPower;
-    this.lamps = Math.min(1, Math.max(0, (night - LAMPS_ON.from) / (LAMPS_ON.to - LAMPS_ON.from)));
+    this.lamps = lampsAt(night);
   }
 }

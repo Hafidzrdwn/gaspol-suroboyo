@@ -56,7 +56,7 @@ void paintAsphalt(inout CitySurface city, Spot place, vec2 way, vec2 blur) {
   float rim = vRoad.w * step(0.5, vRoad.x) * smoothstep(vRoad.x - 1.0, vRoad.x, abs(way.x));
   shade *= 1.0 - 0.16 * vRoad.w * smoothstep(vRoad.x - 0.22, vRoad.x, abs(way.x));
   city.tone *= shade * mix(vec3(1.04, 1.0, 0.92), vec3(1.1, 1.0, 0.84), vRoad.z * vRoad.w);
-  city.tone = mix(city.tone, vec3(0.2, 0.165, 0.12), 0.22 * rim * (0.4 + blotch));
+  city.tone = mix(city.tone, vec3(0.23, 0.185, 0.13), 0.36 * rim * (0.4 + blotch));
   city.gloss = (0.3 + 0.3 * wear + 0.35 * track + oil) * (0.35 + 1.3 * fine.r) * (1.0 - 0.6 * rim);
   city.rough = 0.62 - 0.1 * track - 0.2 * oil;
   dent(city, fine, 0.5);

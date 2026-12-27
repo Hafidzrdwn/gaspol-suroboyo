@@ -8,6 +8,8 @@ import type { Condition, VehicleClass } from '../sim/types';
 import { prefersStillness } from './stillness';
 
 export type Shifting = 'auto' | 'manual';
+/** `look` hanya tampilannya, `feel` juga mesin dan pengendaranya. */
+export type HeatMode = 'off' | 'look' | 'feel';
 
 export interface Settings {
   shifting: Record<VehicleClass, Record<InputDevice, Shifting>>;
@@ -19,6 +21,7 @@ export interface Settings {
   touchScale: number;
   touchMirrored: boolean;
   time: TimeChoice;
+  heat: HeatMode;
   quality: QualityMode;
   fps: FpsMode;
   /** Hasil terakhir pencarian otomatis, supaya pembukaan berikutnya langsung tepat. */
@@ -91,6 +94,7 @@ function readSettings(value: unknown): Settings {
     touchScale: numberOr(fields.touchScale, 1, TOUCH_SCALE.min, TOUCH_SCALE.max),
     touchMirrored: booleanOr(fields.touchMirrored, false),
     time: oneOf(fields.time, ['auto', 'subuh', 'siang', 'sore', 'malam'], 'auto'),
+    heat: oneOf(fields.heat, ['off', 'look', 'feel'], 'feel'),
     quality: oneOf(fields.quality, ['auto', ...TIERS], 'auto'),
     fps: oneOf(fields.fps, ['auto', '30', '60'], 'auto'),
     detected: readDetected(fields.detected),

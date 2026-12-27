@@ -86,11 +86,11 @@ export class RearView {
    * Dipanggil setelah dunia digambar, jadi peta bayangannya tinggal dipakai lagi.
    * `isHdr` kalau dunia juga digambar ke gambar HDR dulu, bukan langsung ke kanvas.
    */
-  draw(renderer: WebGLRenderer, { scene, isOddFrame }: Daylight, eye: Camera, isHdr: boolean): void {
+  draw(renderer: WebGLRenderer, world: Daylight, eye: Camera, isHdr: boolean): void {
     this.uniforms.uIsLive.value = 1;
     if (this.isHdr !== isHdr) this.dispose();
     this.isHdr = isHdr;
-    if (this.target && isOddFrame) return;
+    if (this.target && world.isOddFrame) return;
     this.target ??= createWorldTarget(SIZE.width, SIZE.height, isHdr);
     this.uniforms.uBehind.value = this.target.texture;
     this.camera.position.copy(eye.position);
@@ -98,7 +98,7 @@ export class RearView {
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(this.target);
-    renderer.render(scene, this.camera);
+    world.sketch(() => renderer.render(world.scene, this.camera));
     renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate = true;
   }

@@ -19,6 +19,7 @@ export const firstFrame = (
   grid: world.grid,
   reading: emptyReading(),
   surface: 'asphalt',
+  dust: 0,
   ground: 0,
   ...hits,
   groundAt: (x, y) => world.heightAt?.(x, y) ?? 0,
@@ -34,6 +35,7 @@ export function refreshFrame(frame: StageFrame, session: DriveSession): void {
   const { state, visual, river } = session;
   frame.ground = frame.groundAt(visual.x, visual.y);
   frame.surface = session.surface;
+  frame.dust = session.world.dustAt?.(visual.x, visual.y) ?? 0;
   frame.condition = state.condition;
   frame.down = downShare(state);
   frame.flung = river.riderAt(visual.flightS);

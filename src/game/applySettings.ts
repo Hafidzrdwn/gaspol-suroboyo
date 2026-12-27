@@ -4,11 +4,11 @@ import type { Drive } from './drive';
 import { changeSettings, settings } from './saveGame';
 
 /** Menerapkan pengaturan ke permainan setiap kali ada yang berubah. */
-export function applySettings({ graphics, stage, session, input, feedback }: Drive): () => void {
+export function applySettings({ graphics, stage, session, input, feedback, scene }: Drive): () => void {
   graphics.onDetected = (detected) => changeSettings({ detected });
   return effect(() => {
-    const { quality, fps, detected, cameraShake, vibration, camera, shifting, touchLayout, wearAndFuel } =
-      settings.value;
+    const { quality, fps, detected, cameraShake, vibration, camera } = settings.value;
+    const { shifting, touchLayout, wearAndFuel, heat } = settings.value;
     if (graphics.mode !== quality || graphics.fpsMode !== fps) graphics.choose(quality, fps, detected);
     stage.feel.shake = Number(cameraShake);
     feedback.haptics.isOn = vibration;
@@ -16,5 +16,6 @@ export function applySettings({ graphics, stage, session, input, feedback }: Dri
     session.manualShift = shifting[session.spec.cls][lastDevice.value] === 'manual';
     session.useConsequences(wearAndFuel);
     input.touch.layout = touchLayout;
+    scene.effects.heat = heat !== 'off';
   });
 }

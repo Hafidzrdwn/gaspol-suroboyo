@@ -16,6 +16,8 @@ const DUST: Puff = {
   lifeS: 1.1,
   fallMS2: 0.2,
 };
+/** Debu tipis yang mengendap di tepi aspal. */
+const ROADSIDE_DUST: Puff = { ...DUST, opacity: 0.26, fromM: 0.3, toM: 1.7, lifeS: 1 };
 const SMOKE: Puff = {
   color: new Color('#d9dcdf'),
   opacity: 0.3,
@@ -35,6 +37,7 @@ const ENGINE_SMOKE: Puff = {
 const DUST_FROM_MS = 3;
 const DUST_PER_M = 1.6;
 const MAX_DUST_PER_S = 24;
+const ROADSIDE = { fromMS: 6, perM: 1.8 } as const;
 const SLIDE_FROM_MS = 1.6;
 const SMOKE_PER_S = 30;
 const SMOKING_ENGINE = 0.3;
@@ -58,6 +61,8 @@ const TREAD_HALF_M: Record<VehicleClass, number> = { bike: 0.045, car: 0.085 };
 
 export interface EffectFrame extends CrashFrame, WaterFrame {
   surface: Surface;
+  /** Banyaknya debu di permukaan jalan, 0 sampai 1. */
+  dust: number;
   control: ControlInput;
   condition: Condition;
   /** Tinggi tanah di bawah kendaraan dalam meter. */
@@ -119,10 +124,12 @@ export class VehicleEffects {
     const speed = Math.abs(motion.speed);
     const isSliding = Math.abs(motion.slip) > SLIDE_FROM_MS || (control.handbrake && speed > DUST_FROM_MS);
     const isDusty = surface === 'dirt' && speed > DUST_FROM_MS;
-    const dustRate = Math.min(MAX_DUST_PER_S, speed * DUST_PER_M);
-    const smokeRate = isSliding ? SMOKE_PER_S : 0;
-    this.owed = Math.min(4, this.owed + (isDusty ? dustRate : smokeRate) * dt);
-    for (; this.owed >= 1; this.owed--) this.trail(isDusty ? DUST : SMOKE, motion, cls, light);
+    const roadside = isDusty || speed < ROADSIDE.fromMS ? 0 : frame.dust * ROADSIDE.perM;
+    const dustRate = Math.min(MAX_DUST_PER_S, speed * (isDusty ? DUST_PER_M : roadside));
+    const isSmoking = isSliding && !isDusty;
+    this.owed = Math.min(4, this.owed + (isSmoking ? SMOKE_PER_S : dustRate) * dt);
+    const puff = isSmoking ? SMOKE : isDusty ? DUST : ROADSIDE_DUST;
+    for (; this.owed >= 1; this.owed--) this.trail(puff, motion, cls, light);
     this.smokeEngine(frame, cls, light, dt);
     const isLocked = control.brake > LOCKED_BRAKE && motion.speed > LOCKED_FROM_MS;
     if (frame.down === 0 && (isSliding || isDusty || isLocked)) this.mark(frame, cls);

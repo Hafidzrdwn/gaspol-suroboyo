@@ -14,6 +14,8 @@ const COCKPIT_FOV_DEG = 70;
 const NEAR_M = 0.03;
 const FAR_M = 6;
 const HAND_RESPONSE_S = 0.07;
+/** Cahaya lampu jalan yang sampai ke dalam kokpit, dalam satuan cahaya langit. */
+const STREET_LIGHT = 2.2;
 
 /** Kokpit di scene sendiri, digambar setelah dunia dengan kedalaman baru. */
 export class CockpitStage {
@@ -58,7 +60,8 @@ export class CockpitStage {
     this.sun.position.copy(world.toLight);
     this.sky.color.copy(world.sky.color);
     this.sky.groundColor.copy(world.sky.groundColor);
-    this.sky.intensity = world.sky.intensity;
+    // Dasbor dan tangan ikut terang tiap kali lewat di bawah lampu jalan.
+    this.sky.intensity = world.sky.intensity + STREET_LIGHT * world.lampAt(motion.x, motion.y);
     this.cockpit.panel.dim(world.lamps);
     this.rear.face(motion.yaw);
   }

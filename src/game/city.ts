@@ -62,6 +62,7 @@ function driveWorld(
       return surface === 'dirt' && sites.some((site) => isInSite(site, x, y)) ? 'paving' : surface;
     },
     heightAt,
+    dustAt: (x, y) => map.roads.dustAt(x, y),
     recover({ x, y, yaw }) {
       const hit = map.roads.nearest(x, y);
       return hit ? poseOnRoad(hit, yaw, map.walls) : start;
@@ -91,7 +92,14 @@ export async function loadCity(onProgress: (share: number) => void, last: Pose |
   ]);
   const solids = new SolidGrid();
   const rough = new RoughRoad();
-  const scene = new CityScene(() => worldClock.hours(), map.signals, solids, rough, models);
+  const scene = new CityScene(
+    () => worldClock.hours(),
+    () => worldClock.temperatureC(),
+    map.signals,
+    solids,
+    rough,
+    models,
+  );
   // Tanpa gambar pun papan tetap ada, hanya polos.
   scene.loadSigns().catch(() => undefined);
   const start = startOf(map);

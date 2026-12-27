@@ -15,6 +15,10 @@ export function wibHours(date: Date): number {
   return read('hour') + read('minute') / 60 + read('second') / 3600;
 }
 
+const wibMonthNumber = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', month: 'numeric' });
+/** 1 Januari sampai 12 Desember. */
+export const wibMonth = (date: Date): number => Number(wibMonthNumber.format(date));
+
 export function formatHours(hours: number): string {
   const totalMinutes = Math.floor(hours * 60 + ROUNDING_MINUTES);
   const pad = (value: number) => String(value).padStart(2, '0');

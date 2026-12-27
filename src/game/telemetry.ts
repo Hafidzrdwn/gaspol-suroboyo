@@ -18,6 +18,8 @@ export const manualShift = signal(false);
 export const cameraMode = signal<CameraMode>('chase');
 export const energyShare = signal(1);
 export const clockText = signal('');
+/** Suhu udara dalam derajat, dibulatkan. */
+export const temperature = signal(0);
 /** Misalnya "Mesin 62%, ban 50%". Kosong kalau semua masih baik. */
 export const wear = signal('');
 /** Pengendara sedang tergeletak. */
@@ -72,6 +74,7 @@ export function publishTelemetry(
   cameraMode.value = seen.mode;
   energyShare.value = Math.round(reading.energy * 100) / 100;
   clockText.value = formatHours(worldClock.hours());
+  temperature.value = Math.round(worldClock.temperatureC());
   isDown.value = session.isDown;
   isUnderwater.value = seen.isUnderwater;
   rescue.value = session.river.rescueS > RESCUE_ENDS_S ? session.river.rescued : null;

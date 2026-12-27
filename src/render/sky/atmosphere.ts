@@ -14,6 +14,8 @@ export interface Atmosphere {
   glare: number;
   /** Kabut tipis per meter di dekat tanah. */
   hazePerM: number;
+  /** Tebalnya lapisan polusi cokelat di kaki langit. */
+  smog: number;
 }
 
 interface Keyframe extends Atmosphere {
@@ -28,7 +30,14 @@ function hexToRgb(hex: string): Rgb {
 }
 
 type Colors = readonly [skyTop: string, skyBottom: string, light: string];
-type Powers = readonly [light: number, sky: number, night: number, glare: number, hazePerM: number];
+type Powers = readonly [
+  light: number,
+  sky: number,
+  night: number,
+  glare: number,
+  hazePerM: number,
+  smog: number,
+];
 
 const keyframe = (hour: number, colors: Colors, powers: Powers): Keyframe => ({
   hour,
@@ -40,18 +49,23 @@ const keyframe = (hour: number, colors: Colors, powers: Powers): Keyframe => ({
   night: powers[2],
   glare: powers[3],
   hazePerM: powers[4],
+  smog: powers[5],
 });
-const night = (hour: number) => keyframe(hour, ['#0D1529', '#2C3248', '#A9BCE0'], [0.6, 0.85, 1, 0, 0.0007]);
-const noon = (hour: number) => keyframe(hour, ['#3F86C4', '#CFE2EA', '#FFF6E3'], [3.7, 1.7, 0, 0.45, 0.0005]);
+const night = (hour: number) =>
+  keyframe(hour, ['#0D1529', '#2C3248', '#A9BCE0'], [0.5, 0.62, 1, 0, 0.0007, 0.3]);
+/** Langit pucat karena uap air dan debu, dan bayangannya pekat karena matahari nyaris tegak lurus. */
+const noon = (hour: number) =>
+  keyframe(hour, ['#6A9EC9', '#DDDCD0', '#FFF4DE'], [4.5, 1.5, 0, 0.5, 0.0011, 0.6]);
 
 // Malam dan siang ditulis dua kali supaya bertahan, bukan mulai berubah begitu puncaknya lewat.
 const KEYFRAMES: readonly Keyframe[] = [
   night(4.25),
-  keyframe(5 + 10 / 60, ['#50739E', '#EDC4A6', '#FFD9B0'], [2.2, 1.5, 0.6, 0.8, 0.0014]),
-  noon(7.5),
+  keyframe(5 + 10 / 60, ['#50739E', '#EDC4A6', '#FFD9B0'], [2.2, 1.5, 0.6, 0.8, 0.0014, 0.4]),
+  keyframe(7.5, ['#4C8CC4', '#D3DFE2', '#FFF3DA'], [3.6, 1.65, 0, 0.5, 0.0008, 0.35]),
+  noon(10.5),
   noon(15),
-  keyframe(17.25, ['#7FA6C6', '#F1E0C2', '#FFC78E'], [5.2, 2.2, 0.1, 1, 0.0011]),
-  keyframe(17 + 50 / 60, ['#34436E', '#E58A63', '#FF8A5C'], [1.6, 1.2, 0.7, 0.8, 0.0011]),
+  keyframe(17.25, ['#7FA6C6', '#F1E0C2', '#FFC78E'], [5.2, 2.2, 0.1, 1, 0.0013, 0.5]),
+  keyframe(17 + 50 / 60, ['#34436E', '#E58A63', '#FF8A5C'], [1.6, 1.2, 0.7, 0.8, 0.0012, 0.4]),
   night(20),
 ];
 
@@ -79,6 +93,7 @@ export function atmosphereAt(hours: number): Atmosphere {
     night: mix(previous.night, next.night, t),
     glare: mix(previous.glare, next.glare, t),
     hazePerM: mix(previous.hazePerM, next.hazePerM, t),
+    smog: mix(previous.smog, next.smog, t),
   };
 }
 

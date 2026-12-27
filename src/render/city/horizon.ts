@@ -74,6 +74,11 @@ export class Horizon {
     return true;
   }
 
+  /** Benar kalau garis atap ke arah (x, y) lebih tinggi dari `slope`, misalnya saat matahari tertutup. */
+  covers(x: number, y: number, slope: number): boolean {
+    return this.slopes.at(-1)![Math.round(rayTo(x, y)) % RAYS]! > slope;
+  }
+
   /** Benar kalau semua kotak di dalam chunk tertutup. */
   hidesChunk({ box: [left, low, right, high], tops }: ChunkCover): boolean {
     const [wide, deep] = [(right - left) / COVER_SPLIT, (high - low) / COVER_SPLIT];

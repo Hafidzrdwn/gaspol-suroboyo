@@ -1,4 +1,5 @@
 import { type BufferGeometry, type Material, MathUtils, Mesh, MeshLambertMaterial } from 'three';
+import { WATER_LEVEL_M } from '../../sim/basin';
 import type { FlightSpot } from '../../sim/flungRider';
 import { clamp } from '../../sim/math';
 import type { VehicleClass, VehicleSpec } from '../../sim/types';
@@ -31,6 +32,8 @@ const VISIBLE_WEAR = 0.01;
 /** Bayangan gelap di bawah kendaraan hilang begitu rodanya lepas dari jalan. */
 const SHADOW_FROM_M = -0.08;
 const HEAD_GLOW = { off: 0.5, lamps: 3 } as const;
+/** Lampu meredup sejak rodanya sedalam ini di air, lalu mati saat seluruh bodinya tenggelam. */
+const DROWNING_M = { from: 0.3, to: 1.7 } as const;
 
 function setGlow({ material }: Mesh, glow: number): void {
   if (material instanceof MeshLambertMaterial) material.emissiveIntensity = glow;
@@ -62,6 +65,8 @@ export class VehicleView {
   private readonly solids: Array<Mesh<BufferGeometry, Material>> = [];
   private hasSunShadow = false;
   private isSeen = true;
+  /** Terang lampu depan: 0 di siang hari atau setelah terendam. */
+  lampPower = 0;
   private shownBody = 1;
   private spin = 0;
 
@@ -100,7 +105,6 @@ export class VehicleView {
   }
 
   setSunShadow(on: boolean): void {
-    (this.shadow.material as Material).opacity = on ? BLOB_OPACITY.withSun : BLOB_OPACITY.alone;
     this.hasSunShadow = on;
     this.setSeen(this.isSeen);
   }
@@ -124,6 +128,12 @@ export class VehicleView {
     placeInScene(root, motion.x, motion.y, motion.yaw);
     root.position.y = motion.drop;
     this.shadow.visible = this.isSeen && motion.drop > SHADOW_FROM_M;
+    // Lampu jalan tidak membuat bayangan sendiri, jadi di malam hari bayangan bawaan ini yang menggantikannya.
+    (this.shadow.material as Material).opacity = MathUtils.lerp(
+      this.hasSunShadow ? BLOB_OPACITY.withSun : BLOB_OPACITY.alone,
+      BLOB_OPACITY.alone,
+      lamps,
+    );
     root.rotation.x = -motion.lean;
     root.rotation.z = motion.nose;
     this.fall?.apply(dt);
@@ -144,10 +154,15 @@ export class VehicleView {
     body.rotation.z = this.pitch.value;
     body.rotation.x = this.roll.value;
     body.position.y = this.restHeight + motion.dip;
-    setGlow(brakeLights, braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, lamps));
+    const wetM = WATER_LEVEL_M - motion.drop;
+    const alive = 1 - MathUtils.smoothstep(wetM, DROWNING_M.from, DROWNING_M.to);
+    const power = lamps * alive;
+    this.lampPower = power;
+    const rear = braking ? BRAKE_GLOW.on : MathUtils.lerp(BRAKE_GLOW.off, BRAKE_GLOW.lamps, power);
+    setGlow(brakeLights, rear * alive);
     const hasHalo = this.isSeen && effects.halos;
-    this.halo.set(hasHalo ? lamps : 0, hasHalo && braking);
-    setGlow(headlights, MathUtils.lerp(HEAD_GLOW.off, HEAD_GLOW.lamps, lamps));
+    this.halo.set(hasHalo ? power : 0, hasHalo && braking && alive > 0.5);
+    setGlow(headlights, MathUtils.lerp(HEAD_GLOW.off * alive, HEAD_GLOW.lamps, power));
   }
 
   dispose(): void {

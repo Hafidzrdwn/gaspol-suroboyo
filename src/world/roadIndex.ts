@@ -50,6 +50,8 @@ const CELL_M = 32;
 const MAX_RINGS = 64;
 const MAX_HALF_WIDTH_M = 20;
 const PAVING_M = 2.5;
+/** Debu dan pasir terkumpul sejauh ini dari tepi aspal. */
+const DUSTY_EDGE_M = 1.5;
 const cellOf = (metres: number) => Math.floor(metres / CELL_M);
 const key = (cx: number, cy: number) => cx * 100003 + cy;
 
@@ -110,6 +112,12 @@ export class RoadIndex {
           if (hasSidewalk(road.cls) && clearance <= walkwayM(road.name)) zone = 'walk';
         }
     return zone;
+  }
+
+  /** 0 di tengah jalan, 1 di tepinya tempat debu dan pasir terkumpul. */
+  dustAt(x: number, y: number): number {
+    const clearance = this.nearest(x, y)?.clearance ?? 0;
+    return Math.max(0, 1 - Math.abs(clearance) / DUSTY_EDGE_M);
   }
 
   surfaceAt(x: number, y: number): Surface {

@@ -40,6 +40,12 @@ reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * SUNLIGHT.color
   * throughLeaf(normal, geometryViewDir, SUNLIGHT.direction) * vLeaf;
 #endif
 `;
+/** Debu jalan menempel di daun, paling tebal di tajuk bawah yang dekat kendaraan. */
+const DUSTY_LEAF = /* glsl */ `
+#include <color_fragment>
+float leafDust = vLeaf * (0.05 + 0.2 * smoothstep(5.0, 0.6, cameraPosition.y + vAirRay.y));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.25, 0.215, 0.15) * (0.35 + 2.4 * diffuseColor.g), leafDust);
+`;
 const SHARED_VARYINGS = /* glsl */ `
 varying vec2 vShown;
 varying float vLeaf;
@@ -88,6 +94,7 @@ export function createTreeMaterial(
     shader.fragmentShader = `${SHARED_VARYINGS}${shader.fragmentShader
       .replace('void main() {', `${SHINE_HEAD}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${DITHER}\n#include <alphatest_fragment>`)
+      .replace('#include <color_fragment>', DUSTY_LEAF)
       .replace('#include <normal_fragment_maps>', 'normal = normalize(vNormal);')
       .replace('#include <lights_fragment_begin>', SEE_THROUGH)}`;
   };
@@ -155,6 +162,7 @@ export function createFlatMaterial(
       ${shader.fragmentShader
         .replace('void main() {', `${SHINE_HEAD}\nvoid main() {`)
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vTint;')
+        .replace('#include <color_fragment>', DUSTY_LEAF)
         .replace('#include <alphatest_fragment>', `${DITHER}\n#include <alphatest_fragment>`)
         .replace('#include <lights_fragment_begin>', SEE_THROUGH)}`;
   };

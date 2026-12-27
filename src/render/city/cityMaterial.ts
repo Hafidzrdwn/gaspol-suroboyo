@@ -31,6 +31,8 @@ export interface CityUniforms extends ShineUniforms {
   /** Kuatnya jaring cahaya di tanggul dan kolong jembatan. */
   uCaustics: IUniform<number>;
   uLamps: IUniform<number>;
+  /** Kuatnya fatamorgana, 0 saat tidak terik. */
+  uHeat: IUniform<number>;
   uToLight: IUniform<Vector3>;
   uSurfaces: IUniform<DataArrayTexture>;
   uSigns: IUniform<Texture>;
@@ -59,6 +61,10 @@ export const createDepthMaterial = () =>
     vertexShader: DEPTH_ONLY,
     fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
     colorWrite: false,
+    // Pembulatan dua shader sedikit berbeda. Tanpa ini tanah landai di dekat kamera kadang hilang.
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
   });
 
 /** Dinding dan aspal versi murah. Shader disusun ulang hanya kalau pilihannya berubah. */

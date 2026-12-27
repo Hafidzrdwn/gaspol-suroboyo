@@ -1,43 +1,24 @@
-import { Color, Matrix4, type Scene, Vector2, Vector3 } from 'three';
-import { BLOOM_FORM, formIndex, type TreeKind } from '../../world/treeKinds';
+import { Matrix4, type Scene, Vector2, Vector3 } from 'three';
+import { formIndex, type TreeKind } from '../../world/treeKinds';
 import type { Horizon } from '../city/horizon';
 import { placementMatrix } from '../coords';
-import { hash } from '../textures/noise';
 import { FlatTrees } from './flatTrees';
 import type { Nursery } from './growTrees';
 import { createShadeMaterial } from './leafShade';
 import { geometryOf, textureOf } from './treeAssets';
 import { TreeCrowd } from './treeCrowd';
 import { createFlatMaterial, createTreeMaterial, type TreeUniforms } from './treeMaterials';
+import { type Tree, type TreeSpot, tintOf } from './treeSpot';
 
 /** Pohon dekat dipilih ulang setiap pemain bergerak sejauh ini. */
 const RESORT_M = 3;
 const FADE_FROM = 0.85;
 /** Jarak model yang membuat semua pohon tampil sebagai gambar datar. */
 const ALL_FLAT_M = 0.01;
-const BLOOMS = ['#ef9fbd', '#f3c63c', '#f6efec'] as const;
-
-export interface TreeSpot {
-  x: number;
-  y: number;
-  yaw: number;
-  scale: number;
-}
-
-interface Tree extends TreeSpot {
-  form: number;
-  tint: Color;
-}
-
-/** Rona sedikit berbeda per pohon, selalu sama untuk letak yang sama. */
-function tintOf(kind: TreeKind, form: number, { x, y }: TreeSpot): Color {
-  const random = (salt: number) => hash(Math.round(x * 10), Math.round(y * 10), salt);
-  const light = 0.84 + 0.3 * random(1);
-  if (kind === 'tabebuya' && form === BLOOM_FORM)
-    return new Color(BLOOMS[Math.floor(random(2) * BLOOMS.length)]).multiplyScalar(light);
-  const warm = 0.22 * (random(3) - 0.4);
-  return new Color(light * (1 + warm), light, light * (1 - warm));
-}
+/** Tajuk mengisi sebesar ini dari bingkai gambarnya, dengan tengah setinggi ini. */
+const CROWN = { wide: 0.72, high: 0.68 } as const;
+/** Pohon yang lebih jauh tidak mungkin menutupi matahari siang. */
+const CROWN_WITHIN_M = 14;
 
 /** Semua pohon kota: model penuh di dekat pemain, model sederhana, lalu gambar datar. */
 export class TreeField {
@@ -49,6 +30,8 @@ export class TreeField {
   /** Ukuran tiap bentuk pohon pada skala 1. */
   private frames: Vector2[] = [];
   private castShadow = false;
+  /** Tajuk pohon menutupi matahari dari tempat mata, menurut pemilihan terakhir. */
+  isShading = false;
   /** Pohon dekat yang dilewati karena tertutup gedung sejak pemilihan terakhir. */
   private readonly behind: Tree[] = [];
   /** Chunk yang gambar datarnya belum dikirim. */
@@ -115,7 +98,7 @@ export class TreeField {
     this.forget();
   }
 
-  /** Di pantulan sungai, pohon cukup gambar datarnya. Dikembalikan setelah pantulannya digambar. */
+  /** Di spion dan pantulan sungai, pohon cukup gambar datarnya. Dikembalikan setelah pantulannya digambar. */
   setFlat(on: boolean): void {
     const { value } = this.uniforms.uTreeFar;
     if (on) {
@@ -146,6 +129,15 @@ export class TreeField {
     return horizon.hides(x - radiusM, y - radiusM, x + radiusM, y + radiusM, frame.y * scale);
   }
 
+  /** Tajuknya digeser ke arah matahari, karena bayangannya jatuh di sisi sebaliknya. */
+  private shades({ x, y, scale, form }: Tree, eye: Vector3): boolean {
+    const toLight = this.uniforms.uToLight.value;
+    const frame = this.frames[form]!;
+    const reach = Math.max(0, frame.y * scale * CROWN.high - eye.y) / Math.max(toLight.y, 0.2);
+    const [dx, dz] = [x - eye.x - toLight.x * reach, -y - eye.z - toLight.z * reach];
+    return Math.hypot(dx, dz) < frame.x * scale * CROWN.wide;
+  }
+
   private forget(): void {
     this.sortedAt.x = Number.POSITIVE_INFINITY;
   }
@@ -166,6 +158,7 @@ export class TreeField {
     // Pohon penuh yang membuat bayangan tetap digambar walau batangnya sendiri tertutup.
     const shadedM = this.castShadow ? fullM + RESORT_M : 0;
     this.behind.length = 0;
+    this.isShading = false;
     for (const { full, simple } of this.crowds) {
       full.clear();
       simple.clear();
@@ -175,6 +168,7 @@ export class TreeField {
         const { x, y, yaw, scale, tint, form } = tree;
         const away = Math.hypot(x - eye.x, y + eye.z);
         if (away > simpleM + RESORT_M) continue;
+        this.isShading ||= away < CROWN_WITHIN_M && this.shades(tree, eye);
         if (horizon && away > shadedM && this.isBehind(tree, horizon)) {
           this.behind.push(tree);
           continue;

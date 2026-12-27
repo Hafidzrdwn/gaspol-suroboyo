@@ -1,35 +1,55 @@
-import { type Scene, SpotLight } from 'three';
-import type { VehicleClass } from '../../sim/types';
-import { toScene } from '../coords';
-import type { VehicleMotion } from '../motion';
+import { type Matrix4, Vector3 } from 'three';
+import { lampUniforms } from '../lamps/lampShader';
+import { headlightSpots } from './lampHalo';
+import type { VehicleModel } from './vehicleModel';
 
-const FORWARD_M: Record<VehicleClass, number> = { bike: 0.8, car: 2.2 };
-/** Lebih tinggi dari lampu aslinya dan menunduk, supaya aspal terang tanpa menyorot lantai atas gedung. */
-const HEIGHT_M = 3.4;
-const AIM_AHEAD_M = 13;
-const INTENSITY = 90;
-const REACH_M = 75;
+/** Kekuatan lampu dekat tepat di depan lampunya, dalam satuan cahaya Three. */
+const BEAM_POWER = 48;
+/** Lampu dekat selalu menunduk sedikit. */
+const DIP_RAD = 0.004;
 
-/** Satu-satunya cahaya dinamis di dunia. Selalu ada di scene supaya shader tidak disusun ulang saat senja. */
+const at = new Vector3();
+const ahead = new Vector3();
+const left = new Vector3();
+
+/** Sorot lampu depan, memancar dari letak lampu di model dan ikut mengangguk bersama bodinya. */
 export class Headlight {
-  private readonly light = new SpotLight('#ffe9c4', 0, REACH_M, 0.5, 0.9, 1);
+  private readonly center = new Vector3();
+  private halfGapM = 0;
+  private aimed: VehicleModel | null = null;
 
-  constructor(scene: Scene) {
-    scene.add(this.light, this.light.target);
-  }
-
-  update({ x, y, yaw, drop }: VehicleMotion, cls: VehicleClass, lamps: number): void {
-    const { light } = this;
-    const [ahead, side] = [Math.cos(yaw), Math.sin(yaw)];
-    const from = FORWARD_M[cls];
-    light.intensity = INTENSITY * lamps;
-    toScene(light.position, x + ahead * from, y + side * from, HEIGHT_M + drop);
-    toScene(light.target.position, x + ahead * AIM_AHEAD_M, y + side * AIM_AHEAD_M, drop);
+  /** `power` 0 mati, 1 menyala penuh. */
+  update(model: VehicleModel, power: number): void {
+    const uniform = lampUniforms.uLamp.value;
+    uniform[7] = power * BEAM_POWER;
+    if (power <= 0) return;
+    if (model !== this.aimed) this.measure(model);
+    const { body } = model;
+    body.updateWorldMatrix(true, false);
+    this.point(body.matrixWorld);
+    at.toArray(uniform, 4);
+    ahead.toArray(uniform, 8);
+    uniform[11] = this.halfGapM;
+    left.toArray(uniform, 12);
   }
 
   dispose(): void {
-    this.light.target.removeFromParent();
-    this.light.removeFromParent();
-    this.light.dispose();
+    lampUniforms.uLamp.value[7] = 0;
+  }
+
+  private measure(model: VehicleModel): void {
+    this.aimed = model;
+    const spots = headlightSpots(model);
+    const { center } = this;
+    center.set(0, 0, 0);
+    for (const spot of spots) center.add(at.fromArray(spot.at));
+    center.divideScalar(spots.length);
+    this.halfGapM = spots.length > 1 ? Math.abs(spots[0]!.at[2] - spots[1]!.at[2]) / 2 : 0;
+  }
+
+  private point(matrix: Matrix4): void {
+    at.copy(this.center).applyMatrix4(matrix);
+    ahead.set(1, -DIP_RAD, 0).transformDirection(matrix);
+    left.set(0, 0, -1).transformDirection(matrix);
   }
 }

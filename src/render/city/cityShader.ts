@@ -5,6 +5,7 @@ import { SHINE_HEAD } from '../shine';
 import { SIGN_HEAD } from '../signs/signShader';
 import { BANK_HEAD } from './bankShader';
 import { GLASS_HEAD } from './glassShader';
+import { HEAT_HEAD, MIRAGE } from './heatShader';
 import { LOOK } from './looks';
 import { CELL_SCALE, LOOK_STEP, RANK_STEP } from './packChunk';
 import { PALETTE } from './palette';
@@ -105,6 +106,7 @@ ${SIGN_HEAD}
 ${SHINE_HEAD}
 ${GLASS_HEAD}
 ${BANK_HEAD}
+${HEAT_HEAD}
 // Tepi luar peta bayangan memudar, jadi batasnya tidak terlihat bergeser bersama pemain.
 float shadowFade(vec4 coord) {
   vec2 fromCenter = abs(coord.xy * 2.0 - 1.0);
@@ -126,6 +128,7 @@ if (vDetail.w > ${LOOK.yard}.5 && vDetail.w < ${LOOK.sign}.5) {
 } else if (isBuilt) {
   vec3 outward = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);
   paintBuilt(city, vDetail.w, place, placeDx, placeDy, way, outward, floor(vDetail.z + 0.5));
+  if (vPlace.y < 1.2 && abs(outward.y) < 0.5) city.tone = dustyFoot(city.tone, place.at, vPlace.y);
   city.tone *= 1.0 - 0.42 * uGrounding * (1.0 - smoothstep(0.0, 1.5, vPlace.y));
   if (vPlace.y < -0.2) paintBank(city, outward);
 } else if (vDetail.w > 0.5 && uAsphalt > 0.5) {
@@ -147,6 +150,7 @@ normal = normalize(normal + (viewMatrix * vec4(city.bump, 0.0)).xyz);
 export const FRAGMENT_GLOW = /* glsl */ `
 #include <emissivemap_fragment>
 totalEmissiveRadiance += city.glow;
+${MIRAGE}
 #ifndef LITE
 if (uSheen > 0.5 && city.glass + city.gloss > 0.0) {
   vec3 toEye = normalize(vViewPosition);

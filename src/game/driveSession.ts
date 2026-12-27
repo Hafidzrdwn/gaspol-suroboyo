@@ -27,6 +27,8 @@ export interface DriveWorld {
   surfaceAt(x: number, y: number): Surface;
   /** Tinggi tanah untuk tampilan, misalnya trotoar. Tidak memengaruhi fisika. */
   heightAt?(x: number, y: number): number;
+  /** Banyaknya debu di permukaan jalan, 0 sampai 1. */
+  dustAt?(x: number, y: number): number;
   /** Tempat aman terdekat saat pemain menekan pulihkan. */
   recover(from: Pose): Pose;
   /** Tepi jalan di darat, tempat kendaraan yang tercebur diangkat. */

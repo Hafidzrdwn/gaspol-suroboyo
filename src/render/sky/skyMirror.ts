@@ -16,6 +16,7 @@ import {
   WebGLCubeRenderTarget,
   type WebGLRenderer,
 } from 'three';
+import type { Effects } from '../quality';
 import type { ShineUniforms } from '../shine';
 
 const NEAR_M = 0.1;
@@ -28,6 +29,16 @@ const EYE_M = 1.2;
 const ROAD = '#5d5f62';
 /** Sisi peta. Bahan yang lebih kasar membaca mipmap yang lebih kecil. */
 const SIZE = 128;
+/** Selama ini langit yang dipantulkan kendaraan belum terasa berbeda. */
+const STALE_H = 0.1;
+
+/** Langit yang harus dipantulkan sekarang. */
+interface Seen {
+  isOn: boolean;
+  hours: number;
+  hasClouds: boolean;
+  effects: Effects;
+}
 
 /** Dibaca semua bahan kendaraan dan kokpit. */
 export const skyLook: ShineUniforms & { uSky: IUniform<Texture | null>; uHasSky: IUniform<number> } = {
@@ -68,6 +79,9 @@ export class SkyMirror {
   private readonly scene = new Scene();
   private readonly sun: DirectionalLight;
   private readonly sky: HemisphereLight;
+  private readonly from: { sun: DirectionalLight; sky: HemisphereLight };
+  private drawnHours = Number.NaN;
+  private drawnClouds = false;
   private readonly target = new WebGLCubeRenderTarget(SIZE, {
     type: HalfFloatType,
     generateMipmaps: true,
@@ -75,7 +89,9 @@ export class SkyMirror {
   });
   private readonly camera = new CubeCamera(NEAR_M, FAR_M, this.target);
 
-  constructor(dome: Mesh, sun: DirectionalLight, sky: HemisphereLight) {
+  constructor(dome: Mesh, toShine: Vector3, sun: DirectionalLight, sky: HemisphereLight) {
+    skyLook.uToShine.value = toShine;
+    this.from = { sun, sky };
     this.sun = sun.clone();
     this.sky = sky.clone();
     this.sun.castShadow = false;
@@ -84,8 +100,20 @@ export class SkyMirror {
     this.scene.add(seen, street(), road(), this.sun, this.sky);
   }
 
-  /** Enam gambar kecil, jadi hanya dipanggil saat langitnya sudah berubah. */
-  draw(renderer: WebGLRenderer, sun: DirectionalLight, sky: HemisphereLight): void {
+  /** Enam gambar kecil, digambar ulang hanya kalau langitnya sudah berubah. */
+  refresh(renderer: WebGLRenderer, { isOn, hours, hasClouds, effects }: Seen): void {
+    skyLook.uHasSky.value = Number(isOn);
+    skyLook.uShine.value = Number(effects.gloss);
+    skyLook.uRim.value = Number(effects.rim);
+    const isFresh = Math.abs(hours - this.drawnHours) < STALE_H && this.drawnClouds === hasClouds;
+    if (!isOn || isFresh) return;
+    this.drawnHours = hours;
+    this.drawnClouds = hasClouds;
+    this.draw(renderer);
+  }
+
+  private draw(renderer: WebGLRenderer): void {
+    const { sun, sky } = this.from;
     this.sun.color.copy(sun.color);
     this.sun.intensity = sun.intensity;
     this.sun.position.copy(sun.position).sub(sun.target.position);

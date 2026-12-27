@@ -5,6 +5,7 @@ import { readBumps } from '../../world/bumps';
 import { CHUNK_SIZE_M } from '../../world/mapFormat';
 import type { SignalLight } from '../../world/mapLoader';
 import type { BakedModel } from '../../world/modelLoader';
+import { Motes } from '../effects/motes';
 import type { GroundFocus } from '../motion';
 import type { Quality } from '../quality';
 import type { View } from '../renderer';
@@ -16,7 +17,7 @@ import { TreeField } from '../trees/treeField';
 import { RiverSurface } from '../water/riverSurface';
 import { ChunkMesh } from './chunkMesh';
 import { createCityMaterial, createDepthMaterial, setLite } from './cityMaterial';
-import { createSceneUniforms, refreshSceneUniforms } from './cityUniforms';
+import { castsShadow, createSceneUniforms, refreshLeafShade, refreshSceneUniforms } from './cityUniforms';
 import { CoveredChunks } from './coveredChunks';
 import { PropField } from './propField';
 import type { ReadyChunk } from './readyChunk';
@@ -26,9 +27,6 @@ import { SignalField } from './signalField';
 const FOG_MARGIN_M = 12;
 /** Kabut dihitung dari kedalaman, jadi tepi layar baru tertutup sedikit lebih jauh. */
 const BEYOND_FOG = 1.2;
-/** Bayangan daun palsu mulai di tempat bayangan sungguhan memudar. */
-const REAL_SHADE_M = { city: [60, 78], cascade: [120, 146] } as const;
-const LEAF_SHADE = 0.8;
 /** Pantulan di Kalimas hanya memuat chunk sedekat ini, tanpa ornamen kecilnya. */
 const MIRRORED_M = 120;
 
@@ -49,22 +47,25 @@ export class CityScene extends Daylight {
   private readonly props: PropField;
   private readonly signals: SignalField;
   private readonly river: RiverSurface;
-  private seconds = 0;
+  private readonly motes = new Motes(this.time);
+  private signalSeconds = 0;
 
   constructor(
     readHours: () => number,
+    readTemperature: () => number,
     lights: readonly SignalLight[],
     solids: SolidGrid,
     rough: RoughRoad,
     models: ReadonlyMap<string, BakedModel>,
   ) {
-    super(readHours);
+    super(readHours, readTemperature);
     this.rough = rough;
     this.solids = solids;
     this.trees = new TreeField(this.scene, this.uniforms);
     this.props = new PropField(this.scene, this.uniforms, solids, this.trees, models);
     this.signals = new SignalField(this.scene, this.props.solid, solids, lights, this.uniforms);
     this.river = new RiverSurface(this.scene, this.uniforms);
+    this.scene.add(this.motes.points);
     void this.loadSurfaces();
   }
 
@@ -87,24 +88,24 @@ export class CityScene extends Daylight {
 
   private setTreeDetail(): void {
     const { treeFullM, treeSimpleM } = this.quality;
-    this.trees.setDetail(treeFullM, treeSimpleM, this.castsShadow);
+    this.trees.setDetail(treeFullM, treeSimpleM, castsShadow(this.quality));
   }
 
   /** Jam sim untuk giliran lampu merah. */
   setClock(seconds: number): void {
-    this.seconds = seconds;
+    this.signalSeconds = seconds;
   }
 
   override setQuality(quality: Quality): void {
     super.setQuality(quality);
     setLite(this.material, quality.lite && this.effects.lite);
-    for (const mesh of this.meshes.values()) mesh.castShadow = this.castsShadow;
+    for (const mesh of this.meshes.values()) mesh.castShadow = castsShadow(quality);
     this.setTreeDetail();
   }
 
   add(key: string, chunk: ReadyChunk): void {
     const mesh = new ChunkMesh(chunk, this.material, this.depthOnly);
-    mesh.castShadow = this.castsShadow;
+    mesh.castShadow = castsShadow(this.quality);
     this.meshes.set(key, mesh);
     this.scene.add(mesh);
     this.covered.add(key, chunk.cover);
@@ -133,12 +134,23 @@ export class CityScene extends Daylight {
     uniforms.uEye.value.copy(camera.position);
     const hiddenM = this.fogFarM * BEYOND_FOG;
     this.showChunks(camera.position, hiddenM);
-    this.updateLeafShade();
+    refreshLeafShade(uniforms, this, quality);
     this.solids.forEachMoved(this.move);
-    this.signals.update(this.seconds);
-    this.props.update(this.lamps > 0, camera.position, hiddenM, quality.propsM);
+    this.signals.update(this.signalSeconds);
+    this.props.update(effects.lampMap ? this.lamps : 0, camera.position, hiddenM, quality.propsM, dt);
     this.trees.update(effects.covered ? this.covered.horizon : null);
     this.river.update(this);
+    this.motes.update(this, quality.dust);
+    this.isShaded = this.trees.isShading || this.isBehindRoof();
+  }
+
+  override lampAt(x: number, y: number): number {
+    return this.effects.lampMap ? this.props.lamps.lightAt(x, y) * this.lamps : 0;
+  }
+
+  private isBehindRoof(): boolean {
+    const { x, y, z } = this.toLight;
+    return this.effects.covered && this.covered.horizon.covers(x, -z, y / Math.max(Math.hypot(x, z), 0.01));
   }
 
   override mirrorWater(view: View, dt: number): void {
@@ -148,13 +160,19 @@ export class CityScene extends Daylight {
       river.rest(!isOn);
       return;
     }
+    this.sketch(() => river.reflect(view, scene, isOddFrame, dt), MIRRORED_M);
+  }
+
+  /** Gambarnya kecil, jadi pohon cukup gambar datar dan ornamen dilewati. Hanya chunk sampai `withinM`. */
+  override sketch(draw: () => void, withinM = Number.POSITIVE_INFINITY): void {
+    const eye = this.uniforms.uEye.value;
     // Berlaku sampai `showChunks` di frame berikutnya.
     for (const mesh of this.meshes.values()) {
-      mesh.visible &&= mesh.gapFrom(view.camera.position) < MIRRORED_M;
-      mesh.show(view.camera.position, 0, false);
+      mesh.visible &&= mesh.gapFrom(eye) < withinM;
+      mesh.show(eye, 0, false);
     }
     this.trees.setFlat(true);
-    river.reflect(view, scene, isOddFrame, dt);
+    draw();
     this.trees.setFlat(false);
   }
 
@@ -169,16 +187,6 @@ export class CityScene extends Daylight {
     }
   }
 
-  /** Pekatnya mengikuti bagian cahaya matahari yang memang tertahan daun. */
-  private updateLeafShade(): void {
-    const direct = this.sun.intensity * Math.max(0, this.toLight.y);
-    const share = this.effects.leafShade ? (LEAF_SHADE * direct) / (direct + this.sky.intensity) : 0;
-    const { shadow } = this.quality;
-    const isReal = this.effects.shadow && (shadow === 'city' || shadow === 'cascade');
-    const [from, to] = isReal ? REAL_SHADE_M[shadow] : [-2, -1];
-    this.uniforms.uShade.value.set(from, to, share);
-  }
-
   private readonly move = (solid: Solid): void => {
     if (solid.kind === 'trafficLight') this.signals.move(solid);
     else this.props.move(solid);
@@ -187,9 +195,5 @@ export class CityScene extends Daylight {
   protected override get fogFarM(): number {
     const { fogFarM, chunkRadius } = this.quality;
     return Math.min(fogFarM, chunkRadius * CHUNK_SIZE_M - FOG_MARGIN_M);
-  }
-
-  private get castsShadow(): boolean {
-    return this.quality.shadow === 'city' || this.quality.shadow === 'cascade';
   }
 }

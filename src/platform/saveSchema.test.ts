@@ -11,6 +11,7 @@ test('save utuh terbaca kembali sama persis', () => {
     settings: {
       camera: { car: 'rider' },
       time: 'malam',
+      heat: 'look',
       touchScale: 1.2,
       detected: { tier: 'ultra', fps: 30 },
     },
@@ -18,6 +19,7 @@ test('save utuh terbaca kembali sama persis', () => {
   expect(save.settings).toMatchObject({
     camera: { bike: 'chase', car: 'rider' },
     time: 'malam',
+    heat: 'look',
     touchScale: 1.2,
     detected: { tier: 'ultra', fps: 30 },
   });
@@ -32,6 +34,7 @@ test('field yang rusak memakai nilai bawaan tanpa menghapus yang lain', () => {
     landmarks: ['siola', 3],
     settings: {
       quality: 'mewah',
+      heat: 'mendidih',
       detected: { tier: 'high', fps: 144 },
       touchScale: 99,
       touchMirrored: true,
@@ -47,6 +50,7 @@ test('field yang rusak memakai nilai bawaan tanpa menghapus yang lain', () => {
   expect(save.landmarks).toEqual(['siola']);
   expect(save.settings).toMatchObject({
     quality: 'auto',
+    heat: 'feel',
     detected: null,
     touchScale: 1.3,
     touchMirrored: true,

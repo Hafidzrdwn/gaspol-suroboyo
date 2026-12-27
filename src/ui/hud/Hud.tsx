@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { destination, remainingM } from '../../game/guide';
-import { clockText, isDown } from '../../game/telemetry';
+import { clockText, isDown, temperature } from '../../game/telemetry';
 import { lastDevice } from '../../input/driverInput';
 import type { TouchPads } from '../../input/touch/touchInput';
 import { Digits } from '../components/Digits';
@@ -28,7 +28,7 @@ export function Hud({ miniMap, onMenu, pads }: HudProps) {
       <div class={styles.dim} data-shown={isDown} />
       <RescueNotice />
       <div class={`${styles.clock} ${styles.tag}`}>
-        <Digits text={clockText.value} /> WIB
+        <Digits text={clockText.value} /> WIB, <Digits text={`${temperature.value}`} />°
       </div>
       <RoadSign />
       {onMenu && (

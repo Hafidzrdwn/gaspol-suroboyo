@@ -9,13 +9,16 @@ export interface PropUniforms extends ShineUniforms, LampUniforms {
 
 /** Tiang bengkok di ketinggian ini. Bagian di bawahnya tetap tegak. */
 export const KINK_M = 0.4;
+/** Lampu yang redup menitipkan sisanya di angka matriks yang terlalu kecil untuk mengubah letaknya. */
+export const DIMMED_FLAG = 1e-7;
+export const LAMP_LEVEL = '(1.0 - clamp(instanceMatrix[1].w * 1e7, 0.0, 1.0))';
 
 const SWAY = /* glsl */ `
 #include <begin_vertex>
 vec3 upright = normalize(vec3(instanceMatrix[0].y, instanceMatrix[1].y, instanceMatrix[2].y));
 float bent = step(5e-8, instanceMatrix[0].w);
 transformed += bent * (upright - vec3(0.0, 1.0, 0.0)) * min(transformed.y - ${KINK_M}, 0.0);
-vGlow = traits.y;
+vGlow = traits.y * ${LAMP_LEVEL};
 vThin = traits.z;
 float gust = uTime * 1.6 + instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.4;
 transformed.xz += traits.x * uSway * vec2(sin(gust) + 0.4 * sin(gust * 2.7), cos(gust * 0.83));

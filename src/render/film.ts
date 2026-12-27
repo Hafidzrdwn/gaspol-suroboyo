@@ -9,7 +9,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { Glow } from './glow';
-import { drawLayers, type Overlay } from './renderer';
+import { drawLayers, type Overlay, type Stage } from './renderer';
 import { ScreenPass, screenMaterial } from './screenPass';
 import type { Daylight } from './sky/daylight';
 
@@ -88,13 +88,14 @@ export class Film {
     this.screen = new ScreenPass(renderer);
   }
 
-  render(world: Daylight, camera: PerspectiveCamera, overlay: Overlay | null): void {
+  render(stage: Stage, world: Daylight, overlay: Overlay | null): void {
     const { renderer, screen, print } = this;
     this.fit();
     renderer.setRenderTarget(this.world);
-    drawLayers(renderer, world.scene, camera, overlay);
+    // Gambar bertepi halus dilukis terpisah dari teksturnya, jadi teksturnya boleh dibaca sambil melukis.
+    drawLayers(stage, world, overlay, this.world.texture);
     this.glow.render(screen, this.world);
-    const power = this.aimAtSun(world, camera);
+    const power = this.aimAtSun(world, stage.camera);
     print.uniforms.uPower!.value = power;
     print.uniforms.uGlowPower!.value = GLOW.day + (GLOW.night - GLOW.day) * world.lamps;
     if (power > 0) screen.draw(this.shafts, this.small);
